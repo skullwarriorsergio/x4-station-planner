@@ -148,6 +148,16 @@
   td.wrap { white-space: normal; color: var(--text-dim); }
   .loc-opt { padding: 6px 0; border-bottom: 1px solid #1d2832; }
   .loc-opt:last-child { border-bottom: none; }
+  .hdr-ctrl { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .wf-toggle { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-dim); cursor: pointer; white-space: nowrap; }
+  .pill.wf, .wf-txt { color: var(--accent); }
+  .m-switch { position: relative; display: inline-block; width: 52px; height: 32px; flex: 0 0 auto; }
+  .m-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .m-switch span { position: absolute; inset: 0; background: var(--bg-row); border: 1px solid var(--border); border-radius: 16px; transition: background .15s; }
+  .m-switch span::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: var(--text-dim); border-radius: 50%; transition: transform .15s; }
+  .m-switch input:checked + span { background: var(--accent-dim); border-color: var(--accent); }
+  .m-switch input:checked + span::before { transform: translateX(20px); background: #fff; }
+  .m-switch input:focus-visible + span { outline: 2px solid var(--accent); }
 
   /* ---------- view switching ---------- */
   html.mobile #desktop { display: none; }
@@ -242,7 +252,7 @@
     <div class="station-sub">X4 9.00 data · adjust module counts on any station and the chain demand recomputes live.</div>
   </div>
   <div class="toolbar">
-    <label class="station-sub" title="Nopileos Kingpin mod: Nopileos' Fortune II gets 250 % sun and every raw resource, so S1–S4 and S6 move there">
+    <label class="station-sub" title="Nopileos Kingpin mod: Nopileos' Fortune II gets 250 % sun and every raw resource, so S1–S4, S6 and S8 move there">
       <input type="checkbox" id="kp-toggle" onchange="setProfile(this.checked ? 'kingpin' : 'vanilla')"> Nopileos Kingpin mod
     </label>
     <label class="station-sub">View
@@ -276,9 +286,11 @@
   Recipes and average prices come from the X4 9.00 <code>wares.xml</code> (base + DLC), checked 2026-11-08. Per-hour rate =
   <code>(output / cycle) × 3600 × module count</code>. Solar modules are also multiplied by sunlight; production modules are not.
   Both solar types make the same Energy Cells ware, so each station has one EC balance.
-  The <b>Nopileos Kingpin mod</b> switch picks the sectors: off = the Ore Belt hub and other vanilla sectors with their real sunlight; on = S1–S4 and S6 in Nopileos' Fortune II at the mod's 250 % sun (one sector, long local highway, no gate crossings). Each station's location menu offers 2–3 options, ranked by the mining fields in and next to the sector, sunlight, jumps to its supplier stations and jumps to the nearest Xenon / Kha'ak sector (9.00 gate network). Picking one sets the sunlight and the solar module count.
+  The <b>Nopileos Kingpin mod</b> switch picks the sectors: off = the Ore Belt hub and other vanilla sectors with their real sunlight; on = S1–S4, S6 and S8 in Nopileos' Fortune II at the mod's 250 % sun (one sector, long local highway, no gate crossings). Each station's location menu offers 2–3 options, ranked by the mining fields in and next to the sector, sunlight, jumps to its supplier stations and jumps to the nearest Xenon / Kha'ak sector (9.00 gate network). Picking one sets the sunlight and the solar module count.
   Processor modules (Scrapworks, Kha'ak Scrap Processor) handle 150 units per 60 s at full rate. Like in the game, they only run as fast as the modules on the same station use their output (the % shown).
   The Kha'ak processor rate is assumed to equal the Scrapworks rate; check the module's "products per hour" in game.
+  <b>👥 Workforce</b> (per station): the station gets Argon habitats (L 1,000 / M 500 / S 250 beds) for its module crews, and each module makes up to its 9.00 workforce bonus more (+28 % to +53 %; solar +43 %, multiplied with sunlight) from the same inputs. Turning it on resizes the solar modules; "Use fewer" drops the production modules the bonus makes unnecessary. Each worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour (idle beds 1.5 + 0.9).
+  <b>S8 Foodstuff Works</b> sizes itself to feed every station with Workforce on, its own workers included; its own crew bonus keeps the food chain small. Only Ice comes in. Crew sizes come from the module files (unchanged since 6.0, Terran ones checked against 9.00); the Kha'ak Scrap Recycler crew is assumed equal to the Scrap Recycler's (1,250).
   Allographyne substitution: <code>ceil(missing quantity × ware average price / 1,400)</code> (community-reported rule, matches the 9.00 prices). It is only used when wares are missing, and only from the building station's own storage.
   The layout is saved in this browser (localStorage); stations added in a newer version are appended to an older saved layout automatically. Use Export / Import to move a layout between devices.
 </div>
@@ -355,7 +367,70 @@ const WARES = {
   metallicMicrolattice: { name: "Metallic Microlattice", output: 190, cycle: 180, inputs: { ec: 50, ore: 50, helium: 130 }, price: 50 },
   siliconCarbide:       { name: "Silicon Carbide",       output: 48,  cycle: 300, inputs: { ec: 200, metallicMicrolattice: 2, methane: 400, silicon: 300 }, price: 1414 },
   computronicSubstrate: { name: "Computronic Substrate", output: 98,  cycle: 600, inputs: { ec: 4000, ore: 3000, silicon: 3000, hydrogen: 2000 }, price: 8280 },
+
+  // Argon food chain (S8 Foodstuff Works): feeds the workforce of every station
+  ice:             { name: "Ice",              raw: true, price: 30 },
+  water:           { name: "Water",            output: 193, cycle: 120, inputs: { ec: 60, ice: 320 }, price: 53 },
+  wheat:           { name: "Wheat",            output: 310, cycle: 300, inputs: { ec: 60, water: 80 }, price: 31 },
+  meat:            { name: "Meat",             output: 290, cycle: 450, inputs: { ec: 80, water: 100 }, price: 48 },
+  spices:          { name: "Spices",           output: 500, cycle: 600, inputs: { ec: 40, water: 80 }, price: 20 },
+  foodRations:     { name: "Food Rations",     output: 460, cycle: 240, inputs: { ec: 100, meat: 40, spices: 40, wheat: 40 }, price: 21 },
+  medicalSupplies: { name: "Medical Supplies", output: 208, cycle: 300, inputs: { ec: 100, spices: 40, water: 60, wheat: 30 }, price: 66 },
 };
+
+// =============================================================================
+// WORKFORCE - crew per module (module macros) + output bonus at full crew (9.00 wares.xml "work" effect).
+// The bonus adds output without adding inputs. Processors (Scrapworks, Kha'ak Scrap Processor) have no crew.
+// Crew sizes are unchanged since 6.0 (the Terran ones were checked against 9.00). The Kha'ak Scrap Recycler
+// crew is assumed equal to the Scrap Recycler's.
+// =============================================================================
+const WORKFORCE = {
+  ec: [90, 0.43], terranEC: [45, 0.43],
+  refinedMetals: [225, 0.43], siliconWafers: [225, 0.37], graphene: [180, 0.46], superfluidCoolant: [180, 0.49], antimatterCells: [180, 0.35],
+  microchips: [450, 0.36], quantumTubes: [225, 0.53], plasmaConductors: [225, 0.43], advComposites: [315, 0.34], scanningArrays: [315, 0.38], smartChips: [60, 0.37],
+  hullParts: [270, 0.37], engineParts: [225, 0.47], advElectronics: [540, 0.36], shieldComponents: [225, 0.43], fieldCoils: [810, 0.43],
+  weaponComponents: [225, 0.53], turretComponents: [225, 0.53], missileComponents: [22, 0.53], droneComponents: [675, 0.43], antimatterConverters: [1080, 0.39],
+  hullPartsRecyc: [1250, 0.37], claytronics: [1250, 0.34], terranScrapRecycler: [1250, { computronicSubstrate: 0.1, siliconCarbide: 0.2 }],
+  allographyne: [1250, 0.37],
+  metallicMicrolattice: [120, 0.2], siliconCarbide: [750, 0.2], computronicSubstrate: [1500, 0.1],
+  water: [180, 0.43], wheat: [75, 0.28], meat: [75, 0.33], spices: [60, 0.4], foodRations: [90, 0.35], medicalSupplies: [90, 0.28],
+};
+// Argon workers per hour (workunit_busy / workunit_idle: 200 workers per 600 s). Idle = beds above the crew need.
+const WORKER_USE = {
+  busy: { foodRations: 75 * 6 / 200, medicalSupplies: 45 * 6 / 200 },
+  idle: { foodRations: 50 * 6 / 200, medicalSupplies: 30 * 6 / 200 },
+};
+const HABITATS = [{ size: "L", cap: 1000 }, { size: "M", cap: 500 }, { size: "S", cap: 250 }]; // Argon habitation modules
+// S8 sizes these, consumers first so each ware's demand is known before it is sized
+const FOOD_CHAIN = ["foodRations", "medicalSupplies", "meat", "wheat", "spices", "water"];
+
+function crewOf(wareId) { return WORKFORCE[wareId]?.[0] || 0; }
+function bonusOf(wareId, outId) {
+  const b = WORKFORCE[wareId]?.[1];
+  return typeof b === "object" ? (b[outId] || 0) : (b || 0);
+}
+function maxBonus(wareId) { return Math.max(0, ...Object.keys(outputsOf(wareId)).map(o => bonusOf(wareId, o))); }
+// Fewest habitats with the least idle beds: L for each full 1,000, then L / M+S / M / S for the rest
+function habitatsFor(need) {
+  const h = { L: Math.floor(need / 1000), M: 0, S: 0 };
+  const rest = need - h.L * 1000;
+  if (rest > 750) h.L++;
+  else if (rest > 500) { h.M++; h.S++; }
+  else if (rest > 250) h.M++;
+  else if (rest > 0) h.S++;
+  h.cap = h.L * 1000 + h.M * 500 + h.S * 250;
+  return h;
+}
+function habText(h) { return HABITATS.filter(x => h[x.size]).map(x => `${h[x.size]} × ${x.size}`).join(" + ") || "none"; }
+function workforceOf(station) {
+  const need = station.modules.reduce((a, m) => a + (m.count > 0 && WARES[m.wareId] ? m.count * crewOf(m.wareId) : 0), 0);
+  if (!station.workforce) return { on: false, need, sat: 0, food: 0, med: 0 };
+  const hab = habitatsFor(need);
+  const busy = Math.min(need, hab.cap), idle = hab.cap - busy;
+  return { on: true, need, hab, sat: need > 0 ? Math.min(1, hab.cap / need) : 1,
+    food: busy * WORKER_USE.busy.foodRations + idle * WORKER_USE.idle.foodRations,
+    med: busy * WORKER_USE.busy.medicalSupplies + idle * WORKER_USE.idle.medicalSupplies };
+}
 
 // Wares delivered to the shipyard / wharf / equipment dock
 const END_WARES = new Set([
@@ -476,6 +551,18 @@ const STATION_DEFAULTS = [
       { wareId: "allographyne", count: 1 },
     ]
   },
+  { id: "S8", name: "S8 Foodstuff Works",    sunlight: 1.0, auto: true, workforce: true,
+    note: "Argon Food Rations + Medical Supplies for every station with Workforce on, its own workers included. Its module counts size themselves; only Ice comes in.",
+    modules: [
+      { wareId: "ec", count: 0 },
+      { wareId: "water", count: 0 },
+      { wareId: "wheat", count: 0 },
+      { wareId: "meat", count: 0 },
+      { wareId: "spices", count: 0 },
+      { wareId: "foodRations", count: 0 },
+      { wareId: "medicalSupplies", count: 0 },
+    ]
+  },
 ];
 
 // =============================================================================
@@ -504,12 +591,13 @@ const STATION_OPTIONS = {
   S5: ["Ore Belt", "Silent Witness XII", "Hewa's Twin V"],
   S6: ["Nopileos' Fortune II", "Gaian Prophecy", "Segaris", "Ore Belt"],
   S7: ["Silent Witness XI", "Silent Witness XII", "Circle of Deceit", "Nopileos' Fortune II"],
+  S8: ["Nopileos' Fortune II", "Third Redemption", "Segaris", "Ore Belt"],
 };
 const PROFILES = {
   vanilla: { label: "Vanilla",
-    stations: { S1: "Ore Belt", S2: "Ore Belt", S3: "Ore Belt", S4: "Ore Belt", S5: "Ore Belt", S6: "Gaian Prophecy", S7: "Silent Witness XI" } },
+    stations: { S1: "Ore Belt", S2: "Ore Belt", S3: "Ore Belt", S4: "Ore Belt", S5: "Ore Belt", S6: "Gaian Prophecy", S7: "Silent Witness XI", S8: "Third Redemption" } },
   kingpin: { label: "Nopileos Kingpin mod",
-    stations: { S1: "Nopileos' Fortune II", S2: "Nopileos' Fortune II", S3: "Nopileos' Fortune II", S4: "Nopileos' Fortune II", S5: "Silent Witness XII", S6: "Nopileos' Fortune II", S7: "Silent Witness XI" } },
+    stations: { S1: "Nopileos' Fortune II", S2: "Nopileos' Fortune II", S3: "Nopileos' Fortune II", S4: "Nopileos' Fortune II", S5: "Silent Witness XII", S6: "Nopileos' Fortune II", S7: "Silent Witness XI", S8: "Nopileos' Fortune II" } },
 };
 function optionsFor(station) {
   const list = (STATION_OPTIONS[station.id] || []).filter(n => LOCATIONS[n] && (!LOCATIONS[n].kingpin || state.profile === "kingpin"));
@@ -521,9 +609,13 @@ function ecModulesFor(station, sun) {
   const ecMod = station.modules.find(m => WARES[m.wareId]?.isEC);
   if (!ecMod) return 0;
   const w = WARES[ecMod.wareId];
-  const per = Object.values(outputsOf(ecMod.wareId))[0] * 3600 / w.cycle * sun;
+  const per = Object.values(outputsOf(ecMod.wareId))[0] * 3600 / w.cycle * sun * (station.workforce ? 1 + bonusOf(ecMod.wareId, "ec") : 1);
   const use = calcStation(station).consumed.ec || 0;
   return Math.max(1, Math.ceil(use * 1.02 / per)); // 2 % margin
+}
+function resizeEC(station) {
+  const ecMod = station.modules.find(m => WARES[m.wareId]?.isEC);
+  if (ecMod) ecMod.count = ecModulesFor(station, station.sunlight ?? 1);
 }
 function placeAt(station, sector) {
   const loc = LOCATIONS[sector];
@@ -595,13 +687,17 @@ function loadStateFix() {
   for (const s of state.stations) s.modules = (s.modules || []).filter(m => WARES[m.wareId]);
   for (const d of defs) {
     const s = state.stations.find(x => x.id === d.id);
-    if (!s) state.stations.push(d);
+    if (!s) { state.stations.push(d); continue; }
     // no sector yet, or a sector that is no longer offered (e.g. Nopileos' Fortune VI): move to this profile's default
-    else if (!s.sector || !LOCATIONS[s.sector]) placeAt(s, d.sector);
+    if (!s.sector || !LOCATIONS[s.sector]) placeAt(s, d.sector);
+    if (d.auto) { s.auto = true; s.workforce = true; }
+    else { delete s.auto; s.workforce = !!s.workforce; }
   }
 }
+// Auto-sized stations (S8) are compared without their module counts
 function layoutIsDefault() {
-  return JSON.stringify(state.stations) === JSON.stringify(buildDefaults(state.profile));
+  const strip = list => JSON.stringify(list.map(s => s.auto ? { ...s, modules: [], sizedFor: undefined } : { ...s, workforce: !!s.workforce }));
+  return strip(state.stations) === strip(buildDefaults(state.profile));
 }
 function setProfile(p) {
   if (!PROFILES[p] || p === state.profile) { render(); return; }
@@ -649,18 +745,25 @@ function calcStation(station) {
   const produced = {}, consumed = {}, rows = [];
   const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
   const deferred = [];
+  const wf = workforceOf(station);
   station.modules.forEach((m, i) => {
     const w = WARES[m.wareId];
-    rows[i] = { produced: {}, util: 1 };
+    rows[i] = { produced: {}, util: 1, bonus: 0 };
     if (!w || w.raw || !(m.count > 0)) return;
     if (w.processor) { deferred.push(i); return; }
     const mult = m.count * 3600 / w.cycle * (w.isEC ? sun : 1);
+    if (wf.on) rows[i].bonus = maxBonus(m.wareId) * wf.sat;
     for (const [o, a] of Object.entries(outputsOf(m.wareId))) {
-      rows[i].produced[o] = a * mult;
-      add(produced, o, a * mult);
+      const v = a * mult * (wf.on ? 1 + bonusOf(m.wareId, o) * wf.sat : 1); // workforce bonus: more output, same inputs
+      rows[i].produced[o] = v;
+      add(produced, o, v);
     }
     for (const [k, a] of Object.entries(w.inputs || {})) add(consumed, k, a * mult);
   });
+  if (wf.on) {
+    add(consumed, "foodRations", wf.food);
+    add(consumed, "medicalSupplies", wf.med);
+  }
   for (const i of deferred) {
     const m = station.modules[i];
     const w = WARES[m.wareId];
@@ -676,7 +779,63 @@ function calcStation(station) {
   }
   const net = {};
   for (const w of new Set([...Object.keys(produced), ...Object.keys(consumed)])) net[w] = (produced[w] || 0) - (consumed[w] || 0);
-  return { produced, consumed, net, rows };
+  return { produced, consumed, net, rows, wf };
+}
+
+// S8: sized to the food demand of every other station plus its own workers (repeats until the counts settle)
+function hrOut(wareId) { const w = WARES[wareId]; return w.output * 3600 / w.cycle; }
+function hrIn(wareId, inp) { const w = WARES[wareId]; return (w.inputs[inp] || 0) * 3600 / w.cycle; }
+function foodDemandOutside(st) {
+  const ext = {};
+  for (const o of state.stations) {
+    if (o === st) continue;
+    const r = calcStation(o);
+    for (const w of FOOD_CHAIN) ext[w] = (ext[w] || 0) + (r.consumed[w] || 0) - (r.produced[w] || 0);
+  }
+  return ext;
+}
+function setModuleCount(st, wareId, n) {
+  let m = st.modules.find(x => x.wareId === wareId);
+  if (!m) { m = { wareId, count: 0 }; st.modules.push(m); }
+  m.count = n;
+}
+function sizeFoodStation(st) {
+  const ext = foodDemandOutside(st);
+  let own = {}, prev = "";
+  for (let it = 0; it < 50; it++) {
+    const n = {};
+    for (const w of FOOD_CHAIN) {
+      const used = FOOD_CHAIN.reduce((a, c) => a + (n[c] || 0) * hrIn(c, w), 0);
+      const need = Math.max(0, (ext[w] || 0) + (own[w] || 0) + used);
+      n[w] = Math.ceil(need / (hrOut(w) * (1 + bonusOf(w, w))) - 1e-9);
+    }
+    for (const w of FOOD_CHAIN) setModuleCount(st, w, n[w]);
+    const ecMod = st.modules.find(m => WARES[m.wareId]?.isEC);
+    if (ecMod) ecMod.count = FOOD_CHAIN.some(w => n[w] > 0) ? ecModulesFor(st, st.sunlight ?? 1) : 0;
+    const key = st.modules.map(m => m.count).join(",");
+    if (key === prev) break;
+    prev = key;
+    const wf = workforceOf(st);
+    own = { foodRations: wf.food, medicalSupplies: wf.med };
+  }
+  st.sizedFor = { food: Math.max(0, ext.foodRations || 0), med: Math.max(0, ext.medicalSupplies || 0) };
+}
+function autoSize() {
+  for (const st of state.stations) if (st.auto) sizeFoodStation(st);
+}
+// Same output with fewer modules once the workforce bonus applies (production modules only; solar is resized separately)
+function trimPlan(station) {
+  return station.modules.map(m => {
+    const w = WARES[m.wareId];
+    if (!w || w.raw || w.isEC || w.processor || !(m.count > 0)) return m.count;
+    const b = Math.min(...Object.keys(outputsOf(m.wareId)).map(o => bonusOf(m.wareId, o)));
+    return b > 0 ? Math.ceil(m.count / (1 + b) - 1e-9) : m.count;
+  });
+}
+function trimSaving(station) {
+  if (!station.workforce || station.auto) return 0;
+  const plan = trimPlan(station);
+  return station.modules.reduce((a, m, i) => a + ((m.count || 0) - (plan[i] || 0)), 0);
 }
 
 function calcGlobal() {
@@ -821,7 +980,7 @@ function alloNeeded(wareId, qty) {
 }
 function alloList() {
   return Object.entries(WARES)
-    .filter(([id, w]) => !w.raw && w.price && id !== "allographyne" && id !== "terranEC" && !w.processor && !w.outputs)
+    .filter(([id, w]) => !w.raw && w.price && id !== "allographyne" && id !== "terranEC" && !w.processor && !w.outputs && !FOOD_CHAIN.includes(id))
     .sort((a, b) => a[1].price - b[1].price);
 }
 // <details> whose open state survives re-renders
@@ -838,6 +997,7 @@ if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener("change", () => rende
 else if (MOBILE_MQ.addListener) MOBILE_MQ.addListener(() => render());
 
 function render() {
+  autoSize();
   saveState();
   const calc = calcGlobal();
   const mobile = isMobile();
@@ -897,10 +1057,16 @@ function renderStationCard(root, station, idx, calc) {
           <div class="station-title">${escapeHTML(station.name)}</div>
           <div class="station-sub">${types} types, ${totalModules} modules${types > 7 ? ' <span class="warn">(over 7 types)</span>' : ""} · ${escapeHTML(station.note || "")}</div>
         </div>
-        <div class="sunlight">
-          <label>☀ <input type="number" min="0" max="1500" step="1"
-            value="${Math.round((station.sunlight ?? 1.0) * 100)}"
-            onchange="setSunlight(${idx}, this.value / 100)"> %</label>
+        <div class="hdr-ctrl">
+          <div class="sunlight">
+            <label>☀ <input type="number" min="0" max="1500" step="1"
+              value="${Math.round((station.sunlight ?? 1.0) * 100)}"
+              onchange="setSunlight(${idx}, this.value / 100)"> %</label>
+          </div>
+          ${station.auto
+            ? `<span class="wf-toggle" title="This station always houses its own workers">👥 Workforce: always on</span>`
+            : `<label class="wf-toggle" title="Argon habitats sized to the module crews: every module gets its workforce bonus, S8 delivers the food">
+                <input type="checkbox" ${station.workforce ? "checked" : ""} onchange="setWorkforce(${idx}, this.checked)"> 👥 Workforce</label>`}
         </div>
       </div>
       ${banner}
@@ -915,9 +1081,9 @@ function renderStationCard(root, station, idx, calc) {
               <th></th>
             </tr>
           </thead>
-          <tbody>${station.modules.map((m, mi) => renderModuleRow(idx, m, mi, r.rows[mi])).join("")}</tbody>
+          <tbody>${station.modules.map((m, mi) => renderModuleRow(idx, m, mi, r.rows[mi], station.auto)).join("")}</tbody>
         </table>
-        ${renderAddModule(idx, station)}
+        ${station.auto ? "" : renderAddModule(idx, station)}
         ${renderStationSummary(station, r, calc)}
       </div>
     `;
@@ -935,19 +1101,41 @@ function utilPill(ware, row) {
   return row && row.util < 0.995 && ware.processor
     ? ` <span class="pill" title="Processor runs only as fast as this station uses its output">${Math.round(row.util * 100)} %</span>` : "";
 }
+function bonusPill(row) {
+  return row && row.bonus > 0.001 ? ` <span class="pill wf" title="Workforce bonus: extra output, same inputs">+${Math.round(row.bonus * 100)} %</span>` : "";
+}
 
-function renderModuleRow(sIdx, m, mIdx, row) {
+function renderModuleRow(sIdx, m, mIdx, row, readOnly) {
   const ware = WARES[m.wareId];
   if (!ware) return "";
   return `
     <tr>
       <td>${escapeHTML(ware.name)}</td>
-      <td class="center"><input type="number" min="0" step="1" value="${m.count}"
-        onchange="setCount(${sIdx}, ${mIdx}, this.value)"></td>
-      <td class="right num pos">${moduleProdText(ware, row)}${utilPill(ware, row)}</td>
-      <td><button class="delete-btn" title="Remove" onclick="removeModule(${sIdx}, ${mIdx})">✕</button></td>
+      <td class="center">${readOnly ? `<b class="num">${m.count}</b>` : `<input type="number" min="0" step="1" value="${m.count}"
+        onchange="setCount(${sIdx}, ${mIdx}, this.value)">`}</td>
+      <td class="right num pos">${moduleProdText(ware, row)}${utilPill(ware, row)}${bonusPill(row)}</td>
+      <td>${readOnly ? "" : `<button class="delete-btn" title="Remove" onclick="removeModule(${sIdx}, ${mIdx})">✕</button>`}</td>
     </tr>
   `;
+}
+
+// Workforce lines shared by both views: [label, value, class]
+function workforceLines(station, r) {
+  const wf = r.wf;
+  const lines = [];
+  if (station.auto) {
+    const s = station.sizedFor || { food: 0, med: 0 };
+    if (s.food < 0.5 && s.med < 0.5) return { lines, note: "Turn on 👥 Workforce at any other station: this station then sizes itself to feed it." };
+    lines.push(["Feeds the other stations", `${fmt(s.food)} Food · ${fmt(s.med)} Med /hr`, ""]);
+  }
+  if (!wf.on) {
+    if (!wf.need) return { lines, note: "" };
+    const pct = Math.round(Math.max(0, ...station.modules.filter(m => m.count > 0).map(m => maxBonus(m.wareId))) * 100);
+    return { lines, note: `Off. With 👥 Workforce: ${habText(habitatsFor(wf.need))} Argon habitats for ${fmt(wf.need)} workers, up to +${pct} % output, fed by S8.` };
+  }
+  lines.push([`Workers (${habText(wf.hab)} Argon habitats)`, `${fmt(wf.need)} / ${fmt(wf.hab.cap)} beds`, ""]);
+  lines.push(["Food Rations + Medical Supplies", `−${fmt(wf.food)} · −${fmt(wf.med)} /hr`, "neg"]);
+  return { lines, note: "", saving: trimSaving(station) };
 }
 
 function addOptions(station) {
@@ -973,8 +1161,15 @@ function renderStationSummary(station, r, calc) {
   const imports = importsFor(r, made);
   const raws = rawsFor(r);
   const ecProduced = r.produced.ec || 0, ecConsumed = r.consumed.ec || 0, ecNet = ecProduced - ecConsumed;
+  const wl = workforceLines(station, r);
+  const idx = state.stations.indexOf(station);
   return `
     <div class="summary-block">
+      ${wl.lines.length || wl.note ? `<h3>Workforce</h3>
+        ${wl.lines.map(([k, v, c]) => `<div class="ware-line"><span class="label">${escapeHTML(k)}</span><span class="num ${c}">${v}</span></div>`).join("")}
+        ${wl.note ? `<div class="station-sub">${escapeHTML(wl.note)}</div>` : ""}
+        ${wl.saving > 0 ? `<div class="ware-line" style="align-items:center"><span class="label">Same output with ${wl.saving} fewer production modules</span>
+          <button onclick="trimStation(${idx})">Use fewer</button></div>` : ""}` : ""}
       <h3>Energy</h3>
       <div class="ware-line">
         <span class="label">Energy Cells (sunlight ${Math.round((station.sunlight ?? 1.0) * 100)}%)</span>
@@ -1112,6 +1307,27 @@ function renderGlobals(calc) {
     <div class="station-sub">9.00 equipment needs far more EC at the shipyard (TER L Mk3 shield: 5,286 EC; ARG M Flak: 135 EC). Give the shipyard its own solar modules.</div>`,
     g.ecRows.some(r => r.net < -0.5) ? "warn" : "");
 
+  const wt = workforceTotals(calc);
+  panel(`
+    <h2>Workforce (Argon)</h2>
+    ${wt.rows.length ? `<table class="ware-table">
+      <thead><tr><th>Station</th><th class="right">Workers</th><th>Habitats</th><th class="right">Food /hr</th><th class="right">Med /hr</th></tr></thead>
+      <tbody>${wt.rows.map(x => `
+        <tr>
+          <td>${escapeHTML(x.s.id)}</td>
+          <td class="right num">${fmt(x.wf.need)}</td>
+          <td>${habText(x.wf.hab)}</td>
+          <td class="right num neutral">${fmt(x.wf.food)}</td>
+          <td class="right num neutral">${fmt(x.wf.med)}</td>
+        </tr>`).join("")}
+        <tr><td><b>Total</b></td><td class="right num"><b>${fmt(wt.workers)}</b></td><td>${wt.habs} habitats</td>
+          <td class="right num"><b>${fmt(wt.food)}</b></td><td class="right num"><b>${fmt(wt.med)}</b></td></tr></tbody>
+    </table>
+    <div class="ware-line"><span class="label">Food Rations made − used</span><span class="num ${netClass(wt.foodNet)}">${signed(wt.foodNet)}/hr</span></div>
+    <div class="ware-line"><span class="label">Medical Supplies made − used</span><span class="num ${netClass(wt.medNet)}">${signed(wt.medNet)}/hr</span></div>
+    <div class="station-sub">Each Argon worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour (idle beds: 1.5 + 0.9). S8 sizes itself to cover all of it.</div>`
+    : `<div class="station-sub">No station has 👥 Workforce on. Turn it on per station: Argon habitats sized to the module crews, up to +53 % output for the same inputs, and S8 Foodstuff Works sizes itself to feed them.</div>`}`);
+
   if (g.rawList.length) panel(`
     <h2>Total mining demand</h2>
     <table class="ware-table">
@@ -1124,6 +1340,15 @@ function renderGlobals(calc) {
     </table>`);
 
   renderFieldTables();
+}
+
+function workforceTotals(calc) {
+  const rows = state.stations.map(s => ({ s, wf: calc.perStation[s.id].wf })).filter(x => x.wf.on && x.wf.need > 0);
+  const sum = k => rows.reduce((a, x) => a + x.wf[k], 0);
+  const net = w => { const t = calc.totals[w]; return t ? t.produced - t.consumed : 0; };
+  return { rows, workers: sum("need"), food: sum("food"), med: sum("med"),
+    habs: rows.reduce((a, x) => a + x.wf.hab.L + x.wf.hab.M + x.wf.hab.S, 0),
+    foodNet: net("foodRations"), medNet: net("medicalSupplies") };
 }
 
 function alloStats(calc) {
@@ -1286,6 +1511,16 @@ function mStationView(calc) {
         <button onclick="stepSun(${idx}, 5)" aria-label="More sunlight">+</button>
       </div>
     </div>
+    <div class="m-row">
+      <div class="grow"><div class="t">👥 Workforce</div><div class="s">${station.auto ? "always on: houses its own workers" : "Argon habitats, bonus output, fed by S8"}</div></div>
+      ${station.auto ? "" : `<label class="m-switch" aria-label="Workforce"><input type="checkbox" ${station.workforce ? "checked" : ""} onchange="setWorkforce(${idx}, this.checked)"><span></span></label>`}
+    </div>
+    ${(() => {
+      const wl = workforceLines(station, r);
+      return wl.lines.map(([kk, v, c]) => `<div class="m-kv"><span class="k">${escapeHTML(kk)}</span><span class="v ${c}">${v}</span></div>`).join("")
+        + (wl.note ? `<div class="m-sub" style="padding:4px 0">${escapeHTML(wl.note)}</div>` : "")
+        + (wl.saving > 0 ? `<div class="m-btns" style="padding:6px 0"><button onclick="trimStation(${idx})">Same output, ${wl.saving} fewer modules</button></div>` : "");
+    })()}
     <div class="m-kv"><span class="k">Energy Cells</span><span class="v ${netClass(ecNet)}"><b>${signed(ecNet)}/hr</b></span></div>
     <div class="m-sub" style="text-align:right">${fmt(ecP)} made − ${fmt(ecU)} used</div>
   </div>
@@ -1297,18 +1532,19 @@ function mStationView(calc) {
       if (!w) return "";
       const row = r.rows[mi];
       const util = row && w.processor && row.util < 0.995 ? ` · runs at ${Math.round(row.util * 100)} %` : "";
+      const bonus = row && row.bonus > 0.001 ? ` · <span class="wf-txt">+${Math.round(row.bonus * 100)} % crew</span>` : "";
       const nm = escapeHTML(w.name).replace(/\s*\((.*)\)$/, ' <span class="m-sub">($1)</span>');
       return `<div class="m-row">
-        <div class="grow"><div class="t">${nm}</div><div class="s"><span class="pos">${moduleProdText(w, row)}/hr</span>${util}</div></div>
-        <div class="stepper">
+        <div class="grow"><div class="t">${nm}</div><div class="s"><span class="pos">${moduleProdText(w, row)}/hr</span>${util}${bonus}</div></div>
+        ${station.auto ? `<div class="r"><b>${m.count}</b></div>` : `<div class="stepper">
           <button onclick="stepCount(${idx}, ${mi}, -1)" aria-label="One less">−</button>
           <input type="number" inputmode="numeric" min="0" value="${m.count}" onchange="setCount(${idx}, ${mi}, this.value)">
           <button onclick="stepCount(${idx}, ${mi}, 1)" aria-label="One more">+</button>
         </div>
-        <button class="m-x" onclick="mRemove(${idx}, ${mi})" aria-label="Remove module">✕</button>
+        <button class="m-x" onclick="mRemove(${idx}, ${mi})" aria-label="Remove module">✕</button>`}
       </div>`;
     }).join("")}
-    ${addOptions(station) ? `<div class="m-add"><select id="m-add-${idx}"><option value="">+ Add module type…</option>${addOptions(station)}</select><button onclick="mAddModule(${idx})">Add</button></div>` : ""}
+    ${!station.auto && addOptions(station) ? `<div class="m-add"><select id="m-add-${idx}"><option value="">+ Add module type…</option>${addOptions(station)}</select><button onclick="mAddModule(${idx})">Add</button></div>` : ""}
 
     ${prodRows.length ? `<details class="m-sec" data-k="m-chain-${k}" ${det("m-chain-" + k, any)} ontoggle="uiToggle(this)">
       <summary>Production vs chain demand <span class="cnt">${prodRows.length}</span></summary>
@@ -1386,6 +1622,21 @@ function mTotalsView(calc) {
     </details>
   </div>
 
+  ${(() => {
+    const wt = workforceTotals(calc);
+    return `<div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-tot-wf" ${det("m-tot-wf", false)} ontoggle="uiToggle(this)">
+      <summary>👥 Workforce <span class="cnt">${wt.rows.length ? fmt(wt.workers) + " workers" : "off"}</span></summary>
+      ${wt.rows.length ? wt.rows.map(x => `<div class="m-row"><div class="grow"><div class="t">${escapeHTML(x.s.id)} <span class="m-sub">${habText(x.wf.hab)}</span></div>
+        <div class="s">food ${fmt(x.wf.food)} · med ${fmt(x.wf.med)} /hr</div></div><div class="r"><b>${fmt(x.wf.need)}</b></div></div>`).join("")
+        + `<div class="m-kv"><span class="k">Food Rations made − used</span><span class="v ${netClass(wt.foodNet)}">${signed(wt.foodNet)}/hr</span></div>
+           <div class="m-kv"><span class="k">Medical Supplies made − used</span><span class="v ${netClass(wt.medNet)}">${signed(wt.medNet)}/hr</span></div>
+           <div class="m-sub" style="padding-top:6px">Each Argon worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour. S8 sizes itself to cover all of it.</div>`
+        : `<div class="m-sub">No station has 👥 Workforce on. Turn it on per station for bonus output; S8 then sizes itself to feed them.</div>`}
+    </details>
+  </div>`;
+  })()}
+
   <div class="m-card">
     <details class="m-sec" style="border:none;margin:0" data-k="m-tot-raw" ${det("m-tot-raw", false)} ontoggle="uiToggle(this)">
       <summary>Total mining demand <span class="cnt">${g.rawList.length}</span></summary>
@@ -1457,7 +1708,7 @@ function mInfoView() {
       <button class="${state.profile === "vanilla" ? "on" : ""}" onclick="setProfile('vanilla')">Vanilla</button>
       <button class="${state.profile === "kingpin" ? "on" : ""}" onclick="setProfile('kingpin')">Kingpin mod</button>
     </div>
-    <div class="m-sub" style="padding-top:6px">Vanilla puts S1–S5 in the Ore Belt hub. With the Nopileos Kingpin mod, S1–S4 and S6 move to Nopileos' Fortune II: 250 % sun, every raw resource, and a long local highway, so no trader crosses a gate. Each station also has 2–3 location options; picking one sets its sunlight and solar module count.</div>
+    <div class="m-sub" style="padding-top:6px">Vanilla puts S1–S5 in the Ore Belt hub. With the Nopileos Kingpin mod, S1–S4, S6 and S8 move to Nopileos' Fortune II: 250 % sun, every raw resource, and a long local highway, so no trader crosses a gate. Each station also has 2–3 location options; picking one sets its sunlight and solar module count.</div>
   </div>
 
   <div class="m-card">
@@ -1532,6 +1783,24 @@ function mAddModule(sIdx) {
   const wareId = document.getElementById(`m-add-${sIdx}`).value;
   if (!wareId) return;
   state.stations[sIdx].modules.push({ wareId, count: 1 });
+  render();
+}
+// Workforce on/off; the solar count follows, because the crew bonus also applies to solar modules
+function setWorkforce(sIdx, on) {
+  const st = state.stations[sIdx];
+  if (st.auto) return;
+  st.workforce = !!on;
+  resizeEC(st);
+  render();
+}
+function trimStation(sIdx) {
+  const st = state.stations[sIdx];
+  const plan = trimPlan(st);
+  const saved = trimSaving(st);
+  if (saved <= 0) return;
+  if (!confirm(`Drop ${saved} production modules from ${st.id}? With the workforce bonus the rest make at least as much, from fewer inputs. "Reset to plan defaults" brings them back.`)) return;
+  st.modules.forEach((m, i) => { m.count = plan[i]; });
+  resizeEC(st);
   render();
 }
 function setAlloCalc(wareId, qty) {

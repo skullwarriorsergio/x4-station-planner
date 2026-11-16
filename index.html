@@ -309,7 +309,7 @@
   Processor modules (Scrapworks, Kha'ak Scrap Processor) handle 150 units per 60 s at full rate. Like in the game, they only run as fast as the modules on the same station use their output (the % shown).
   The Kha'ak processor rate is assumed to equal the Scrapworks rate; check the module's "products per hour" in game.
   <b>👥 Workforce</b> (per station): the station gets Argon habitats (L 1,000 / M 500 / S 250 beds) for its module crews, and each module makes up to its 9.00 workforce bonus more (+28 % to +53 %; solar +43 %, multiplied with sunlight) from the same inputs. Turning it on resizes the solar modules; "Use fewer" drops the production modules the bonus makes unnecessary. Each worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour (idle beds 1.5 + 0.9).
-  <b>Food per area:</b> each area's food station (S8, S9, or S5's food modules) sizes itself to feed the area's stations with Workforce on, its own workers included; its own crew bonus keeps the food chain small. Only Ice comes in. Crew sizes come from the module files (unchanged since 6.0, Terran ones checked against 9.00); the Kha'ak Scrap Recycler crew is assumed equal to the Scrap Recycler's (1,250).
+  <b>Food per area:</b> each area's food station (S8, S9, or S5's food modules) sizes itself to feed the area's stations with Workforce on, its own workers included; its own crew bonus keeps the food chain small. Only Ice comes in. The main chain (S1–S4) is planned <b>without</b> workforce; S8 starts out feeding only the shipyard, wharf and equipment dock personnel (3,000 by default, set on S8) and grows when you tick Workforce on any S1–S4 station. Crew sizes come from the module files (unchanged since 6.0, Terran ones checked against 9.00); the Kha'ak Scrap Recycler crew is assumed equal to the Scrap Recycler's (1,250).
   Allographyne substitution: <code>ceil(missing quantity × ware average price / 1,400)</code> (community-reported rule, matches the 9.00 prices). It is only used when wares are missing, and only from the building station's own storage.
   The layout is saved in this browser (localStorage); stations added in a newer version are appended to an older saved layout automatically. Use Export / Import to move a layout between devices.
 </div>
@@ -501,7 +501,7 @@ function outputsOf(wareId) {
 // =============================================================================
 const FOOD_MODULES = () => ["water", "wheat", "meat", "spices", "foodRations", "medicalSupplies"].map(wareId => ({ wareId, count: 0 }));
 const STATION_DEFAULTS = [
-  { id: "S1", name: "S1 Gas Refinery",       sunlight: 2.5, workforce: true,
+  { id: "S1", name: "S1 Gas Refinery",       sunlight: 2.5, workforce: false,
     note: "Gas chain (Methane + Helium). All gas intermediates made on site.",
     modules: [
       { wareId: "ec", count: 1 },
@@ -511,7 +511,7 @@ const STATION_DEFAULTS = [
       { wareId: "plasmaConductors", count: 6 },
     ]
   },
-  { id: "S2", name: "S2 Mineral Refinery",   sunlight: 2.5, workforce: true,
+  { id: "S2", name: "S2 Mineral Refinery",   sunlight: 2.5, workforce: false,
     note: "Mineral chain (Ore + Silicon + Hydrogen). Silicon intermediates made on site.",
     modules: [
       { wareId: "ec", count: 2 },
@@ -523,7 +523,7 @@ const STATION_DEFAULTS = [
       { wareId: "smartChips", count: 6 },
     ]
   },
-  { id: "S3", name: "S3 Hull & Weapons",     sunlight: 2.5, workforce: true,
+  { id: "S3", name: "S3 Hull & Weapons",     sunlight: 2.5, workforce: false,
     note: "Structural + weapon parts. Hull Parts are the biggest single fleet ware (every hull); Advanced Composites partly used on site.",
     modules: [
       { wareId: "ec", count: 1 },
@@ -534,7 +534,7 @@ const STATION_DEFAULTS = [
       { wareId: "missileComponents", count: 2 },
     ]
   },
-  { id: "S4", name: "S4 Tech & Defense",     sunlight: 1.0, workforce: true,
+  { id: "S4", name: "S4 Tech & Defense",     sunlight: 1.0, workforce: false,
     note: "Commonwealth end wares. Turrets need Turret Components + Advanced Electronics; Boron L shields (Ray) need Field Coils + Shield Components; L thrusters and SPL engines need Antimatter Converters.",
     modules: [
       { wareId: "ec", count: 1 },
@@ -574,7 +574,7 @@ const STATION_DEFAULTS = [
     ]
   },
   { id: "S8", name: "S8 Foodstuff Works",    sunlight: 1.0, auto: true, workforce: true,
-    note: "Argon Food Rations + Medical Supplies for its area (Kingpin: S1–S4; vanilla: every station), its own workers included. Its module counts size themselves; only Ice comes in.",
+    note: "Argon Food Rations + Medical Supplies for the shipyard, wharf and equipment dock personnel (crew for the ships they build; 3,000 workers by default) plus every station of its area with 👥 Workforce on, its own workers included. S1–S4 start without workforce: tick it on one and S8 grows. Its module counts size themselves; only Ice comes in.",
     modules: [{ wareId: "ec", count: 0 }, ...FOOD_MODULES()]
   },
   { id: "S9", name: "S9 Foodstuff Works II", sunlight: 1.0, auto: true, workforce: true, profiles: ["kingpin"],
@@ -819,6 +819,7 @@ function minerSummary(station, r) {
 }
 const MINE_RATE = { mineral: 250000, gas: 150000 };
 function setMineRate(k, v) { state.mineRate[k] = Math.max(10000, Number(v) || MINE_RATE[k]); render(); }
+function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 function optionsFor(station) {
   const list = (STATION_OPTIONS[station.id] || []).filter(n => LOCATIONS[n] && (!LOCATIONS[n].kingpin || state.profile === "kingpin"));
   if (station.sector && LOCATIONS[station.sector] && !list.includes(station.sector)) list.unshift(station.sector);
@@ -860,7 +861,8 @@ function buildDefaults(profile, fleet) {
   return list;
 }
 function newState(profile, keep) {
-  return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE } };
+  return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -891,7 +893,7 @@ function locationPicker(station, idx, mobile) {
 // STATE
 // =============================================================================
 const STORAGE_KEY = "x4_ubsp_v1";
-const LAYOUT_VERSION = 2; // 2 = areas + fleet-balanced defaults (2026-11-15)
+const LAYOUT_VERSION = 3; // 2 = areas + fleet-balanced defaults, 3 = S1–S4 without workforce, S8 feeds the shipyard personnel (2026-11-15)
 const UI_KEY = "x4_ubsp_ui";
 let state;
 let alloCalc = { wareId: "fieldCoils", qty: 1000 };
@@ -918,6 +920,7 @@ function loadStateFix() {
   for (const k of ["mshield", "hours", "lossL", "lossS", "sell"]) if (state.fleet[k] === undefined) state.fleet[k] = df[k];
   if (!MSHIELD[state.fleet.mshield]) state.fleet.mshield = df.mshield;
   if (!state.mineRate || typeof state.mineRate !== "object") state.mineRate = { ...MINE_RATE };
+  if (state.shipyardWorkers === undefined) state.shipyardWorkers = SHIPYARD_WORKERS;
   const defs = buildDefaults(state.profile);
   const order = defs.map(d => d.id);
   state.stations = state.stations.filter(s => order.includes(s.id));
@@ -1029,9 +1032,17 @@ function areasOf(profile) { return (PROFILES[profile] || PROFILES.vanilla).areas
 function areaOf(st, profile = state.profile) { return areasOf(profile).find(a => a.stations.includes(st.id)) || null; }
 function isFoodProvider(st, profile = state.profile) { return areaOf(st, profile)?.food === st.id; }
 function isAutoModule(st, m) { return !!st.auto || (FOOD_CHAIN.includes(m.wareId) && isFoodProvider(st)); }
+const SHIPYARD_WORKERS = 3000; // shipyard + wharf + equipment dock personnel fed by the shipyard area's food station
+function shipyardWorkers() { return (typeof state !== "undefined" && state && state.shipyardWorkers !== undefined) ? state.shipyardWorkers : SHIPYARD_WORKERS; }
+// Food the shipyard personnel eat (they live on the shipyard, outside the planned stations)
+function personnelFood(a) { const n = a?.shipyard ? shipyardWorkers() : 0; return { food: n * WORKER_USE.busy.foodRations, med: n * WORKER_USE.busy.medicalSupplies }; }
 function foodDemandOutside(st, stations, profile) {
   const area = areaOf(st, profile);
   const ext = {};
+  if (area?.shipyard) {
+    ext.foodRations = shipyardWorkers() * WORKER_USE.busy.foodRations;
+    ext.medicalSupplies = shipyardWorkers() * WORKER_USE.busy.medicalSupplies;
+  }
   for (const o of stations) {
     if (o === st || (area && !area.stations.includes(o.id))) continue;
     const r = calcStation(o);
@@ -1209,7 +1220,13 @@ function wareTotals(calc, wareId, stationId) {
   if (!t || !area) return t;
   let produced = 0, consumed = 0;
   for (const sid of area) { const r = calc.perStation[sid]; if (r) { produced += r.produced[wareId] || 0; consumed += r.consumed[wareId] || 0; } }
-  return { produced, consumed, perStation: Object.fromEntries(Object.entries(t.perStation).filter(([sid]) => area.has(sid))) };
+  const perStation = Object.fromEntries(Object.entries(t.perStation).filter(([sid]) => area.has(sid)));
+  // the shipyard personnel eat from the shipyard area's food station too
+  const st = state.stations.find(x => x.id === stationId);
+  const pf = personnelFood(st && areaOf(st));
+  const extra = wareId === "foodRations" ? pf.food : wareId === "medicalSupplies" ? pf.med : 0;
+  if (extra) { consumed += extra; perStation.shipyard = -extra; }
+  return { produced, consumed, perStation };
 }
 function whoConsumes(wareId, excludeStationId, calc) {
   const t = calc?.totals ? wareTotals(calc, wareId, excludeStationId) : null;
@@ -1307,7 +1324,8 @@ function renderStations(calc) {
   state.stations.filter(s => !done.has(s)).forEach(one);
 }
 function areaFood(a, calc) {
-  let food = 0, med = 0;
+  const pf = personnelFood(a);
+  let food = -pf.food, med = -pf.med;
   for (const s of state.stations) if (a.stations.includes(s.id)) {
     const r = calc.perStation[s.id];
     food += (r.produced.foodRations || 0) - (r.consumed.foodRations || 0);
@@ -1418,18 +1436,33 @@ function workforceLines(station, r) {
   const area = areaOf(station);
   if (isFoodProvider(station)) {
     const s = station.sizedFor || { food: 0, med: 0 };
-    const others = area ? area.stations.filter(id => id !== station.id).join(", ") : "";
-    if (s.food < 0.5 && s.med < 0.5) lines.push(["Food modules", others ? `size themselves for ${others} (Workforce on)` : "feed this station's own workers", ""]);
-    else lines.push([`Feeds ${others}`, `${fmt(s.food)} Food · ${fmt(s.med)} Med /hr`, ""]);
+    const idx = state.stations.indexOf(station);
+    const others = area ? area.stations.filter(id => id !== station.id && state.stations.find(x => x.id === id)?.workforce) : [];
+    if (area?.shipyard) {
+      lines.push(["Shipyard, wharf + equipment dock personnel",
+        `<input type="number" min="0" step="250" value="${shipyardWorkers()}" onchange="setShipyardWorkers(this.value)" style="width:70px" aria-label="Shipyard personnel"> workers`, ""]);
+    }
+    lines.push([`Feeds ${[area?.shipyard ? "the shipyard" : "", ...others].filter(Boolean).join(", ") || "its own workers"}`, `${fmt(s.food)} Food · ${fmt(s.med)} Med /hr`, ""]);
   }
   if (!wf.on) {
     if (!wf.need) return { lines, note: "" };
     const pct = Math.round(Math.max(0, ...station.modules.filter(m => m.count > 0).map(m => maxBonus(m.wareId))) * 100);
-    return { lines, note: `Off. With 👥 Workforce: ${habText(habitatsFor(wf.need))} Argon habitats for ${fmt(wf.need)} workers, up to +${pct} % output, fed by ${area?.food || "S8"}. Press Balance in the Fleet panel afterwards.` };
+    const ex = workforceExtra(station, r);
+    return { lines, note: `Off: planned without population. With 👥 Workforce: ${habText(habitatsFor(wf.need))} Argon habitats for ${fmt(wf.need)} workers make up to +${pct} % from the same modules, about ${fmtCr(ex)} Cr/hr of extra wares (to sell, or a buffer when losses run high), and ${area?.food || "S8"} grows by ${fmt(wf.need * WORKER_USE.busy.foodRations)} Food + ${fmt(wf.need * WORKER_USE.busy.medicalSupplies)} Med /hr to feed them.` };
   }
   lines.push([`Workers (${habText(wf.hab)} Argon habitats)`, `${fmt(wf.need)} / ${fmt(wf.hab.cap)} beds`, ""]);
   lines.push(["Food Rations + Medical Supplies", `−${fmt(wf.food)} · −${fmt(wf.med)} /hr`, "neg"]);
   return { lines, note: "" };
+}
+// Value of the extra output a station would make with its workforce bonus (same modules, same inputs)
+function workforceExtra(station, r) {
+  let v = 0;
+  station.modules.forEach((m, i) => {
+    const w = WARES[m.wareId];
+    if (!w || w.raw || w.isEC || w.processor || !(m.count > 0)) return;
+    for (const [o, amt] of Object.entries(r.rows[i]?.produced || {})) v += amt * bonusOf(m.wareId, o) * (WARES[o]?.price || 0);
+  });
+  return v;
 }
 // Crane E lines shared by both views
 function minerLines(station, r) {
@@ -1615,14 +1648,15 @@ function areaSummary(calc) {
     const out = Object.entries(sum).filter(([w, v]) => v > 0.5 && END_WARES.has(w)).sort((x, y) => y[1] - x[1]);
     const imp = Object.entries(sum).filter(([w, v]) => v < -0.5 && !WARES[w]?.raw).sort((x, y) => x[1] - y[1]);
     const raws = Object.entries(sum).filter(([w, v]) => v < -0.5 && WARES[w]?.raw).map(([w, v]) => [w, -v]).sort((x, y) => y[1] - x[1]);
-    return { a, sts, workers, modules, cm, cg, out, imp, raws, food: sum.foodRations || 0, med: sum.medicalSupplies || 0 };
+    const pf = personnelFood(a);
+    return { a, sts, workers, modules, cm, cg, out, imp, raws, pf, food: (sum.foodRations || 0) - pf.food, med: (sum.medicalSupplies || 0) - pf.med };
   });
 }
 function areasPanelHTML(calc, mobile) {
   const sub = mobile ? "bd" : "station-sub";
   const list = areaSummary(calc).map(x => `<div class="${mobile ? "m-field" : "area-box"}">
       <div class="${mobile ? "hd" : ""}"><span class="nm">${escapeHTML(x.a.name)}</span> <span class="${mobile ? "m-sub" : "neutral"}">📍 ${escapeHTML(x.a.where)}</span></div>
-      <div class="${sub}">${x.sts.map(s => s.id).join(", ")} · ${x.modules} modules · ${fmt(x.workers)} workers · food by ${escapeHTML(x.a.food)}:
+      <div class="${sub}">${x.sts.map(s => s.id).join(", ")} · ${x.modules} modules · ${fmt(x.workers)} workers${x.a.shipyard ? ` + ${fmt(shipyardWorkers())} shipyard personnel` : ""} · food by ${escapeHTML(x.a.food)}, spare
         <span class="${netClass(x.food)}">${signed(x.food)}</span> Food · <span class="${netClass(x.med)}">${signed(x.med)}</span> Med /hr
         ${x.cm + x.cg ? ` · miners ${[x.cm ? x.cm + " Crane E (Mineral)" : "", x.cg ? x.cg + " Crane E (Gas)" : ""].filter(Boolean).join(" + ")}` : ""}</div>
       <div class="${sub}">${escapeHTML(x.a.note)}</div>
@@ -1774,7 +1808,8 @@ function workforceTotals(calc) {
   const net = w => { const t = calc.totals[w]; return t ? t.produced - t.consumed : 0; };
   return { rows, workers: sum("need"), food: sum("food"), med: sum("med"),
     habs: rows.reduce((a, x) => a + x.wf.hab.L + x.wf.hab.M + x.wf.hab.S, 0),
-    foodNet: net("foodRations"), medNet: net("medicalSupplies") };
+    foodNet: net("foodRations") - areasOf(state.profile).reduce((a, x) => a + personnelFood(x).food, 0),
+    medNet: net("medicalSupplies") - areasOf(state.profile).reduce((a, x) => a + personnelFood(x).med, 0) };
 }
 
 function alloStats(calc) {

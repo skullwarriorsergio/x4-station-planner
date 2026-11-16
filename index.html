@@ -254,6 +254,17 @@
   .fleet-ctrl input[type="number"] { width: 60px; }
   .layout-note { background: #3a2a10; border: 1px solid var(--warn); color: #fde7c4; border-radius: 4px; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; }
   .layout-note button { margin-left: 8px; }
+  .d-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin: 10px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  .d-tabs button { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 9px 16px 7px; color: var(--text-dim); font-size: 13px; letter-spacing: 0.3px; }
+  .d-tabs button:hover { background: var(--bg-row); color: var(--text); border-color: transparent; border-bottom-color: var(--border); }
+  .d-tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .d-tabs .bad { color: var(--bad); margin-left: 4px; }
+  .def-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 16px; align-items: start; }
+  @media (max-width: 1150px) { .def-cols { grid-template-columns: minmax(0, 1fr); } }
+  .glance-rows { columns: 3 300px; column-gap: 28px; }
+  .glance-rows .ware-line { break-inside: avoid; }
+  .d-pane { display: none; }
+  .d-pane.on { display: block; }
   .m-area { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
 </style>
 </head>
@@ -282,11 +293,15 @@
     <button onclick="importState()">Import</button>
   </div>
 </header>
+<nav class="d-tabs" id="d-tabs"></nav>
+<div id="layout-note"></div>
 
+<section class="d-pane" id="pane-overview">
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
-    <li><b>2026-11-15: defence stations.</b> Two proposed designs for the 9.00 out-of-sector fight, GateKeeper (boxes in a Xenon gate) and Faction Bastion (holds a front): module list, turret groups, hull and shields, build bill against your spare output, missile refills in closed loop, and an estimate of how each holds against a K raid and a Xenon offensive. Panel below the Areas (phone: Fleet tab).</li>
+    <li><b>2026-11-15: tabs.</b> Overview (at a glance, fleet, areas), Stations, Defense, Support Data (flows, end wares, energy, workforce, mining, Allographyne, field tables, notes). Same tabs on the phone.</li>
+    <li><b>2026-11-15: defence stations.</b> Two proposed designs for the 9.00 out-of-sector fight, GateKeeper (boxes in a Xenon gate) and Faction Bastion (holds a front): module list, turret groups, hull and shields, build bill against your spare output, missile refills in closed loop, and an estimate of how each holds against a K raid and a Xenon offensive. Defense tab, with a top-down layout of each (outer armour ring, inner ring of platforms, masts above and below).</li>
     <li><b>2026-11-15: areas + fleet sizing.</b> Stations are grouped in areas, each with its own food station (Kingpin: Nopileos S1–S4 + S8, Ore Belt S6 + S9 in Third Redemption, Silent Witness S5 + S7 with S5 feeding both). Production counts are now balanced against the 9.00 ware bill of the Ships and Loadouts fleet (Fleet panel), S6 runs on Argon solar, and every mining station shows how many Crane E it needs.</li>
     <li><b>Station module recipes: no change.</b> All 30 production recipes used here are identical to 8.00 (and the Terran ones match). The numbers below stay valid.</li>
     <li><b>Equipment recipes changed a lot.</b> All 76 base turrets and 43 of 44 base shields were re-costed (engines and missiles were not). Turrets now need about 1.5× Turret Components, about 2× Advanced Electronics and 7–13× Energy Cells. Example: ARG M Flak used 21 TC, 5 AE and 18 EC in 8.00; in 9.00 it uses 31 TC, 10 AE and 135 EC. Energy Cells delivered to the shipyard now matter.</li>
@@ -295,9 +310,11 @@
     <li><b>"Closed loop" recipes</b> (Hull Parts + Claytronics + EC): Scavengers, Loan Sharks and one Alliance wharf build with them, and you can pick them per station as the preferred build method (station settings). Argon equipment and missiles have them (Heavy Guided Missile: 59 EC + 1 Hull Part; M Dumbfire missile: 22 EC); Paranid and Terran equipment does not. The production chain here uses the normal recipes.</li>
   </ul>
 </details>
-
-<div id="layout-note"></div>
-<div id="stations" class="grid"></div>
+<div id="overview" class="global-grid"></div>
+</section>
+<section class="d-pane" id="pane-stations"><div id="stations" class="grid"></div></section>
+<section class="d-pane" id="pane-defense"><div id="defense" class="global-grid"></div></section>
+<section class="d-pane" id="pane-data">
 <div id="globals" class="global-grid"></div>
 
 <div class="footer-note" id="howitworks">
@@ -314,6 +331,7 @@
   Allographyne substitution: <code>ceil(missing quantity × ware average price / 1,400)</code> (community-reported rule, matches the 9.00 prices). It is only used when wares are missing, and only from the building station's own storage.
   The layout is saved in this browser (localStorage); stations added in a newer version are appended to an older saved layout automatically. Use Export / Import to move a layout between devices.
 </div>
+</section>
 </div>
 
 <!-- ======================= MOBILE VIEW ======================= -->
@@ -925,7 +943,7 @@ const UI_KEY = "x4_ubsp_ui";
 let state;
 let alloCalc = { wareId: "fieldCoils", qty: 1000 };
 // UI state: view = auto | mobile | desktop; tab + station for the mobile view; open = remembered <details>.
-let ui = { view: "auto", tab: "stations", station: 0, open: { "m-tot-end": true, "m-tot-def": true } };
+let ui = { view: "auto", tab: "overview", dtab: "overview", station: 0, open: { "m-tot-end": true, "m-tot-def": true } };
 
 function loadState() {
   try {
@@ -1320,9 +1338,14 @@ function render() {
     const sel = document.querySelector("#desktop .toolbar select");
     if (sel) sel.value = ui.view;
     document.getElementById("kp-toggle").checked = state.profile === "kingpin";
+    if (!D_TABS.some(t => t.id === ui.dtab)) ui.dtab = "overview";
+    renderDTabs(calc);
     renderLayoutNote();
-    renderStations(calc);
-    renderGlobals(calc);
+    for (const t of D_TABS) document.getElementById("pane-" + t.id).classList.toggle("on", t.id === ui.dtab);
+    if (ui.dtab === "overview") renderOverview(calc);
+    else if (ui.dtab === "stations") renderStations(calc);
+    else if (ui.dtab === "defense") renderDefense(calc);
+    else renderGlobals(calc);
   }
 }
 function layoutNoteHTML() {
@@ -1755,6 +1778,9 @@ function mineRateHTML(mobile) {
 const DEF_MOD = {
   disc:    { name: "Argon Disc Defence Platform", hull: 197400, L: 16, M: 8, sL: 4, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 98, ec: 196, hullParts: 359 } },
   bridge:  { name: "Argon Bridge Defence Platform", hull: 148800, L: 8, M: 8, sL: 2, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 85, ec: 170, hullParts: 312 } },
+  cross:   { name: "Argon Cross Connection Structure 01", hull: 120000, armour: true, cost: { claytronics: 12, ec: 24, hullParts: 44 } },
+  base01:  { name: "Argon Base Connection Structure 01", hull: 150000, armour: true, cost: { claytronics: 14, ec: 27, hullParts: 50 } },
+  base02:  { name: "Argon Base Connection Structure 02", hull: 237000, armour: true, cost: { claytronics: 17, ec: 34, hullParts: 62 } },
   conn:    { name: "Argon Base Connection Structure 03", hull: 280000, armour: true, cost: { claytronics: 18, ec: 37, hullParts: 68 } },
   dock:    { name: "3M6S Standard Dock Area", hull: 495000, armour: true, cost: { claytronics: 78, ec: 155, hullParts: 284 } },
   store:   { name: "Argon L Container Storage", hull: 565000, armour: true, cost: { claytronics: 115, ec: 230, hullParts: 421 } },
@@ -1804,21 +1830,89 @@ const DEF_WAVES = {
   bigstrike: { name: "Two faction strikes", units: { Beh: 4, Ody: 4, Zeus: 2, Cer: 8, F: 48 } },
 };
 const DEF_UNIT_LABEL = { I: "I", K: "K", P: "P", S: "fighters", Beh: "Behemoth", Ody: "Odysseus", Zeus: "Zeus", Cer: "Cerberus", F: "fighters" };
+// Ring frame, seen from above (x east, z north = toward the gate), metres, Argon 200 m snap grid (tools/snapgeo_90.json):
+// Disc / Bridge / Cross / 3M6S dock snaps at ±200, Base Connection 01 / 02 / 03 tubes 400 / 800 / 1600 long, L Container
+// Storage ±800 (long axis) / ±400 (sides), solar ±1200. Inner ring: 6 platform slots at x -1200/0/1200, z ±800, joined by
+// tubes to a 3-cross spine; outer armour ring 1 km outside them (corners at x ±2400, z ±2000) joined by spokes; the spine
+// crosses carry 1.6 km masts up and down (attackers also come from above and below); the service wing (dock, storage,
+// solar) hangs off the rear of the ring. Every joint is snap to snap; defFrameParts() lists the parts, the counts below
+// come from it.
+function defFrameParts(middle) {
+  const P = [], t = (k, x1, z1, x2, z2) => P.push({ t: k, x1, z1, x2, z2 });
+  for (const x of [-1200, 0, 1200]) for (const z of [-800, 800]) P.push({ t: x === 0 ? middle : "disc", x, z, slot: true });
+  for (const x of [-1200, 0, 1200]) { P.push({ t: "cross", x, z: 0, mast: true }); t("base01", x, 200, x, 600); t("base01", x, -200, x, -600); }
+  for (const x of [-1200, 0, 1200]) for (const s of [1, -1]) P.push({ t: "conn", x, z: 0, y: s, vertical: true });
+  t("base02", -1000, 0, -200, 0); t("base02", 200, 0, 1000, 0);
+  if (middle === "disc") for (const z of [-800, 800]) { t("base02", -1000, z, -200, z); t("base02", 200, z, 1000, z); }
+  for (const x of [-1200, 0, 1200]) { t("base02", x, 1000, x, 1800); t("base02", x, -1000, x, -1800); }
+  for (const s of [-1, 1]) for (const z of [-800, 0, 800]) t("base02", 1400 * s, z, 2200 * s, z);
+  for (const x of [-1200, 0, 1200]) P.push({ t: "cross", x, z: 2000, ring: true });
+  for (const x of [-1200, 1200]) P.push({ t: "cross", x, z: -2000, ring: true });
+  P.push({ t: "dock", x: 0, z: -2000 });
+  for (const s of [-1, 1]) {
+    for (const z of [-800, 0, 800]) P.push({ t: "cross", x: 2400 * s, z, ring: true });
+    for (const z of [-2000, 2000]) P.push({ t: "cross", x: 2400 * s, z, ring: true, corner: true });
+    t("base02", 2400 * s, 1800, 2400 * s, 1000); t("base01", 2400 * s, 600, 2400 * s, 200);
+    t("base01", 2400 * s, -200, 2400 * s, -600); t("base02", 2400 * s, -1000, 2400 * s, -1800);
+  }
+  for (const z of [2000, -2000]) { t("base02", -2200, z, -1400, z); t("base02", -1000, z, -200, z); t("base02", 200, z, 1000, z); t("base02", 1400, z, 2200, z); }
+  P.push({ t: "store", x: 0, z: -3000, w: 800, h: 1600 });
+  for (const s of [-1, 1]) P.push({ t: "solar", x: 1600 * s, z: -3000, w: 2400, h: 500 });
+  return P;
+}
+function defFrameMods(middle) {
+  const m = { disc: 0, bridge: 0, cross: 0, base01: 0, base02: 0, conn: 0, dock: 0, store: 0, solar: 0, admin: 0 };
+  for (const p of defFrameParts(middle)) m[p.t]++;
+  return m;
+}
 const DEF_STATIONS = [
-  { id: "gk", name: "GateKeeper", tag: "anti-Xenon",
+  { id: "gk", name: "GateKeeper", tag: "anti-Xenon", middle: "disc",
     role: "Boxes in a Xenon gate: kills K and I destroyers and the S/M swarm out of sector.",
-    place: "In the sector next to the Xenon gate, 5–8 km from the gate on the way in. The L Tracking turrets reach 12 km, so they cover the gate exit; the Xenon can only shoot back from 7.7 km (Graviton). One per Xenon gate.",
-    mods: { disc: 6, bridge: 0, conn: 30, dock: 1, store: 1, solar: 2, admin: 0 }, waves: ["raid", "offensive", "double"],
+    place: "In the sector next to the Xenon gate, 5–8 km from the gate on the way in, the open side of the service wing facing away from the gate. The L Tracking turrets reach 12 km, so they cover the gate exit; the Xenon can only shoot back from 7.7 km (Graviton). One per Xenon gate.",
+    mods: defFrameMods("disc"), waves: ["raid", "offensive", "double"],
     fit: { disc: { L: [["lTrack", 2], ["lPlasma", 2]], M: [["mFlak", 4]] }, bridge: { L: [["lTrack", 1], ["lPlasma", 1]], M: [["mFlak", 4]] } },
-    note: "Tracking for reach (12 km, no point defence out of sector), Plasma as the no-ammo backbone (7.2 km covers the 4.6–6.9 km where a K parks), Flak for the swarm: every fighter killed means the next volley is more likely to pick a K or I." },
-  { id: "fb", name: "Faction Bastion", tag: "holds a front",
+    note: "Tracking for reach (12 km, no point defence out of sector), Plasma as the no-ammo backbone, Flak for the swarm: every fighter killed means the next volley is more likely to pick a K or I." },
+  { id: "fb", name: "Faction Bastion", tag: "holds a front", middle: "bridge",
     role: "Holds a contested sector against another faction's fleets so neither side wipes the other out.",
     place: "Next to the gate or station the attacking fleets come through, within 12 km of where they park. It only shoots ships hostile to you, ships attacking it and ships attacking your ships nearby: neutral fleets of either side pass.",
-    mods: { disc: 4, bridge: 2, conn: 16, dock: 1, store: 1, solar: 3, admin: 0 }, waves: ["strike", "bigstrike", "offensive"],
+    mods: defFrameMods("bridge"), waves: ["strike", "bigstrike", "offensive"],
     fit: { disc: { L: [["lTrack", 3], ["lPlasma", 1]], M: [["mFlak", 2], ["mPlasma", 2]] },
            bridge: { L: [["lTrack", 1], ["lPlasma", 1]], M: [["mFlak", 2], ["mPlasma", 2]] } },
     note: "Faction destroyers outrange plasma: they park at 80–90 % of their main-battery range (Odysseus 9.6–10.8 km, Sapporo 8–9 km, Behemoth 7.2–8.1 km, Phoenix 7–7.8 km, Osaka 6.6–7.4 km, Rattlesnake 5.4–6.1 km). Only the 12 km Tracking turrets reach all of them, so three of every four L groups are Tracking. M Plasma hits corvettes, frigates and bombers; Flak the fighters." },
 ];
+// Top view (and a side strip for the masts) of the ring frame
+function defFrameSVG(def, mobile) {
+  const parts = defFrameParts(def.middle), sx = x => x, sz = z => -z;
+  const W = 6200, x0 = -3100, z0 = -2700, H = 6900; // view box: x -3100..3100, z 2700..-4200
+  const col = { disc: "var(--accent)", bridge: "#81e6d9", tube: "#5a6b7b", cross: "#8a9bab", dock: "var(--warn)", store: "#b794f4", solar: "#f6e05e" };
+  let g = "";
+  for (const p of parts) if (p.x1 !== undefined) g += `<line x1="${sx(p.x1)}" y1="${sz(p.z1)}" x2="${sx(p.x2)}" y2="${sz(p.z2)}" stroke="${col.tube}" stroke-width="${p.t === "base01" ? 70 : 90}" stroke-linecap="butt"/>`;
+  for (const p of parts) {
+    if (p.x1 !== undefined || p.vertical) continue;
+    const X = sx(p.x), Y = sz(p.z);
+    if (p.t === "disc") g += `<circle cx="${X}" cy="${Y}" r="200" fill="${col.disc}" fill-opacity="0.85" stroke="#0b1015" stroke-width="20"/><text x="${X}" y="${Y + 55}" text-anchor="middle" font-size="160" font-weight="700" fill="#0b1015">D</text>`;
+    else if (p.t === "bridge") g += `<rect x="${X - 100}" y="${Y - 200}" width="200" height="400" rx="40" fill="${col.bridge}" stroke="#0b1015" stroke-width="20"/><text x="${X}" y="${Y + 55}" text-anchor="middle" font-size="140" font-weight="700" fill="#0b1015">B</text>`;
+    else if (p.t === "cross") g += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="${col.cross}"/>` + (p.mast ? `<circle cx="${X}" cy="${Y}" r="150" fill="none" stroke="var(--bad)" stroke-width="45"/><text x="${X}" y="${Y + 380}" text-anchor="middle" font-size="150" fill="var(--bad)">mast ↕</text>` : "");
+    else if (p.t === "dock") g += `<rect x="${X - 200}" y="${Y - 200}" width="400" height="400" rx="40" fill="${col.dock}"/><text x="${X}" y="${Y + 50}" text-anchor="middle" font-size="130" font-weight="700" fill="#0b1015">DOCK</text>`;
+    else if (p.t === "store") g += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="50" fill="${col.store}"/><text x="${X}" y="${Y + 50}" text-anchor="middle" font-size="140" font-weight="700" fill="#0b1015" transform="rotate(-90 ${X} ${Y})">STORAGE</text>`;
+    else if (p.t === "solar") g += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="30" fill="${col.solar}" fill-opacity="0.9"/><text x="${X}" y="${Y + 50}" text-anchor="middle" font-size="140" font-weight="700" fill="#0b1015">SOLAR</text>`;
+  }
+  const lab = (x, z, txt, anchor = "middle", c = "var(--text-dim)") => `<text x="${sx(x)}" y="${sz(z)}" text-anchor="${anchor}" font-size="170" fill="${c}">${txt}</text>`;
+  g += lab(0, 2450, "▲ gate side (north)") + lab(0, -3950, "service wing faces away from the gate");
+  g += lab(-2600, 2450, "armour ring", "start", "#8a9bab");
+  g += `<line x1="1420" y1="1400" x2="2280" y2="1400" stroke="var(--text-dim)" stroke-width="25"/><line x1="1420" y1="1320" x2="1420" y2="1480" stroke="var(--text-dim)" stroke-width="25"/><line x1="2280" y1="1320" x2="2280" y2="1480" stroke="var(--text-dim)" stroke-width="25"/>` + lab(1850, -1300 + 0, "1 km");
+  g += `<line x1="-2900" y1="4050" x2="-1900" y2="4050" stroke="var(--text)" stroke-width="40"/>` + lab(-2400, -4000 + 0, "", "middle") + `<text x="-2400" y="3990" text-anchor="middle" font-size="150" fill="var(--text)">1 km</text>`;
+  const top = `<svg viewBox="${x0} ${-2700} ${W} ${H}" width="100%" style="max-width:${mobile ? 360 : 440}px;display:block;margin:6px auto;background:#0b1015;border:1px solid var(--border);border-radius:6px" role="img" aria-label="${escapeHTML(def.name)} seen from above">${g}</svg>`;
+  // side strip (x-y): spine + masts
+  let sgt = "";
+  for (const x of [-1200, 0, 1200]) sgt += `<line x1="${x}" y1="-1800" x2="${x}" y2="1800" stroke="var(--bad)" stroke-width="90"/><rect x="${x - 110}" y="-110" width="220" height="220" fill="${col.cross}"/>`;
+  sgt += `<line x1="-2400" y1="0" x2="2400" y2="0" stroke="${col.tube}" stroke-width="60"/>`;
+  for (const x of [-1200, 0, 1200]) { if (x === 0 && def.middle === "bridge") continue; sgt += `<ellipse cx="${x}" cy="0" rx="200" ry="77" fill="${col.disc}" fill-opacity="0.6"/>`; }
+  for (const x of [-2400, 2400]) sgt += `<rect x="${x - 110}" y="-110" width="220" height="220" fill="${col.cross}"/>`;
+  sgt += `<text x="0" y="-1950" text-anchor="middle" font-size="160" fill="var(--text-dim)">side view: masts 1.6 km up and down from the spine</text>`;
+  const side = `<svg viewBox="-3100 -2200 6200 4200" width="100%" style="max-width:${mobile ? 300 : 340}px;display:block;margin:4px auto;background:#0b1015;border:1px solid var(--border);border-radius:6px" role="img" aria-label="${escapeHTML(def.name)} side view">${sgt}</svg>`;
+  return top + side;
+}
 const DEF_OLD = { name: "Your earlier build (approx.)", desc: "5 Discs + 2 Bridges, 6 connection structures, Administrative Centre; L half PAR Plasma, half PAR Mass Driver; M Blast Mortars",
   mods: { disc: 5, bridge: 2, connOld: 6, admin: 1 },
   fit: { disc: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] }, bridge: { L: [["parPlasma", 1], ["parMD", 1]], M: [["parMortar", 4]] } } };
@@ -1925,7 +2019,7 @@ function defCardHTML(def, s, mobile) {
   const lay = defLayout(def);
   const modRows = Object.entries(lay.mods).map(([m, c]) => {
     const d = DEF_MOD[m], prop = def.mods[m];
-    const role = d.armour ? (m === "conn" ? "armour: cheapest hull per credit" : m === "solar" ? "EC for missile refills" : m === "dock" ? "supply ships dock" : m === "store" ? "EC, Hull Parts, Claytronics" : m === "admin" ? "optional, only where you can claim the sector" : "armour")
+    const role = d.armour ? ({ conn: "masts above and below the spine", cross: "ring corners, ring nodes, spine", base01: "short links", base02: "ring sides, spokes, spine", solar: "EC for missile refills", dock: "supply ships dock (service wing)", store: "EC, Hull Parts, Claytronics", admin: "optional: on a free outer snap, only where you can claim the sector" }[m] || "armour")
       : `${d.L} L + ${d.M} M turrets, ${d.sL} L + ${d.sM} M shields`;
     const inp = `<input type="number" ${mobile ? 'inputmode="numeric"' : ""} min="${m === "disc" ? 1 : 0}" step="1" value="${c}" onchange="setDefMod('${def.id}', '${m}', this.value)" style="width:${mobile ? 56 : 46}px" aria-label="${escapeHTML(d.name)}">`;
     const changed = c !== prop ? ` <span class="warn" title="Proposal: ${prop}">(${prop})</span>` : "";
@@ -1943,19 +2037,26 @@ function defCardHTML(def, s, mobile) {
       : `<div class="ware-line"><span class="label">${lbl}</span><span class="num">${defSimText(r)}</span></div>`;
   }).join("");
   const reset = defEdited(def) ? `<button onclick="resetDefMods('${def.id}')" style="margin-top:4px">↺ Back to the proposed counts</button>` : "";
-  return `<div class="${mobile ? "m-field" : "area-box"}">
-    <div class="${mobile ? "hd" : ""}" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  const map = `<details ${mobile ? 'class="m-sec"' : ""} data-k="def-map-${def.id}" ${det("def-map-" + def.id, true)} ontoggle="uiToggle(this)">
+      <summary>Proposed layout, seen from above</summary>
+      ${defFrameSVG(def, mobile)}
+      <div class="${sub}"><b style="color:var(--accent)">D</b> Disc · <b style="color:#81e6d9">B</b> Bridge · grey squares: Cross connectors · grey bars: Base Connection 01 / 02 · <span style="color:var(--bad)">red ring</span>: mast (Base Connection 03 up and down).</div>
+      <div class="${sub}">Inner ring: the ${def.middle === "bridge" ? "4 Discs and 2 Bridges" : "6 Discs"} on a spine of 3 Cross connectors. Outer ring 1 km outside them, joined by spokes: an attacker on any side reaches the ring first, and the masts do the same from above and below. Dock, storage and solar form the service wing on the rear (armour too). Every joint is snap to snap on the Argon 200 m grid; the ring keeps 19 free outward snaps for more armour or the Administrative Centre. Keep it tight: attackers park a set distance outside the station's bounding box, so a wider ring pushes them out of Plasma range (7.2 km). The drawing shows the proposed counts.</div>
+    </details>`;
+  const head = `<div class="${mobile ? "hd" : ""}" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span><span class="nm">${escapeHTML(def.name)}</span> <span class="neutral">· ${escapeHTML(def.tag)} · ${s.modules} modules</span></span>${ctl}</div>
     <div class="${sub}">${escapeHTML(def.role)}</div>
-    <div class="${sub}">📍 ${escapeHTML(def.place)}</div>
-    ${mobile ? modRows : `<table class="ware-table" style="margin-top:4px"><thead><tr><th class="right">#</th><th>Module</th><th class="right">Hull</th><th class="right">Total</th><th>Job</th></tr></thead><tbody>${modRows}</tbody></table>`}
+    <div class="${sub}">📍 ${escapeHTML(def.place)}</div>`;
+  const body = `${mobile ? modRows : `<table class="ware-table" style="margin-top:4px"><thead><tr><th class="right">#</th><th>Module</th><th class="right">Hull</th><th class="right">Total</th><th>Job</th></tr></thead><tbody>${modRows}</tbody></table>`}
     ${reset}${fits}
     <div class="${sub}">Turrets: <b>${turrets}</b> (${s.L} L + ${s.M} M) · ${s.sL} L + ${s.sM} M shields</div>
     <div class="${sub}">Hull <b>${fmtM(s.hull)}</b> (${Math.round(s.armour / s.hull * 100)} % in armour modules) + shields ${fmtM(s.shields)} = <b>${fmtM(s.ehp)}</b> · ${s.drones} defence drones · ${fmt(s.missiles)} Heavy Guided Missiles in stock · ≈ ${fmtCr(s.value)} Cr in wares (${D.method === "closedloop" ? "closed loop" : "default recipes"})</div>
     <div class="${sub}">Out of sector, per enemy picked: <b>${fmt(s.effL)}/s</b> on a capital (${fmt(s.effFar)}/s from the 12 km turrets alone) · ${fmt(s.effM)}/s on fighters before they dodge</div>
     ${sims}
-    <div class="${sub}">${escapeHTML(def.note)}</div>
-  </div>`;
+    <div class="${sub}">${escapeHTML(def.note)}</div>`;
+  return mobile
+    ? `<div class="m-field">${head}${body}${map}</div>`
+    : `<div class="area-box">${head}<div class="def-cols"><div>${body}</div><div>${map}</div></div></div>`;
 }
 function defencePanelHTML(calc, mobile) {
   const D = state.defence, sub = mobile ? "m-sub" : "station-sub";
@@ -2005,21 +2106,58 @@ function defencePanelHTML(calc, mobile) {
     ${notes}`;
 }
 
-function panel(html, cls = "") {
+function panel(html, cls = "", root = "globals") {
   const p = document.createElement("div");
   p.className = "global-panel " + cls;
   p.innerHTML = html;
-  document.getElementById("globals").appendChild(p);
+  document.getElementById(root).appendChild(p);
   return p;
+}
+// Desktop tabs: Overview (fleet + areas), Stations (cards), Defense (defence stations), Support Data (balances, tables, notes)
+const D_TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "stations", label: "Stations" },
+  { id: "defense",  label: "Defense" },
+  { id: "data",     label: "Support Data" },
+];
+function dTab(id) { ui.dtab = id; saveUI(); render(); window.scrollTo(0, 0); }
+function renderDTabs(calc) {
+  const bad = { stations: state.stations.some(s => stationIssues(s, calc).any), overview: globalLists(calc).deficits.length > 0 };
+  document.getElementById("d-tabs").innerHTML = D_TABS.map(t =>
+    `<button class="${t.id === ui.dtab ? "on" : ""}" onclick="dTab('${t.id}')">${t.label}${bad[t.id] ? '<span class="bad" title="Something is short">⚠</span>' : ""}</button>`).join("");
+}
+function glanceHTML(calc, mobile) {
+  const fs = fleetSupply(calc), areas = areaSummary(calc), sub = mobile ? "m-sub" : "station-sub";
+  const modules = state.stations.reduce((a, s) => a + s.modules.reduce((x, m) => x + (m.count || 0), 0), 0);
+  const issues = state.stations.filter(s => stationIssues(s, calc).any).map(s => s.id);
+  const D = state.defence, defN = DEF_STATIONS.reduce((a, d) => a + (D.counts[d.id] || 0), 0);
+  const row = (k, v, cls = "") => `<div class="${mobile ? "m-kv" : "ware-line"}"><span class="${mobile ? "k" : "label"}">${k}</span><span class="${mobile ? "v" : "num"} ${cls}">${v}</span></div>`;
+  return `<h2>At a glance</h2><div class="${mobile ? "" : "glance-rows"}">
+    ${row("Stations", `${state.stations.length} (${modules} production modules)`)}
+    ${areas.map(x => row(escapeHTML(x.a.name), `${x.sts.map(s => s.id).join(", ")} · ${x.modules} modules${minerText(x.mc) ? " · " + minerText(x.mc) : ""}`)).join("")}
+    ${row("Fleet", `${fs.d.shipsL} L/XL + ${fs.d.shipsS} S/M · full fleet in ${hoursText(fs.worst)} (target ${state.fleet.hours} h)`, hoursClass(fs.worst, state.fleet.hours))}
+    ${row("Spare once the fleet stands", `≈ ${fmtCr(fs.spare)} Cr/hr`)}
+    ${row("Defence stations planned", `${defN} (Defense tab)`)}
+    ${row("Stations short of something", issues.length ? issues.join(", ") : "none", issues.length ? "neg" : "pos")}</div>
+    <div class="${sub}" style="margin-top:6px">Stations: every station card. Defense: the GateKeeper and Faction Bastion proposals with their layouts. Support Data: cross-station flows, end wares, energy, workforce, mining, Allographyne and the field tables.</div>`;
+}
+function renderOverview(calc) {
+  document.getElementById("overview").innerHTML = "";
+  const g = globalLists(calc);
+  if (g.deficits.length) panel(`<h2 style="color:var(--bad)">⚠ Global deficits</h2><div class="station-sub">${g.deficits.map(d => `${escapeHTML(shortName(d.w))} ${fmt(d.net)}/hr`).join(" · ")}: see Support Data.</div>`, "wide bad", "overview");
+  panel(glanceHTML(calc, false), "wide", "overview");
+  panel(fleetPanelHTML(calc, false), "wide", "overview");
+  panel(areasPanelHTML(calc, false), "wide", "overview");
+}
+function renderDefense(calc) {
+  document.getElementById("defense").innerHTML = "";
+  panel(defencePanelHTML(calc, false), "wide", "defense");
 }
 
 function renderGlobals(calc) {
   document.getElementById("globals").innerHTML = "";
   const g = globalLists(calc);
 
-  panel(fleetPanelHTML(calc, false), "wide");
-  panel(areasPanelHTML(calc, false), "wide");
-  panel(defencePanelHTML(calc, false), "wide");
   renderAllographyne(calc);
 
   if (g.flows.length) panel(`
@@ -2206,15 +2344,17 @@ function renderFieldTables() {
 // MOBILE RENDER
 // =============================================================================
 const M_TABS = [
+  { id: "overview", ico: "⌂", label: "Overview" },
   { id: "stations", ico: "▦", label: "Stations" },
-  { id: "fleet",    ico: "⚔", label: "Fleet" },
-  { id: "totals",   ico: "Σ", label: "Totals" },
-  { id: "allo",     ico: "◈", label: "Allographyne" },
-  { id: "info",     ico: "ⓘ", label: "Info" },
+  { id: "defense",  ico: "⛨", label: "Defense" },
+  { id: "data",     ico: "Σ", label: "Support Data" },
 ];
+// earlier tab ids (saved UI state, old links)
+const TAB_ALIAS = { fleet: "overview", info: "overview", totals: "data", allo: "data" };
 
 function renderMobile(calc) {
-  if (!M_TABS.some(t => t.id === ui.tab)) ui.tab = "stations";
+  if (TAB_ALIAS[ui.tab]) ui.tab = TAB_ALIAS[ui.tab];
+  if (!M_TABS.some(t => t.id === ui.tab)) ui.tab = "overview";
   ui.station = Math.min(Math.max(0, ui.station | 0), state.stations.length - 1);
   const head = document.getElementById("m-head");
   const main = document.getElementById("m-main");
@@ -2241,10 +2381,9 @@ function renderMobile(calc) {
         <div class="m-btns"><button onclick="resetStation(${ui.station})">Reset this station</button></div></div>`;
     }
   }
-  else if (ui.tab === "fleet") main.innerHTML = `<div class="m-card">${fleetPanelHTML(calc, true)}</div><div class="m-card">${areasPanelHTML(calc, true)}</div><div class="m-card">${defencePanelHTML(calc, true)}</div>`;
-  else if (ui.tab === "totals") main.innerHTML = mTotalsView(calc);
-  else if (ui.tab === "allo") main.innerHTML = mAlloView(calc);
-  else main.innerHTML = mInfoView();
+  else if (ui.tab === "overview") main.innerHTML = `<div class="m-card">${glanceHTML(calc, true)}</div><div class="m-card">${fleetPanelHTML(calc, true)}</div><div class="m-card">${areasPanelHTML(calc, true)}</div>${mInfoView()}`;
+  else if (ui.tab === "defense") main.innerHTML = `<div class="m-card">${defencePanelHTML(calc, true)}</div>`;
+  else main.innerHTML = mTotalsView(calc) + mAlloView(calc);
 
   document.getElementById("m-tabbar").innerHTML = M_TABS.map(t =>
     `<button class="${t.id === ui.tab ? "on" : ""}" onclick="mTab('${t.id}')"><span class="ico">${t.ico}</span>${t.label}</button>`).join("");
@@ -2393,7 +2532,7 @@ function mTotalsView(calc) {
       <summary>Energy per station <span class="cnt">${g.ecRows.some(r => r.net < -0.5) ? '<span class="neg">short</span>' : "ok"}</span></summary>
       ${g.ecRows.map(r => `<div class="m-row"><div class="grow"><div class="t">${escapeHTML(r.s.id)} <span class="m-sub">☀ ${Math.round((r.s.sunlight ?? 1) * 100)}%</span></div>
         <div class="s">made ${fmt(r.prod)} · used ${fmt(r.used)}</div></div><div class="r ${netClass(r.net)}"><b>${signed(r.net)}</b></div></div>`).join("")}
-      <div class="m-sub" style="padding-top:6px">9.00 equipment needs far more EC at the shipyard: the Fleet tab sizes its solar.</div>
+      <div class="m-sub" style="padding-top:6px">9.00 equipment needs far more EC at the shipyard: the Fleet panel (Overview tab) sizes its solar.</div>
     </details>
   </div>
 
@@ -2606,13 +2745,14 @@ function mStation(i) { ui.station = i; ui.tab = "stations"; saveUI(); render(); 
 // =============================================================================
 // INIT
 // =============================================================================
-// Links like #totals, #allo, #info or #stations-S3 open that mobile tab / station
+// Links like #overview, #defense, #data or #stations-S3 open that tab / station (old #fleet, #totals, #allo, #info still work)
 function applyHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
-  const [tab, st] = h.split("-");
-  if (M_TABS.some(t => t.id === tab)) ui.tab = tab;
-  if (st) { const i = state.stations.findIndex(s => s.id === st); if (i >= 0) { ui.station = i; ui.tab = "stations"; } }
+  const [raw, st] = h.split("-");
+  const tab = TAB_ALIAS[raw] || raw;
+  if (M_TABS.some(t => t.id === tab)) { ui.tab = tab; ui.dtab = tab; }
+  if (st) { const i = state.stations.findIndex(s => s.id === st); if (i >= 0) { ui.station = i; ui.tab = "stations"; ui.dtab = "stations"; } }
 }
 window.addEventListener("hashchange", () => { applyHash(); render(); });
 

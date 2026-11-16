@@ -1,41 +1,209 @@
 
-  <div class="m-card">
-    <h2>Game setup</h2>
-    <div class="m-seg">
-      <button class="on" onclick="setProfile('vanilla')">Vanilla</button>
-      <button class="" onclick="setProfile('kingpin')">Kingpin mod</button>
-    </div>
-    <div class="m-sub" style="padding-top:6px">Vanilla puts S1–S5 in the Ore Belt hub. The Nopileos Kingpin mod splits the empire into three areas, each with its own food: Nopileos' Fortune II (S1–S4 + S8 and the shipyard; 250 % sun, every raw resource, a long local highway), Ore Belt (S6 Terran wares + S9 food in Third Redemption) and Silent Witness (S5 + S7, S5 feeds both). Each station also has 2–3 location options; picking one sets its sunlight and solar module count.</div>
-  </div>
+  
 
   <div class="m-card">
-    <h2>View</h2>
-    <div class="m-seg">
-      <button class="" onclick="setView('auto')">Auto</button><button class="on" onclick="setView('mobile')">Mobile</button><button class="" onclick="setView('desktop')">Desktop</button>
-    </div>
-    <div class="m-sub" style="padding-top:6px">Auto picks the mobile view on phone-sized screens.</div>
-  </div>
-
-  <div class="m-card">
-    <h2>Layout</h2>
-    <div class="m-btns">
-      <button onclick="exportState()">Export</button>
-      <button onclick="importState()">Import</button>
-      <button onclick="resetDefaults()">Reset</button>
-    </div>
-    <div class="m-sub" style="padding-top:6px">Saved on this device. Export / Import moves it between devices.</div>
-  </div>
-
-  <div class="m-card m-info">
-    <details class="m-sec" style="border:none;margin:0" data-k="m-info-new"  ontoggle="uiToggle(this)">
-      <summary>What changed in 9.00</summary>
-      <ul></ul>
+    <details class="m-sec" style="border:none;margin:0" data-k="m-tot-end" open ontoggle="uiToggle(this)">
+      <summary>End wares → shipyard <span class="cnt">15</span></summary>
+      <div class="m-row"><div class="grow"><div class="t">Hull Parts</div>
+        <div class="s">made 29,160 · used 336 · 6,024,216 Cr/hr</div></div>
+        <div class="r pos"><b>+28,824</b></div></div><div class="m-row"><div class="grow"><div class="t">Smart Chips</div>
+        <div class="s">made 5,148 · used 0 · 293,436 Cr/hr</div></div>
+        <div class="r pos"><b>+5,148</b></div></div><div class="m-row"><div class="grow"><div class="t">Engine Parts</div>
+        <div class="s">made 4,992 · used 120 · 886,704 Cr/hr</div></div>
+        <div class="r pos"><b>+4,872</b></div></div><div class="m-row"><div class="grow"><div class="t">Antimatter Converters</div>
+        <div class="s">made 4,788 · used 0 · 1,694,952 Cr/hr</div></div>
+        <div class="r pos"><b>+4,788</b></div></div><div class="m-row"><div class="grow"><div class="t">Missile Components</div>
+        <div class="s">made 2,248 · used 0 · 20,232 Cr/hr</div></div>
+        <div class="r pos"><b>+2,248</b></div></div><div class="m-row"><div class="grow"><div class="t">Field Coils</div>
+        <div class="s">made 2,100 · used 0 · 865,200 Cr/hr</div></div>
+        <div class="r pos"><b>+2,100</b></div></div><div class="m-row"><div class="grow"><div class="t">Turret Components</div>
+        <div class="s">made 2,040 · used 0 · 556,920 Cr/hr</div></div>
+        <div class="r pos"><b>+2,040</b></div></div><div class="m-row"><div class="grow"><div class="t">Computronic Substrate</div>
+        <div class="s">made 1,764 · used 0 · 14,605,920 Cr/hr</div></div>
+        <div class="r pos"><b>+1,764</b></div></div><div class="m-row"><div class="grow"><div class="t">Weapon Components</div>
+        <div class="s">made 1,700 · used 0 · 484,500 Cr/hr</div></div>
+        <div class="r pos"><b>+1,700</b></div></div><div class="m-row"><div class="grow"><div class="t">Allographyne</div>
+        <div class="s">made 1,644 · used 0 · 2,301,600 Cr/hr</div></div>
+        <div class="r pos"><b>+1,644</b></div></div><div class="m-row"><div class="grow"><div class="t">Advanced Electronics</div>
+        <div class="s">made 1,350 · used 0 · 1,368,900 Cr/hr</div></div>
+        <div class="r pos"><b>+1,350</b></div></div><div class="m-row"><div class="grow"><div class="t">Shield Components</div>
+        <div class="s">made 1,158 · used 0 · 217,704 Cr/hr</div></div>
+        <div class="r pos"><b>+1,158</b></div></div><div class="m-row"><div class="grow"><div class="t">Claytronics</div>
+        <div class="s">made 965 · used 0 · 1,968,192 Cr/hr</div></div>
+        <div class="r pos"><b>+965</b></div></div><div class="m-row"><div class="grow"><div class="t">Drone Components</div>
+        <div class="s">made 630 · used 0 · 575,820 Cr/hr</div></div>
+        <div class="r pos"><b>+630</b></div></div><div class="m-row"><div class="grow"><div class="t">Scanning Arrays</div>
+        <div class="s">made 432 · used 360 · 75,816 Cr/hr</div></div>
+        <div class="r pos"><b>+72</b></div></div>
     </details>
   </div>
 
   <div class="m-card">
-    <details class="m-sec" style="border:none;margin:0" data-k="m-info-how"  ontoggle="uiToggle(this)">
-      <summary>How the numbers work</summary>
-      <div class="m-text"></div>
+    <details class="m-sec" style="border:none;margin:0" data-k="m-tot-ec"  ontoggle="uiToggle(this)">
+      <summary>Energy per station <span class="cnt">ok</span></summary>
+      <div class="m-row"><div class="grow"><div class="t">S1 <span class="m-sub">☀ 250%</span></div>
+        <div class="s">made 26,250 · used 13,140</div></div><div class="r pos"><b>+13,110</b></div></div><div class="m-row"><div class="grow"><div class="t">S2 <span class="m-sub">☀ 250%</span></div>
+        <div class="s">made 78,750 · used 57,720</div></div><div class="r pos"><b>+21,030</b></div></div><div class="m-row"><div class="grow"><div class="t">S3 <span class="m-sub">☀ 250%</span></div>
+        <div class="s">made 26,250 · used 10,440</div></div><div class="r pos"><b>+15,810</b></div></div><div class="m-row"><div class="grow"><div class="t">S4 <span class="m-sub">☀ 250%</span></div>
+        <div class="s">made 26,250 · used 6,600</div></div><div class="r pos"><b>+19,650</b></div></div><div class="m-row"><div class="grow"><div class="t">S5 <span class="m-sub">☀ 147%</span></div>
+        <div class="s">made 264,865 · used 241,000</div></div><div class="r pos"><b>+23,865</b></div></div><div class="m-row"><div class="grow"><div class="t">S6 <span class="m-sub">☀ 250%</span></div>
+        <div class="s">made 90,000 · used 72,000</div></div><div class="r pos"><b>+18,000</b></div></div><div class="m-row"><div class="grow"><div class="t">S7 <span class="m-sub">☀ 118%</span></div>
+        <div class="s">made 124,024 · used 108,000</div></div><div class="r pos"><b>+16,024</b></div></div><div class="m-row"><div class="grow"><div class="t">S8 <span class="m-sub">☀ 250%</span></div>
+        <div class="s">made 37,538 · used 7,300</div></div><div class="r pos"><b>+30,238</b></div></div><div class="m-row"><div class="grow"><div class="t">S9 <span class="m-sub">☀ 100%</span></div>
+        <div class="s">made 0 · used 0</div></div><div class="r neutral"><b>+0</b></div></div>
+      <div class="m-sub" style="padding-top:6px">9.00 equipment needs far more EC at the shipyard: the Fleet panel (Overview tab) sizes its solar.</div>
+    </details>
+  </div>
+
+  <div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-tot-flow"  ontoggle="uiToggle(this)">
+      <summary>Cross-station flows <span class="cnt">14</span></summary>
+      <div class="m-row"><div class="grow"><div class="t">Graphene</div>
+        <div class="s">S1 → S3</div></div><div class="r">5,440/hr</div></div><div class="m-row"><div class="grow"><div class="t">Quantum Tubes</div>
+        <div class="s">S1 → S4</div></div><div class="r">1,376/hr</div></div><div class="m-row"><div class="grow"><div class="t">Plasma Conductors</div>
+        <div class="s">S1 → S3</div></div><div class="r">300/hr</div></div><div class="m-row"><div class="grow"><div class="t">Plasma Conductors</div>
+        <div class="s">S1 → S4</div></div><div class="r">600/hr</div></div><div class="m-row"><div class="grow"><div class="t">Refined Metals</div>
+        <div class="s">S2 → S3</div></div><div class="r">28,864/hr</div></div><div class="m-row"><div class="grow"><div class="t">Antimatter Cells</div>
+        <div class="s">S2 → S3</div></div><div class="r">1,920/hr</div></div><div class="m-row"><div class="grow"><div class="t">Antimatter Cells</div>
+        <div class="s">S2 → GateHub</div></div><div class="r">8,880/hr</div></div><div class="m-row"><div class="grow"><div class="t">Microchips</div>
+        <div class="s">S2 → S4</div></div><div class="r">2,540/hr</div></div><div class="m-row"><div class="grow"><div class="t">Scanning Arrays</div>
+        <div class="s">S2 → S4</div></div><div class="r">360/hr</div></div><div class="m-row"><div class="grow"><div class="t">Advanced Composites</div>
+        <div class="s">S3 → S4</div></div><div class="r">720/hr</div></div><div class="m-row"><div class="grow"><div class="t">Hull Parts</div>
+        <div class="s">S3/S5 → S4</div></div><div class="r">120/hr</div></div><div class="m-row"><div class="grow"><div class="t">Engine Parts</div>
+        <div class="s">S3 → S4</div></div><div class="r">120/hr</div></div><div class="m-row"><div class="grow"><div class="t">Food Rations</div>
+        <div class="s">S5 → S7</div></div><div class="r">4,410/hr</div></div><div class="m-row"><div class="grow"><div class="t">Medical Supplies</div>
+        <div class="s">S5 → S7</div></div><div class="r">2,646/hr</div></div>
+    </details>
+  </div>
+
+  <div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-tot-wf"  ontoggle="uiToggle(this)">
+      <summary>👥 Workforce <span class="cnt">7,050 workers</span></summary>
+      <div class="m-row"><div class="grow"><div class="t">S5 <span class="m-sub">4 × L + 1 × M</span></div>
+        <div class="s">food 10,065 · med 6,039 /hr</div></div><div class="r"><b>4,420</b></div></div><div class="m-row"><div class="grow"><div class="t">S7 <span class="m-sub">2 × L</span></div>
+        <div class="s">food 4,410 · med 2,646 /hr</div></div><div class="r"><b>1,880</b></div></div><div class="m-row"><div class="grow"><div class="t">S8 <span class="m-sub">1 × M + 1 × S</span></div>
+        <div class="s">food 1,688 · med 1,013 /hr</div></div><div class="r"><b>750</b></div></div><div class="m-kv"><span class="k">Food Rations made − used</span><span class="v pos">+5,033/hr</span></div>
+           <div class="m-kv"><span class="k">Medical Supplies made − used</span><span class="v pos">+2,227/hr</span></div>
+           <div class="m-sub" style="padding-top:6px">Each Argon worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour. Each area's food station sizes itself to cover its area.</div>
+    </details>
+  </div>
+
+  <div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-tot-raw"  ontoggle="uiToggle(this)">
+      <summary>Total mining demand <span class="cnt">9</span></summary>
+      <div class="m-kv"><span class="k raw">Ore</span><span class="v raw">140,400/hr</span></div><div class="m-kv"><span class="k raw">Silicon</span><span class="v raw">78,000/hr</span></div><div class="m-kv"><span class="k raw">Hydrogen</span><span class="v raw">74,400/hr</span></div><div class="m-kv"><span class="k raw">Methane</span><span class="v raw">33,600/hr</span></div><div class="m-kv"><span class="k raw">Ice</span><span class="v raw">19,200/hr</span></div><div class="m-kv"><span class="k raw">Helium</span><span class="v raw">14,400/hr</span></div><div class="m-kv"><span class="k raw">Raw Scrap</span><span class="v raw">4,500/hr</span></div><div class="m-kv"><span class="k raw">Allographyne Scrap (raw Kha&#39;ak scrap)</span><span class="v raw">3,600/hr</span></div><div class="m-kv"><span class="k raw">Nividium</span><span class="v raw">2,400/hr</span></div>
+      <div class="m-sub" style="margin-top:6px">Crane E per hour in the same sector:
+    Mineral <input type="number" min="10000" step="10000" value="300000" onchange="setMineRate('mineral', this.value)" style="width:90px"> m³ ·
+    Gas <input type="number" min="10000" step="10000" value="150000" onchange="setMineRate('gas', this.value)" style="width:90px"> m³
+    (from your Nopileos miners; 75 % with one jump to the field, 60 % with two). Ice and Nividium go to Chthonios E (Mineral): 216,501 m³/h, the Crane rate scaled to its 44,960 m³ hold. Rounded up per station and miner type. Raw Scrap and raw Kha'ak scrap come from scrap collectors or wrecks, not miners.</div>
+    </details>
+  </div>
+  <div class="m-card">
+    <div class="m-kv"><span class="k">Allographyne made</span><span class="m-big">1,644/hr</span></div>
+    <div class="m-kv"><span class="k">Missing-ware value covered</span><span class="v"><b>2,301,600 Cr/hr</b></span></div>
+    <details class="m-note" data-k="m-allo-how"  ontoggle="uiToggle(this)">
+      <summary>How it works</summary>
+      <div class="m-note-text">When a build is missing wares, the shipyard spends its own Allographyne instead:
+        <code>ceil(missing qty × avg price / 1,400)</code>. It only fills gaps, and only stock held by the building station counts.
+        Allow it under the station's <b>Allographyne Usage</b> trade rule.<br><br>
+        Its inputs are worth about 2,640 Cr per Allographyne at market prices (300 Fragments + 200 Nividium + 6,000 EC per 100), so it pays off with self-mined Nividium and scrap, or to keep stalled builds moving.</div>
+    </details>
+    <div class="m-note-text" style="padding-top:8px">🛒 Kha'ak Scrap Processor + Kha'ak Scrap Recycler blueprints: Hatikvah Free League or Teladi Company representative. No research needed.</div>
+  </div>
+
+  <div class="m-card">
+    <h2>Calculator</h2>
+    <div class="m-calc">
+      <div class="line">
+        <input type="number" inputmode="numeric" min="0" step="1" value="1000" onchange="setAlloCalc(null, this.value)" aria-label="Missing quantity">
+        <select onchange="setAlloCalc(this.value, null)" aria-label="Missing ware"><option value="missileComponents" >Missile Components</option><option value="ec" >Energy Cells</option><option value="metallicMicrolattice" >Metallic Microlattice</option><option value="smartChips" >Smart Chips</option><option value="refinedMetals" >Refined Metals</option><option value="superfluidCoolant" >Superfluid Coolant</option><option value="graphene" >Graphene</option><option value="engineParts" >Engine Parts</option><option value="shieldComponents" >Shield Components</option><option value="antimatterCells" >Antimatter Cells</option><option value="hullParts" >Hull Parts</option><option value="turretComponents" >Turret Components</option><option value="weaponComponents" >Weapon Components</option><option value="siliconWafers" >Silicon Wafers</option><option value="quantumTubes" >Quantum Tubes</option><option value="antimatterConverters" >Antimatter Converters</option><option value="fieldCoils" selected>Field Coils</option><option value="advComposites" >Advanced Composites</option><option value="droneComponents" >Drone Components</option><option value="microchips" >Microchips</option><option value="advElectronics" >Advanced Electronics</option><option value="plasmaConductors" >Plasma Conductors</option><option value="scanningArrays" >Scanning Arrays</option><option value="siliconCarbide" >Silicon Carbide</option><option value="claytronics" >Claytronics</option><option value="computronicSubstrate" >Computronic Substrate</option></select>
+      </div>
+      <div class="m-kv"><span class="k">Allographyne needed</span><span class="m-big">295</span></div>
+    </div>
+    <details class="m-sec" data-k="m-allo-ex"  ontoggle="uiToggle(this)">
+      <summary>Exchange table <span class="cnt">9.00 prices</span></summary>
+      <div class="m-row"><div class="grow"><div class="t">Missile Components</div>
+        <div class="s">9 Cr · covers 255,733/hr</div></div>
+        <div class="r">155.56 per Allo<div class="s">1 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Energy Cells</div>
+        <div class="s">16 Cr · covers 143,850/hr</div></div>
+        <div class="r">87.50 per Allo<div class="s">2 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Metallic Microlattice</div>
+        <div class="s">50 Cr · covers 46,032/hr</div></div>
+        <div class="r">28.00 per Allo<div class="s">4 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Smart Chips</div>
+        <div class="s">57 Cr · covers 40,379/hr</div></div>
+        <div class="r">24.56 per Allo<div class="s">5 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Refined Metals</div>
+        <div class="s">148 Cr · covers 15,551/hr</div></div>
+        <div class="r">9.46 per Allo<div class="s">11 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Superfluid Coolant</div>
+        <div class="s">150 Cr · covers 15,344/hr</div></div>
+        <div class="r">9.33 per Allo<div class="s">11 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Graphene</div>
+        <div class="s">166 Cr · covers 13,865/hr</div></div>
+        <div class="r">8.43 per Allo<div class="s">12 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Engine Parts</div>
+        <div class="s">182 Cr · covers 12,646/hr</div></div>
+        <div class="r">7.69 per Allo<div class="s">13 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Shield Components</div>
+        <div class="s">188 Cr · covers 12,243/hr</div></div>
+        <div class="r">7.45 per Allo<div class="s">14 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Antimatter Cells</div>
+        <div class="s">202 Cr · covers 11,394/hr</div></div>
+        <div class="r">6.93 per Allo<div class="s">15 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Hull Parts</div>
+        <div class="s">209 Cr · covers 11,012/hr</div></div>
+        <div class="r">6.70 per Allo<div class="s">15 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Turret Components</div>
+        <div class="s">273 Cr · covers 8,431/hr</div></div>
+        <div class="r">5.13 per Allo<div class="s">20 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Weapon Components</div>
+        <div class="s">285 Cr · covers 8,076/hr</div></div>
+        <div class="r">4.91 per Allo<div class="s">21 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Silicon Wafers</div>
+        <div class="s">299 Cr · covers 7,698/hr</div></div>
+        <div class="r">4.68 per Allo<div class="s">22 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Quantum Tubes</div>
+        <div class="s">300 Cr · covers 7,672/hr</div></div>
+        <div class="r">4.67 per Allo<div class="s">22 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Antimatter Converters</div>
+        <div class="s">354 Cr · covers 6,502/hr</div></div>
+        <div class="r">3.95 per Allo<div class="s">26 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Field Coils</div>
+        <div class="s">412 Cr · covers 5,586/hr</div></div>
+        <div class="r">3.40 per Allo<div class="s">30 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Advanced Composites</div>
+        <div class="s">540 Cr · covers 4,262/hr</div></div>
+        <div class="r">2.59 per Allo<div class="s">39 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Drone Components</div>
+        <div class="s">914 Cr · covers 2,518/hr</div></div>
+        <div class="r">1.53 per Allo<div class="s">66 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Microchips</div>
+        <div class="s">948 Cr · covers 2,428/hr</div></div>
+        <div class="r">1.48 per Allo<div class="s">68 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Advanced Electronics</div>
+        <div class="s">1,014 Cr · covers 2,270/hr</div></div>
+        <div class="r">1.38 per Allo<div class="s">73 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Plasma Conductors</div>
+        <div class="s">1,026 Cr · covers 2,243/hr</div></div>
+        <div class="r">1.36 per Allo<div class="s">74 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Scanning Arrays</div>
+        <div class="s">1,053 Cr · covers 2,186/hr</div></div>
+        <div class="r">1.33 per Allo<div class="s">76 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Silicon Carbide</div>
+        <div class="s">1,414 Cr · covers 1,628/hr</div></div>
+        <div class="r">0.99 per Allo<div class="s">101 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Claytronics</div>
+        <div class="s">2,040 Cr · covers 1,128/hr</div></div>
+        <div class="r">0.69 per Allo<div class="s">146 per 100</div></div></div><div class="m-row"><div class="grow"><div class="t">Computronic Substrate</div>
+        <div class="s">8,280 Cr · covers 278/hr</div></div>
+        <div class="r">0.17 per Allo<div class="s">592 per 100</div></div></div>
+    </details>
+  </div>
+
+  <div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-allo-kf"  ontoggle="uiToggle(this)">
+      <summary>Raw Kha'ak scrap fields <span class="cnt">5</span></summary>
+      <div class="m-field"><div class="hd"><span>Silent Witness XII</span><span class="m-sub">☀ 147% · base</span></div>
+        <div class="bd">1 small field · low yield (50,000) · very fast gathering (×5) · regrows 40 min</div><div class="bd">Also: Huge Raw Scrap fields, ore, silicon</div><div class="bd warn">Next door to S7&#39;s default (Silent Witness XI). Kha&#39;ak hive + Scale Plate pirate base at game start.</div></div><div class="m-field"><div class="hd"><span>Circle of Deceit</span><span class="m-sub">☀ 142% · base</span></div>
+        <div class="bd">1 tiny field · low yield (50,000) · average gathering · regrows 40 min</div><div class="bd">Also: 2 huge Raw Scrap fields, helium, methane</div><div class="bd warn">2 jumps from the Ore Belt hub; borders Sanctum Verge (2 Kha&#39;ak hives).</div></div><div class="m-field"><div class="hd"><span>Getsu Fune</span><span class="m-sub">☀ 93% · base</span></div>
+        <div class="bd">1 tiny field · low yield (50,000) · average gathering · regrows 40 min</div><div class="bd">Also: 2 huge very-high Raw Scrap fields, ice, ore, silicon</div></div><div class="m-field"><div class="hd"><span>Family Nhuut</span><span class="m-sub">☀ 85% · Split Vendetta</span></div>
+        <div class="bd">3 tiny fields · very low yield (5,000 each) · average gathering · regrows 20 min</div><div class="bd">Also: Nividium (1 small, low, very fast), Raw Scrap, all gases and minerals</div><div class="bd warn">The only sector with both Kha&#39;ak scrap and Nividium.</div></div><div class="m-field"><div class="hd"><span>Matrix #1</span><span class="m-sub">☀ 408% · Timelines</span></div>
+        <div class="bd">2 small fields · low yield (50,000) · very slow gathering (×0.2) · regrows 40 min</div><div class="bd">Also: Raw Scrap (2 huge + 3 medium), ore, silicon</div><div class="bd warn">Xenon space.</div></div>
+      <div class="m-sub" style="padding-top:6px">Destroyed Kha'ak S/M ships also leave recyclable wrecks.</div>
+    </details>
+  </div>
+
+  <div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-allo-niv"  ontoggle="uiToggle(this)">
+      <summary>Nividium for S7 <span class="cnt">9</span></summary>
+      <div class="m-field"><div class="hd"><span>Silent Witness XI</span><span class="m-sub">☀ 118%</span></div>
+        <div class="bd">2 huge · low (1,000) · very fast · regrows 150 min</div><div class="bd">S7&#39;s default sector: Nividium on site, Kha&#39;ak scrap next door.</div></div><div class="m-field"><div class="hd"><span>Nopileos&#39; Fortune II</span><span class="m-sub">☀ 250%</span></div>
+        <div class="bd">2 small · low (1,000 each) · fast · regrows 150 min</div><div class="bd">Kingpin mod (250 % sun). Small fields: a top-up, not a full supply.</div></div><div class="m-field"><div class="hd"><span>Atiya&#39;s Misfortune I</span><span class="m-sub">☀ 109%</span></div>
+        <div class="bd">1 medium · very high (50,000) · average</div><div class="bd">Xenon stronghold (xenon_buff).</div></div><div class="m-field"><div class="hd"><span>Atiya&#39;s Misfortune III</span><span class="m-sub">☀ 93%</span></div>
+        <div class="bd">1 medium · very high (50,000) · average</div></div><div class="m-field"><div class="hd"><span>Trinity Sanctum VII</span><span class="m-sub">☀ 106%</span></div>
+        <div class="bd">1 large · high (10,000) · very fast</div></div><div class="m-field"><div class="hd"><span>Turquoise Sea X</span><span class="m-sub">☀ 128%</span></div>
+        <div class="bd">1 medium · high (10,000) · average</div></div><div class="m-field"><div class="hd"><span>Pious Mists XI</span><span class="m-sub">☀ 118%</span></div>
+        <div class="bd">2 large · medium (5,000) · very fast</div></div><div class="m-field"><div class="hd"><span>Gaian Prophecy</span><span class="m-sub">☀ 208%</span></div>
+        <div class="bd">1 huge · medium (5,000) · very fast</div><div class="bd">Terran space.</div></div><div class="m-field"><div class="hd"><span>Savage Spur II</span><span class="m-sub">☀ 125%</span></div>
+        <div class="bd">2 huge · medium (5,000) · very fast</div></div>
+      <div class="m-sub" style="padding-top:6px">One Kha'ak Scrap Recycler uses 2,400 Nividium/hr at full speed.</div>
     </details>
   </div>

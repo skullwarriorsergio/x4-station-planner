@@ -304,7 +304,7 @@
   <code>(output / cycle) × 3600 × module count</code>. Solar modules are also multiplied by sunlight; production modules are not.
   Both solar types make the same Energy Cells ware, so each station has one EC balance.
   The <b>Nopileos Kingpin mod</b> switch picks the sectors: off = the Ore Belt hub and other vanilla sectors with their real sunlight; on = three areas: Nopileos (S1–S4 + S8 in Nopileos' Fortune II at the mod's 250 % sun, with the shipyard), Ore Belt (S6 at The Rift Forge, S9 at The Haze Garden in Third Redemption) and Silent Witness (S5 in XII, S7 in XI). The Areas panel lists the Xenon GateHub intercepts that shorten the trips between them.
-  <b>Fleet sizing:</b> the Fleet panel holds the 9.00 ware bill of every group on the Ships and Loadouts page (hull, engines, thrusters, shields, turrets, guns; missiles, drones and mods are not in it). The stations must deliver bill ÷ hours + losses per hour; "Balance" sets every production module of S1–S4 and S6 to that (upstream wares follow, solar resized, food stations resize themselves). The plan defaults are this balance for the reference fleet in 24 h.
+  <b>Fleet sizing:</b> the Fleet panel holds the 9.00 ware bill of every group on the Ships and Loadouts page (hull, engines, thrusters, shields, turrets, guns; missiles, drones and mods are not in it). The stations must deliver bill ÷ hours + losses per hour; "Balance" sets every production module of S1–S4 and S6 to that (upstream wares follow, solar resized, food stations resize themselves). The plan defaults are this balance for the reference fleet in 24 h, with <b>sale stock</b> on: the main chain (S1–S4) never goes below its original plan counts (e.g. 5 Advanced Electronics, 5 Turret Components), so there is extra to sell.
   <b>Miners:</b> Crane E counts per station from the raw demand: in-sector 250,000 m³/h per Mineral Crane and 150,000 per Gas Crane (from your Nopileos game), 75 % with one jump to the field, 60 % with two. Raw Scrap and raw Kha'ak scrap are not mined: scrap collectors or wrecks. Each station's location menu offers 2–3 options, ranked by the mining fields in and next to the sector, sunlight, jumps to its supplier stations and jumps to the nearest Xenon / Kha'ak sector (9.00 gate network). Picking one sets the sunlight and the solar module count.
   Processor modules (Scrapworks, Kha'ak Scrap Processor) handle 150 units per 60 s at full rate. Like in the game, they only run as fast as the modules on the same station use their output (the % shown).
   The Kha'ak processor rate is assumed to equal the Scrapworks rate; check the module's "products per hour" in game.
@@ -664,8 +664,17 @@ const MSHIELD_LABEL = { none: "None", mk2: "TER M Mk2 (185k each)", mk3: "TER M 
 const FLEET_FLOORS = { droneComponents: 2, missileComponents: 2, smartChips: 2, weaponComponents: 1, scanningArrays: 1 };
 // Modules the balancer never changes: recyclers and the Allographyne chain (sized by their scrap, not by the fleet)
 const FLEET_FIXED = new Set(["hullPartsRecyc", "claytronics", "terranScrapRecycler", "allographyne", "khaakScrapMetal", "scrapMetal"]);
+// Sale stock: the original plan counts (2026-11-08) of the Commonwealth end wares. With it on, the balance never goes below
+// them, so the main chain (S1–S4) makes extra to sell on top of the fleet's needs.
+const SALE_FLOORS = { hullParts: 13, engineParts: 5, weaponComponents: 5, missileComponents: 2, advElectronics: 5, turretComponents: 5,
+  shieldComponents: 2, fieldCoils: 2, droneComponents: 2, antimatterConverters: 2, smartChips: 6, scanningArrays: 2 };
+function floorsFor(f) {
+  const o = { ...FLEET_FLOORS };
+  if (f.sell) for (const [w, n] of Object.entries(SALE_FLOORS)) o[w] = Math.max(o[w] || 0, n);
+  return o;
+}
 function defaultFleet() {
-  return { counts: Object.fromEntries(FLEET_GROUPS.map(g => [g.id, g.ref])), mshield: "mk2", hours: 24, lossL: 0.5, lossS: 10 };
+  return { counts: Object.fromEntries(FLEET_GROUPS.map(g => [g.id, g.ref])), mshield: "mk2", hours: 24, lossL: 0.5, lossS: 10, sell: true };
 }
 // Ware totals: build = the whole fleet once; loss = replacements per hour (lossL / lossS % of the L/XL and S/M ships per hour);
 // rate = what the stations must deliver per hour to build the fleet in f.hours while replacing losses
@@ -697,7 +706,7 @@ function perModuleHr(st, wareId) {
 // Sets every adjustable production module so the chain delivers rate[w] of each end ware on top of what the stations use
 // themselves; upstream wares follow the new demand (repeats until no count changes). Per ware only the station with the
 // most modules of it is changed. Solar modules are resized at the end.
-function balanceStations(stations, rate, profile) {
+function balanceStations(stations, rate, profile, floors = FLEET_FLOORS) {
   for (let it = 0; it < 100; it++) {
     const prod = {}, cons = {};
     for (const st of stations) {
@@ -715,7 +724,7 @@ function balanceStations(stations, rate, profile) {
       const per = perModuleHr(st, w);
       const other = (prod[w] || 0) - (m.count || 0) * per;
       const need = (rate[w] || 0) + (cons[w] || 0);
-      const n = Math.max(Math.ceil(Math.max(0, need - other) / per - 1e-9), FLEET_FLOORS[w] || 0, 1);
+      const n = Math.max(Math.ceil(Math.max(0, need - other) / per - 1e-9), floors[w] || 0, 1);
       if (n !== m.count) { m.count = n; changed = true; }
     }
     if (!changed) break;
@@ -738,7 +747,14 @@ function fleetSupply(calc) {
   }
   rows.sort((a, b) => b.hrs - a.hrs);
   const worst = rows.length ? rows[0].hrs : 0;
-  return { d, rows, worst };
+  // value of what is left once the fleet is built: every end ware's surplus minus its replacement need (Allographyne stays at the shipyard)
+  let spare = 0;
+  for (const w of END_WARES) {
+    if (w === "allographyne") continue;
+    const t = calc.totals[w];
+    if (t) spare += Math.max(0, t.produced - t.consumed - (d.loss[w] || 0)) * (WARES[w]?.price || 0);
+  }
+  return { d, rows, worst, spare };
 }
 function hoursText(h) {
   if (!isFinite(h)) return "never";
@@ -754,12 +770,13 @@ function shipyardSolar(d) {
 function setFleetCount(id, v) { state.fleet.counts[id] = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 function setFleetOpt(k, v) {
   if (k === "mshield") state.fleet.mshield = MSHIELD[v] ? v : "mk2";
+  else if (k === "sell") state.fleet.sell = !!v;
   else state.fleet[k] = Math.max(k === "hours" ? 1 : 0, Number(v) || 0);
   render();
 }
 function balanceNow() {
-  if (!confirm("Set every production module (S1–S4 and S6) to supply this fleet in " + state.fleet.hours + " h while replacing losses? Recyclers, S7 and the food stations keep their own sizing. Export first to keep your current counts.")) return;
-  balanceStations(state.stations, fleetDemand(state.fleet).rate, state.profile);
+  if (!confirm("Set every production module (S1–S4 and S6) to supply this fleet in " + state.fleet.hours + " h while replacing losses" + (state.fleet.sell ? ", never below the original plan counts (sale stock)" : "") + "? Recyclers, S7 and the food stations keep their own sizing. Export first to keep your current counts.")) return;
+  balanceStations(state.stations, fleetDemand(state.fleet).rate, state.profile, floorsFor(state.fleet));
   render();
 }
 
@@ -838,7 +855,8 @@ function buildDefaults(profile, fleet) {
     placeAt(s, p.stations[s.id]);
     return s;
   });
-  balanceStations(list, fleetDemand(fleet || defaultFleet()).rate, profile);
+  const f = fleet || defaultFleet();
+  balanceStations(list, fleetDemand(f).rate, profile, floorsFor(f));
   return list;
 }
 function newState(profile, keep) {
@@ -897,7 +915,7 @@ function loadStateFix() {
   const df = defaultFleet();
   if (!state.fleet || typeof state.fleet !== "object") state.fleet = df;
   state.fleet.counts = Object.assign({}, df.counts, state.fleet.counts || {});
-  for (const k of ["mshield", "hours", "lossL", "lossS"]) if (state.fleet[k] === undefined) state.fleet[k] = df[k];
+  for (const k of ["mshield", "hours", "lossL", "lossS", "sell"]) if (state.fleet[k] === undefined) state.fleet[k] = df[k];
   if (!MSHIELD[state.fleet.mshield]) state.fleet.mshield = df.mshield;
   if (!state.mineRate || typeof state.mineRate !== "object") state.mineRate = { ...MINE_RATE };
   const defs = buildDefaults(state.profile);
@@ -1547,11 +1565,13 @@ function fleetPanelHTML(calc, mobile) {
     <label>Fleet built in <input type="number" min="1" step="1" value="${f.hours}" onchange="setFleetOpt('hours', this.value)"> h</label>
     <label>Losses per hour: L/XL <input type="number" min="0" step="0.1" value="${f.lossL}" onchange="setFleetOpt('lossL', this.value)"> %
       · S/M <input type="number" min="0" step="1" value="${f.lossS}" onchange="setFleetOpt('lossS', this.value)"> %</label>
+    <label title="The main chain (S1–S4) never goes below the original plan counts (Advanced Electronics 5, Turret Components 5, Hull Parts 13, Engine Parts 5, Weapon Components 5, Smart Chips 6 …): extra to sell"><input type="checkbox" ${f.sell ? "checked" : ""} onchange="setFleetOpt('sell', this.checked)"> Sale stock on the main chain</label>
     <button onclick="balanceNow()" ${mobile ? 'style="height:44px;border-radius:10px"' : ""}>⚖ Balance stations for this fleet</button>
   </div>`;
   const worstRow = fs.rows[0];
   const head = `<div class="${sub}">${d.shipsL} L/XL + ${d.shipsS} S/M ships · ${fmtCr(d.price)} Cr · hull build time ${Math.round(d.buildL / 60)} min L/XL + ${Math.round(d.buildS / 60)} min S/M (one build bay each)
-    · losses ≈ ${(d.shipsL * f.lossL / 100).toFixed(1)} L/XL and ${(d.shipsS * f.lossS / 100).toFixed(1)} S/M ships per hour</div>
+    · losses ≈ ${(d.shipsL * f.lossL / 100).toFixed(1)} L/XL and ${(d.shipsS * f.lossS / 100).toFixed(1)} S/M ships per hour
+    · once the fleet stands, ≈ <b>${fmtCr(fs.spare)} Cr/hr</b> of end wares left to sell after replacements</div>
     ${worstRow ? `<div class="${mobile ? "m-kv" : "ware-line"}"><span class="${mobile ? "k" : "label"}">Slowest ware: ${escapeHTML(shortName(worstRow.w))}</span>
       <span class="${mobile ? "v" : "num"} ${hoursClass(fs.worst, f.hours)}"><b>full fleet in ${hoursText(fs.worst)}</b> (target ${f.hours} h)</span></div>` : ""}`;
   const rowsHTML = mobile

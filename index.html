@@ -547,10 +547,10 @@ const STATION_DEFAULTS = [
     ]
   },
   { id: "S5", name: "S5 Recycled Fabricator", sunlight: 1.47, workforce: true,
-    note: "Self-contained scrap recycler. The Scrapworks only process what the recyclers use. With the Kingpin layout it also runs the Silent Witness food chain: those modules size themselves to feed S5 + S7. Only Ice comes in: Windfall I (next to Silent Witness I) or President's End.",
+    note: "Self-contained scrap recycler: 1 Scrapworks feeds the 2 Scrap Recyclers at about half speed (one Scrapworks can feed 4–5 recyclers). With the Kingpin layout it also runs the Silent Witness food chain: those modules size themselves to feed S5 + S7. Only Ice comes in: Windfall I (next to Silent Witness I) or President's End.",
     modules: [
       { wareId: "ec", count: 16 },
-      { wareId: "scrapMetal", count: 2 },
+      { wareId: "scrapMetal", count: 1 },
       { wareId: "hullPartsRecyc", count: 1 },
       { wareId: "claytronics", count: 1 },
       ...FOOD_MODULES(),

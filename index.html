@@ -305,7 +305,7 @@
   Both solar types make the same Energy Cells ware, so each station has one EC balance.
   The <b>Nopileos Kingpin mod</b> switch picks the sectors: off = the Ore Belt hub and other vanilla sectors with their real sunlight; on = three areas: Nopileos (S1–S4 + S8 in Nopileos' Fortune II at the mod's 250 % sun, with the shipyard), Ore Belt (S6 at The Rift Forge, S9 at The Haze Garden in Third Redemption) and Silent Witness (S5 in XII, S7 in XI). The Areas panel lists the Xenon GateHub intercepts that shorten the trips between them.
   <b>Fleet sizing:</b> the Fleet panel holds the 9.00 ware bill of every group on the Ships and Loadouts page (hull, engines, thrusters, shields, turrets, guns; missiles, drones and mods are not in it). The stations must deliver bill ÷ hours + losses per hour; "Balance" sets every production module of S1–S4 and S6 to that (upstream wares follow, solar resized, food stations resize themselves). The plan defaults are this balance for the reference fleet in 24 h, with <b>sale stock</b> on: the main chain (S1–S4) never goes below its original plan counts (e.g. 5 Advanced Electronics, 5 Turret Components), so there is extra to sell.
-  <b>Miners:</b> Crane E counts per station from the raw demand: in-sector 250,000 m³/h per Mineral Crane and 150,000 per Gas Crane (from your Nopileos game), 75 % with one jump to the field, 60 % with two. Raw Scrap and raw Kha'ak scrap are not mined: scrap collectors or wrecks. Each station's location menu offers 2–3 options, ranked by the mining fields in and next to the sector, sunlight, jumps to its supplier stations and jumps to the nearest Xenon / Kha'ak sector (9.00 gate network). Picking one sets the sunlight and the solar module count.
+  <b>Miners:</b> Crane E counts per station from the raw demand (Ice and Nividium: Chthonios E, rate scaled to its smaller hold): in-sector 300,000 m³/h per Mineral Crane and 150,000 per Gas Crane (from your Nopileos miners: proven at least 237k / 115k, probably more), 75 % with one jump to the field, 60 % with two. To calibrate, take one Crane off a station; if its storage stays topped up, raise the rate. Raw Scrap and raw Kha'ak scrap are not mined: scrap collectors or wrecks. Each station's location menu offers 2–3 options, ranked by the mining fields in and next to the sector, sunlight, jumps to its supplier stations and jumps to the nearest Xenon / Kha'ak sector (9.00 gate network). Picking one sets the sunlight and the solar module count.
   Processor modules (Scrapworks, Kha'ak Scrap Processor) handle 150 units per 60 s at full rate. Like in the game, they only run as fast as the modules on the same station use their output (the % shown).
   The Kha'ak processor rate is assumed to equal the Scrapworks rate; check the module's "products per hour" in game.
   <b>👥 Workforce</b> (per station): the station gets Argon habitats (L 1,000 / M 500 / S 250 beds) for its module crews, and each module makes up to its 9.00 workforce bonus more (+28 % to +53 %; solar +43 %, multiplied with sunlight) from the same inputs. Turning it on resizes the solar modules; "Use fewer" drops the production modules the bonus makes unnecessary. Each worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour (idle beds 1.5 + 0.9).
@@ -782,11 +782,17 @@ function balanceNow() {
 
 // =============================================================================
 // MINING - Crane E (Mineral 62,300 m³ / Gas 58,500 m³). In-sector rates from your game (Nopileos' Fortune II, 2026-11-15):
-// 3 Mineral Cranes kept S2's 710k m³/h of Ore + Silicon topped up, 2 Gas Cranes S1's 230k m³/h of Methane + Helium.
+// 3 Mineral Cranes kept S2's 710k m³/h of Ore + Silicon topped up with storage nearly always full (≥237k each; you think 2 would do,
+// ~355k; 3 Cranes ran S6's ~1.17M, ~390k if it ran flat out). Gas: 2 Cranes kept S1's 230k topped up (≥115k), 2 ran S6's ~305k (~150k).
 // Sources: jumps from the station to the field it mines (0 = same sector); each jump costs trips.
 // =============================================================================
 const RAW_VOL = { ore: 10, silicon: 10, ice: 8, nividium: 10, hydrogen: 6, helium: 6, methane: 6 };
 const RAW_GAS = new Set(["hydrogen", "helium", "methane"]);
+// Ice and Nividium go to Chthonios E (Mineral, 44,960 m³): faster, so it fetches from further out. Rate = the Crane rate scaled by cargo.
+const CHTH_WARES = new Set(["ice", "nividium"]);
+const CHTH_CARGO = 44960 / 62300;
+const MINER_NAME = { min: "Crane E (Mineral)", gas: "Crane E (Gas)", chth: "Chthonios E (Mineral)" };
+function minerType(w) { return RAW_GAS.has(w) ? "gas" : CHTH_WARES.has(w) ? "chth" : "min"; }
 const MINE_SOURCES = {
   kingpin: {
     S1: { "*": [0, "Nopileos' Fortune II"] }, S2: { "*": [0, "Nopileos' Fortune II"] }, S8: { "*": [0, "Nopileos' Fortune II"] },
@@ -806,18 +812,21 @@ function minersFor(station, r) {
     if (!RAW_VOL[w] || amt < 1) continue;
     const [jumps, where] = src[w] || src["*"] || [0, station.sector];
     const m3 = amt * RAW_VOL[w];
-    const per = (RAW_GAS.has(w) ? state.mineRate.gas : state.mineRate.mineral) * MINE_FACTOR[Math.min(jumps, 3)];
-    out.push({ w, amt, m3, gas: RAW_GAS.has(w), jumps, where, per, n: m3 / per });
+    const type = minerType(w);
+    const base = type === "gas" ? state.mineRate.gas : type === "chth" ? state.mineRate.mineral * CHTH_CARGO : state.mineRate.mineral;
+    const per = base * MINE_FACTOR[Math.min(jumps, 3)];
+    out.push({ w, amt, m3, gas: type === "gas", type, jumps, where, per, n: m3 / per });
   }
   return out.sort((a, b) => b.m3 - a.m3);
 }
-// Cranes per station: gas and mineral miners counted apart, rounded up per type (one Crane can switch wares of its type)
+// Miners per station: Crane E Mineral, Crane E Gas and Chthonios E counted apart, rounded up per type (a miner switches wares of its type)
 function minerSummary(station, r) {
   const rows = minersFor(station, r);
-  const gas = rows.filter(x => x.gas).reduce((a, x) => a + x.n, 0), min = rows.filter(x => !x.gas).reduce((a, x) => a + x.n, 0);
-  return { rows, gas: Math.ceil(gas - 1e-9), min: Math.ceil(min - 1e-9) };
+  const sum = t => Math.ceil(rows.filter(x => x.type === t).reduce((a, x) => a + x.n, 0) - 1e-9);
+  return { rows, min: sum("min"), gas: sum("gas"), chth: sum("chth") };
 }
-const MINE_RATE = { mineral: 250000, gas: 150000 };
+function minerText(c) { return ["min", "gas", "chth"].filter(t => c[t]).map(t => `${c[t]} ${MINER_NAME[t]}`).join(" + "); }
+const MINE_RATE = { mineral: 300000, gas: 150000 };
 function setMineRate(k, v) { state.mineRate[k] = Math.max(10000, Number(v) || MINE_RATE[k]); render(); }
 function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 
@@ -937,6 +946,7 @@ function loadStateFix() {
   for (const k of ["mshield", "hours", "lossL", "lossS", "sell"]) if (state.fleet[k] === undefined) state.fleet[k] = df[k];
   if (!MSHIELD[state.fleet.mshield]) state.fleet.mshield = df.mshield;
   if (!state.mineRate || typeof state.mineRate !== "object") state.mineRate = { ...MINE_RATE };
+  if ((state.mineRate.mineral === 250000 || state.mineRate.mineral === 350000) && (state.mineRate.gas === 150000 || state.mineRate.gas === 175000)) state.mineRate = { ...MINE_RATE }; // earlier estimates, replaced by your miner counts
   if (state.shipyardWorkers === undefined) state.shipyardWorkers = SHIPYARD_WORKERS;
   if (state.jumpFuel === undefined) state.jumpFuel = jumpFuelDefault(state.profile);
   const defs = buildDefaults(state.profile);
@@ -1493,8 +1503,8 @@ function minerLines(station, r) {
   const ms = minerSummary(station, r);
   if (!ms.rows.length) return null;
   return { ms, rows: ms.rows.map(x => [`${shortName(x.w)} ← ${x.where}${x.jumps ? ` (${x.jumps} jump${x.jumps > 1 ? "s" : ""})` : ""}`,
-    `${fmt(x.m3)} m³/h · ${x.n.toFixed(1)} ${x.gas ? "Gas" : "Mineral"}`]),
-    total: [ms.min ? `${ms.min} Crane E (Mineral)` : "", ms.gas ? `${ms.gas} Crane E (Gas)` : ""].filter(Boolean).join(" + ") };
+    `${fmt(x.m3)} m³/h · ${x.n.toFixed(1)} ${x.type === "gas" ? "Crane Gas" : x.type === "chth" ? "Chthonios" : "Crane Mineral"}`]),
+    total: minerText(ms) };
 }
 
 function addOptions(station) {
@@ -1661,19 +1671,20 @@ function areaSummary(calc) {
   return areasOf(state.profile).map(a => {
     const sts = state.stations.filter(s => a.stations.includes(s.id));
     const sum = {};
-    let workers = 0, modules = 0, cm = 0, cg = 0;
+    let workers = 0, modules = 0;
+    const mc = { min: 0, gas: 0, chth: 0 };
     for (const s of sts) {
       const r = calc.perStation[s.id];
       for (const w of new Set([...Object.keys(r.produced), ...Object.keys(r.consumed)])) if (w !== "ec") sum[w] = (sum[w] || 0) + (r.produced[w] || 0) - (r.consumed[w] || 0);
       if (r.wf.on) workers += r.wf.need;
       modules += s.modules.reduce((x, m) => x + (m.count || 0), 0);
-      const ms = minerSummary(s, r); cm += ms.min; cg += ms.gas;
+      const ms = minerSummary(s, r); for (const t in mc) mc[t] += ms[t];
     }
     const out = Object.entries(sum).filter(([w, v]) => v > 0.5 && END_WARES.has(w)).sort((x, y) => y[1] - x[1]);
     const imp = Object.entries(sum).filter(([w, v]) => v < -0.5 && !WARES[w]?.raw).sort((x, y) => x[1] - y[1]);
     const raws = Object.entries(sum).filter(([w, v]) => v < -0.5 && WARES[w]?.raw).map(([w, v]) => [w, -v]).sort((x, y) => y[1] - x[1]);
     const pf = personnelFood(a);
-    return { a, sts, workers, modules, cm, cg, out, imp, raws, pf, food: (sum.foodRations || 0) - pf.food, med: (sum.medicalSupplies || 0) - pf.med };
+    return { a, sts, workers, modules, mc, out, imp, raws, pf, food: (sum.foodRations || 0) - pf.food, med: (sum.medicalSupplies || 0) - pf.med };
   });
 }
 function areasPanelHTML(calc, mobile) {
@@ -1682,7 +1693,7 @@ function areasPanelHTML(calc, mobile) {
       <div class="${mobile ? "hd" : ""}"><span class="nm">${escapeHTML(x.a.name)}</span> <span class="${mobile ? "m-sub" : "neutral"}">📍 ${escapeHTML(x.a.where)}</span></div>
       <div class="${sub}">${x.sts.map(s => s.id).join(", ")} · ${x.modules} modules · ${fmt(x.workers)} workers${x.a.shipyard ? ` + ${fmt(shipyardWorkers())} shipyard personnel` : ""} · food by ${escapeHTML(x.a.food)}, spare
         <span class="${netClass(x.food)}">${signed(x.food)}</span> Food · <span class="${netClass(x.med)}">${signed(x.med)}</span> Med /hr
-        ${x.cm + x.cg ? ` · miners ${[x.cm ? x.cm + " Crane E (Mineral)" : "", x.cg ? x.cg + " Crane E (Gas)" : ""].filter(Boolean).join(" + ")}` : ""}</div>
+        ${minerText(x.mc) ? ` · miners ${minerText(x.mc)}` : ""}</div>
       <div class="${sub}">${escapeHTML(x.a.note)}</div>
       ${!x.a.shipyard && x.out.length ? `<div class="${sub}">→ shipyard: ${x.out.map(([w, v]) => `${escapeHTML(shortName(w))} ${fmt(v)}`).join(" · ")} /hr</div>` : ""}
       ${x.imp.length ? `<div class="${sub} warn">⚠ brought in from another area: ${x.imp.map(([w, v]) => `${escapeHTML(shortName(w))} ${fmt(-v)}/hr`).join(" · ")}</div>` : ""}
@@ -1718,7 +1729,7 @@ function mineRateHTML(mobile) {
   return `<div class="${mobile ? "m-sub" : "station-sub"}" style="margin-top:6px">Crane E per hour in the same sector:
     Mineral <input type="number" min="10000" step="10000" value="${state.mineRate.mineral}" onchange="setMineRate('mineral', this.value)" style="width:90px"> m³ ·
     Gas <input type="number" min="10000" step="10000" value="${state.mineRate.gas}" onchange="setMineRate('gas', this.value)" style="width:90px"> m³
-    (from your Nopileos game; 75 % with one jump to the field, 60 % with two). Raw Scrap and raw Kha'ak scrap come from scrap collectors or wrecks, not miners.</div>`;
+    (from your Nopileos miners; 75 % with one jump to the field, 60 % with two). Ice and Nividium go to Chthonios E (Mineral): ${fmt(state.mineRate.mineral * CHTH_CARGO)} m³/h, the Crane rate scaled to its 44,960 m³ hold. Rounded up per station and miner type. Raw Scrap and raw Kha'ak scrap come from scrap collectors or wrecks, not miners.</div>`;
 }
 
 function panel(html, cls = "") {

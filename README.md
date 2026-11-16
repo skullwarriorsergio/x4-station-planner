@@ -2,11 +2,13 @@
 
 Live: https://skullwarriorsergio.github.io/x4-station-planner/
 
-A production-chain planner for **X4: Foundations 9.00**: seven stations feeding one shipyard, with live per-hour balances, energy per station, mining demand, cross-station flows and the new 9.00 **Allographyne** chain (calculator, raw Kha'ak scrap fields, Nividium belts).
+A production-chain planner for **X4: Foundations 9.00**: up to nine stations in areas with their own food, feeding one shipyard, with live per-hour balances, energy per station, mining demand and miner counts, cross-station flows and the new 9.00 **Allographyne** chain (calculator, raw Kha'ak scrap fields, Nividium belts).
+
+- **Fleet sizing:** pick the fleet you want to build (battle groups, screens, police, carrier), a build time and loss rates; the planner shows how long each ware takes and one button balances every production module for it. The ware bill comes from the 9.00 recipes of every hull, engine, shield and turret.
 
 - Works in any browser and can be installed as a home-screen app. It also works offline once loaded.
 - Phones get a mobile layout: one station per screen, swipe between stations, big +/− steppers, collapsible sections. Switch with *View* (Auto / Mobile / Desktop).
-- **Nopileos Kingpin mod** switch: off = vanilla sectors with their real sunlight; on = S1–S4 and S6 in Nopileos' Fortune II at the mod's 250 % sun (one big sector with a long local highway, so no trader crosses a gate). Each station also has 2–3 location options; solar module counts follow the sector.
+- **Nopileos Kingpin mod** switch: off = vanilla sectors with their real sunlight; on = three areas: Nopileos' Fortune II (Commonwealth chain + shipyard at the mod's 250 % sun), Ore Belt (Terran wares, food in Third Redemption) and Silent Witness (recyclers), with the Xenon GateHub routes between them. Each station also has 2–3 location options; solar module counts follow the sector.
 - Your layout is saved in your browser. Use Export / Import to move it between devices.
 
 Recipes and prices come from the X4 9.00 game files (base + DLC `wares.xml`, `mapdefaults.xml`, `regionyields.xml`). X4: Foundations and its data belong to Egosoft.

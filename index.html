@@ -512,7 +512,7 @@ const STATION_DEFAULTS = [
     ]
   },
   { id: "S2", name: "S2 Mineral Refinery",   sunlight: 2.5, workforce: false,
-    note: "Mineral chain (Ore + Silicon + Hydrogen). Silicon intermediates made on site.",
+    note: "Mineral chain (Ore + Silicon + Hydrogen). Silicon intermediates made on site. Kingpin: its Antimatter Cells also feed the Jump Fuel modules at the Xenon GateHub (your Jump Drive fuel station).",
     modules: [
       { wareId: "ec", count: 2 },
       { wareId: "refinedMetals", count: 9 },
@@ -776,7 +776,7 @@ function setFleetOpt(k, v) {
 }
 function balanceNow() {
   if (!confirm("Set every production module (S1–S4 and S6) to supply this fleet in " + state.fleet.hours + " h while replacing losses" + (state.fleet.sell ? ", never below the original plan counts (sale stock)" : "") + "? Recyclers, S7 and the food stations keep their own sizing. Export first to keep your current counts.")) return;
-  balanceStations(state.stations, fleetDemand(state.fleet).rate, state.profile, floorsFor(state.fleet));
+  balanceStations(state.stations, balanceRate(state.fleet, state.jumpFuel), state.profile, floorsFor(state.fleet));
   render();
 }
 
@@ -820,6 +820,22 @@ function minerSummary(station, r) {
 const MINE_RATE = { mineral: 250000, gas: 150000 };
 function setMineRate(k, v) { state.mineRate[k] = Math.max(10000, Number(v) || MINE_RATE[k]); render(); }
 function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(Number(v) || 0)); render(); }
+
+// =============================================================================
+// JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 1 Jump Fuel per 30 s from 137 EC + 37 Antimatter Cells,
+// no workforce effect). Kingpin: the Xenon GateHub runs 2 of them as your fuel station; S2 makes their Antimatter Cells.
+// The Hub sector has no sunlight, so its EC has to be shipped in as well.
+// =============================================================================
+const JUMP_FUEL = { fuel: 120, ec: 137 * 120, amc: 37 * 120 }; // per module per hour
+function jumpFuelDefault(profile) { return profile === "kingpin" ? 2 : 0; }
+function jumpFuelModules() { return (typeof state !== "undefined" && state && state.jumpFuel !== undefined) ? state.jumpFuel : 0; }
+// What the stations must deliver per hour for a balance: the fleet's rate plus the fuel station's Antimatter Cells
+function balanceRate(f, jf) {
+  const r = { ...fleetDemand(f).rate };
+  r.antimatterCells = (r.antimatterCells || 0) + jf * JUMP_FUEL.amc;
+  return r;
+}
+function setJumpFuel(v) { state.jumpFuel = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 function optionsFor(station) {
   const list = (STATION_OPTIONS[station.id] || []).filter(n => LOCATIONS[n] && (!LOCATIONS[n].kingpin || state.profile === "kingpin"));
   if (station.sector && LOCATIONS[station.sector] && !list.includes(station.sector)) list.unshift(station.sector);
@@ -847,7 +863,7 @@ function placeAt(station, sector) {
   if (ecMod) ecMod.count = ecModulesFor(station, loc.sun);
 }
 // Default layout of a game setup: its stations at their default sectors, production balanced for the reference fleet
-function buildDefaults(profile, fleet) {
+function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
   const p = PROFILES[profile] || PROFILES.vanilla;
   const list = STATION_DEFAULTS.filter(d => !d.profiles || d.profiles.includes(profile)).map(d => {
     const s = deepClone(d);
@@ -857,12 +873,13 @@ function buildDefaults(profile, fleet) {
     return s;
   });
   const f = fleet || defaultFleet();
-  balanceStations(list, fleetDemand(f).rate, profile, floorsFor(f));
+  balanceStations(list, balanceRate(f, jf), profile, floorsFor(f));
   return list;
 }
 function newState(profile, keep) {
-  return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS };
+  const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
+  return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -893,7 +910,7 @@ function locationPicker(station, idx, mobile) {
 // STATE
 // =============================================================================
 const STORAGE_KEY = "x4_ubsp_v1";
-const LAYOUT_VERSION = 3; // 2 = areas + fleet-balanced defaults, 3 = S1–S4 without workforce, S8 feeds the shipyard personnel (2026-11-15)
+const LAYOUT_VERSION = 4; // 2 = areas + fleet-balanced defaults, 3 = S1–S4 without workforce + shipyard personnel, 4 = GateHub Jump Fuel (2026-11-15)
 const UI_KEY = "x4_ubsp_ui";
 let state;
 let alloCalc = { wareId: "fieldCoils", qty: 1000 };
@@ -921,6 +938,7 @@ function loadStateFix() {
   if (!MSHIELD[state.fleet.mshield]) state.fleet.mshield = df.mshield;
   if (!state.mineRate || typeof state.mineRate !== "object") state.mineRate = { ...MINE_RATE };
   if (state.shipyardWorkers === undefined) state.shipyardWorkers = SHIPYARD_WORKERS;
+  if (state.jumpFuel === undefined) state.jumpFuel = jumpFuelDefault(state.profile);
   const defs = buildDefaults(state.profile);
   const order = defs.map(d => d.id);
   state.stations = state.stations.filter(s => order.includes(s.id));
@@ -1099,6 +1117,12 @@ function calcGlobal() {
       totals[w].consumed += r.consumed[w] || 0;
       totals[w].perStation[s.id] = (r.produced[w] || 0) - (r.consumed[w] || 0);
     }
+  }
+  const jf = jumpFuelModules() * JUMP_FUEL.amc;
+  if (jf > 0) {
+    if (!totals.antimatterCells) totals.antimatterCells = { produced: 0, consumed: 0, perStation: {} };
+    totals.antimatterCells.consumed += jf;
+    totals.antimatterCells.perStation.GateHub = -jf;
   }
   return { perStation, totals };
 }
@@ -1678,7 +1702,12 @@ function gatehubHTML(mobile) {
         <div class="r">${x.vanilla} → <b class="${x.hub < x.vanilla ? "pos" : x.hub > x.vanilla ? "warn" : ""}">${x.hub}</b><div class="s">hops</div></div></div>`
     : `<tr><td>${escapeHTML(x.what)}</td><td>${escapeHTML(x.from)} → ${escapeHTML(x.to)}</td><td class="right num">${x.vanilla}</td>
         <td class="right num ${x.hub < x.vanilla ? "pos" : x.hub > x.vanilla ? "warn" : ""}"><b>${x.hub}</b></td><td class="wrap">${escapeHTML(x.via)}</td></tr>`).join("");
-  return `<h3>Xenon GateHub intercepts</h3>
+  const jf = jumpFuelModules();
+  const fuel = `<h3>Jump Fuel station at the GateHub</h3>
+    <div class="${sub}">Jump Fuel modules <input type="number" min="0" step="1" value="${jf}" onchange="setJumpFuel(this.value)" style="width:56px" aria-label="Jump Fuel modules">
+      → <b>${fmt(jf * JUMP_FUEL.fuel)} Jump Fuel/hr</b> from <b>${fmt(jf * JUMP_FUEL.amc)} Antimatter Cells</b> (S2) + <b>${fmt(jf * JUMP_FUEL.ec)} EC</b> per hour.
+      The Hub has no sunlight: ship the EC in too (the Nopileos stations have spare EC), or the fuel modules stop. One Antimatter Cell module makes 2,970/hr without population, so each fuel module needs 1.5 of them; Balance adds them to S2.</div>`;
+  return `${fuel}<h3>Xenon GateHub intercepts</h3>
     <div class="${sub}">The Hub has three intercept slots; each cuts one gate link and joins both ends to the Hub, whose entry gate leads to Nopileos' Fortune VI. Hub gates sit 65 km from the centre, the entry gate 85 km north. A slot already in use has to be released before it can take another link.</div>
     ${mobile ? slots : `<table class="ware-table"><thead><tr><th>Slot</th><th>Link</th><th>Result</th></tr></thead><tbody>${slots}</tbody></table>`}
     <h3>Routes (hops = gates + highways)</h3>

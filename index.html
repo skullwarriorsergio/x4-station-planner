@@ -259,6 +259,7 @@
   .d-tabs button:hover { background: var(--bg-row); color: var(--text); border-color: transparent; border-bottom-color: var(--border); }
   .d-tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
   .d-tabs .bad { color: var(--bad); margin-left: 4px; }
+  .def-code { display: inline-block; min-width: 20px; padding: 0 4px; margin-right: 6px; text-align: center; font-weight: 700; border-radius: 4px; background: var(--bg-row); border: 1px solid var(--border); color: var(--accent); }
   .def-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 16px; align-items: start; }
   @media (max-width: 1150px) { .def-cols { grid-template-columns: minmax(0, 1fr); } }
   .glance-rows { columns: 3 300px; column-gap: 28px; }
@@ -1776,18 +1777,18 @@ function mineRateHTML(mobile) {
 // Slots per module: vanilla component files (pre-9.0 copy). Hulls, equipment and missile recipes: 9.00.
 // =============================================================================
 const DEF_MOD = {
-  disc:    { name: "Argon Disc Defence Platform", hull: 197400, L: 16, M: 8, sL: 4, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 98, ec: 196, hullParts: 359 } },
-  bridge:  { name: "Argon Bridge Defence Platform", hull: 148800, L: 8, M: 8, sL: 2, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 85, ec: 170, hullParts: 312 } },
-  cross:   { name: "Argon Cross Connection Structure 01", hull: 120000, armour: true, cost: { claytronics: 12, ec: 24, hullParts: 44 } },
-  base01:  { name: "Argon Base Connection Structure 01", hull: 150000, armour: true, cost: { claytronics: 14, ec: 27, hullParts: 50 } },
-  base02:  { name: "Argon Base Connection Structure 02", hull: 237000, armour: true, cost: { claytronics: 17, ec: 34, hullParts: 62 } },
-  conn:    { name: "Argon Base Connection Structure 03", hull: 280000, armour: true, cost: { claytronics: 18, ec: 37, hullParts: 68 } },
-  vert02:  { name: "Argon Vertical Connection Structure 02", hull: 143000, armour: true, cost: { claytronics: 13, ec: 26, hullParts: 48 } },
-  dock:    { name: "3M6S Standard Dock Area", hull: 495000, armour: true, cost: { claytronics: 78, ec: 155, hullParts: 284 } },
-  store:   { name: "Argon L Container Storage", hull: 565000, armour: true, cost: { claytronics: 115, ec: 230, hullParts: 421 } },
-  solar:   { name: "Energy Cell Production (Argon solar)", hull: 217000, armour: true, cost: { claytronics: 260, ec: 520, hullParts: 951 } },
-  admin:   { name: "Argon Administrative Centre (sector claim)", hull: 512000, armour: true, cost: { claytronics: 137, ec: 274, hullParts: 501 } },
-  connOld: { name: "Connection structures (~150k each)", hull: 150000, armour: true, cost: {} },
+  disc:    { code: "D", name: "Argon Disc Defence Platform", hull: 197400, L: 16, M: 8, sL: 4, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 98, ec: 196, hullParts: 359 } },
+  bridge:  { code: "B", name: "Argon Bridge Defence Platform", hull: 148800, L: 8, M: 8, sL: 2, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 85, ec: 170, hullParts: 312 } },
+  cross:   { code: "C", name: "Argon Cross Connection Structure 01", hull: 120000, armour: true, cost: { claytronics: 12, ec: 24, hullParts: 44 } },
+  base01:  { code: "S", name: "Argon Base Connection Structure 01", hull: 150000, armour: true, cost: { claytronics: 14, ec: 27, hullParts: 50 } },
+  base02:  { code: "T", name: "Argon Base Connection Structure 02", hull: 237000, armour: true, cost: { claytronics: 17, ec: 34, hullParts: 62 } },
+  conn:    { code: "L", name: "Argon Base Connection Structure 03", hull: 280000, armour: true, cost: { claytronics: 18, ec: 37, hullParts: 68 } },
+  vert02:  { code: "V", name: "Argon Vertical Connection Structure 02", hull: 143000, armour: true, cost: { claytronics: 13, ec: 26, hullParts: 48 } },
+  dock:    { code: "K", name: "3M6S Standard Dock Area", hull: 495000, armour: true, cost: { claytronics: 78, ec: 155, hullParts: 284 } },
+  store:   { code: "W", name: "Argon L Container Storage", hull: 565000, armour: true, cost: { claytronics: 115, ec: 230, hullParts: 421 } },
+  solar:   { code: "E", name: "Energy Cell Production (Argon solar)", hull: 217000, armour: true, cost: { claytronics: 260, ec: 520, hullParts: 951 } },
+  admin:   { code: "A", name: "Argon Administrative Centre (sector claim)", hull: 512000, armour: true, cost: { claytronics: 137, ec: 274, hullParts: 501 } },
+  connOld: { code: "-", name: "Connection structures (~150k each)", hull: 150000, armour: true, cost: {} },
 };
 const DEF_EQ = {
   lTrack:    { name: "ARG L Tracking Turret", size: "L", dps: 730, kind: "guided", range: 12000, ammo: 100,
@@ -1898,25 +1899,29 @@ function defFrameSVG(def, mobile) {
   const col = { disc: "var(--accent)", bridge: "#81e6d9", tube: "#5a6b7b", cross: "#8a9bab", dock: "var(--warn)", store: "#b794f4", solar: "#f6e05e", admin: "#f687b3", mast: "var(--bad)" };
   const txt = (x, y, s, size = 150, c = "#0b1015", extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${c}" ${extra}>${s}</text>`;
   const lab = (x, y, s, anchor = "middle", c = "var(--text-dim)", size = 165) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${c}">${s}</text>`;
+  // module letter on a tube or a small module: light letter with a dark outline so it reads on any colour
+  const tag = (x, y, c, faded = false, size = 120) => `<text x="${x}" y="${y + size * 0.36}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#f7fafc" fill-opacity="${faded ? 0.6 : 1}" stroke="#0b1015" stroke-width="28" paint-order="stroke">${c}</text>`;
   // ---- top view: svg x = x, svg y = -z
   let low = "", up = "";
   for (const p of parts) {
     if (p.x1 !== undefined) {
       if (p.x1 === p.x2 && p.z1 === p.z2) continue; // vertical
       const ln = `<line x1="${p.x1}" y1="${-p.z1}" x2="${p.x2}" y2="${-p.z2}" stroke="${col.tube}" stroke-width="${p.t === "base01" ? 70 : 90}"/>`;
-      if (p.y1 < 0) low += ln.replace("/>", ` stroke-opacity="0.45" stroke-dasharray="60 40"/>`); else up += ln;
+      const code = tag((p.x1 + p.x2) / 2, -(p.z1 + p.z2) / 2, DEF_MOD[p.t].code, p.y1 < 0);
+      if (p.y1 < 0) low += ln.replace("/>", ` stroke-opacity="0.45" stroke-dasharray="60 40"/>`) + code; else up += ln + code;
       continue;
     }
     const X = p.x, Y = -p.z;
-    const box = (c, label, rot = false) => `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="50" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="35" stroke-dasharray="90 50"/>` + txt(X, Y + 50, label, 140, c, rot ? `transform="rotate(-90 ${X} ${Y})"` : "");
-    if (p.t === "store") low += box(col.store, "STORAGE ↓", true);
-    else if (p.t === "solar") low += box(col.solar, "SOLAR ↓", true);
-    else if (p.t === "admin") low += box(col.admin, "CLAIM ↓");
+    const box = c => `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="50" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="35" stroke-dasharray="90 50"/>`;
+    const lowTag = (lx, ly, c, label) => `<text x="${lx}" y="${ly + 55}" text-anchor="middle" font-size="150" font-weight="700" fill="${c}" stroke="#0b1015" stroke-width="30" paint-order="stroke">${label}</text>`;
+    if (p.t === "store") { low += box(col.store); up += lowTag(X + 250, Y - 350, col.store, "W↓"); }
+    else if (p.t === "solar") { low += box(col.solar); up += lowTag(X, Y - p.h / 2 + 170, col.solar, "E↓"); }
+    else if (p.t === "admin") { low += box(col.admin); up += lowTag(X - 600, Y - 300, col.admin, "A↓"); }
     else if (p.t === "cross" && p.low) low += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="none" stroke="${col.cross}" stroke-width="30" stroke-dasharray="50 30"/>`;
     else if (p.t === "disc") up += `<circle cx="${X}" cy="${Y}" r="200" fill="${col.disc}" stroke="#0b1015" stroke-width="20"/>` + txt(X, Y + 55, "D", 160);
     else if (p.t === "bridge") { const bw = p.rot === "x" ? 400 : 200, bh = p.rot === "x" ? 200 : 400; up += `<rect x="${X - bw / 2}" y="${Y - bh / 2}" width="${bw}" height="${bh}" rx="40" fill="${col.bridge}" stroke="#0b1015" stroke-width="20"/>` + txt(X, Y + 50, "B", 140); }
-    else if (p.t === "cross") up += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="${col.cross}"/>` + (p.mast ? `<circle cx="${X}" cy="${Y}" r="150" fill="none" stroke="${col.mast}" stroke-width="45"/>` + lab(X, Y + 390, "mast", "middle", col.mast, 140) : "");
-    else if (p.t === "dock") up += `<rect x="${X - 200}" y="${Y - 200}" width="400" height="400" rx="40" fill="${col.dock}"/>` + txt(X, Y + 50, "DOCK", 125);
+    else if (p.t === "cross") up += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="${col.cross}"/>` + (p.mast ? `<circle cx="${X}" cy="${Y}" r="150" fill="none" stroke="${col.mast}" stroke-width="45"/>` + txt(X, Y + 48, "C", 120) + `<text x="${X - 230}" y="${Y - 190}" text-anchor="middle" font-size="120" font-weight="700" fill="${col.mast}" stroke="#0b1015" stroke-width="26" paint-order="stroke">V</text>` : txt(X, Y + 48, "C", 135));
+    else if (p.t === "dock") up += `<rect x="${X - 200}" y="${Y - 200}" width="400" height="400" rx="40" fill="${col.dock}"/>` + txt(X, Y + 60, "K", 170);
   }
   let deco = lab(0, -2420, "▲ gate side (north)") + lab(-2600, -2420, "armour ring", "start", "#8a9bab") + lab(0, 2930, "dashed = lower deck, 1.2 km below", "middle", "var(--text-dim)", 150);
   deco += `<line x1="1420" y1="-1400" x2="2280" y2="-1400" stroke="var(--text-dim)" stroke-width="25"/><line x1="1420" y1="-1480" x2="1420" y2="-1320" stroke="var(--text-dim)" stroke-width="25"/><line x1="2280" y1="-1480" x2="2280" y2="-1320" stroke="var(--text-dim)" stroke-width="25"/>` + lab(1850, -1470, "1 km", "middle", "var(--text-dim)", 140);
@@ -1928,8 +1933,8 @@ function defFrameSVG(def, mobile) {
   for (const p of parts) {
     if (p.x1 !== undefined) {
       const vert = p.x1 === p.x2 && p.z1 === p.z2;
-      if (vert) s += `<line x1="${hz(p.z1)}" y1="${-p.y1}" x2="${hz(p.z2)}" y2="${-p.y2}" stroke="${p.y1 > 0 || p.y2 > 0 ? col.mast : col.tube}" stroke-width="90"/>`;
-      else if (p.z1 !== p.z2) s += `<line x1="${hz(p.z1)}" y1="${-p.y1}" x2="${hz(p.z2)}" y2="${-p.y2}" stroke="${col.tube}" stroke-width="60"/>`;
+      if (vert) s += `<line x1="${hz(p.z1)}" y1="${-p.y1}" x2="${hz(p.z2)}" y2="${-p.y2}" stroke="${p.y1 > 0 || p.y2 > 0 ? col.mast : col.tube}" stroke-width="90"/>` + (p.x1 === 0 ? tag(hz(p.z1) + 170, -(p.y1 + p.y2) / 2, "V", false, 120) : "");
+      else if (p.z1 !== p.z2) s += `<line x1="${hz(p.z1)}" y1="${-p.y1}" x2="${hz(p.z2)}" y2="${-p.y2}" stroke="${col.tube}" stroke-width="60"/>` + (p.x1 === 0 ? tag(hz((p.z1 + p.z2) / 2), -p.y1 - 120, DEF_MOD[p.t].code, false, 110) : "");
       continue;
     }
     const X = hz(p.z), Y = -p.y;
@@ -1942,7 +1947,8 @@ function defFrameSVG(def, mobile) {
   }
   s += lab(-2600, -1950, "◀ gate side", "start") + lab(2950, -1950, "side view", "end");
   s += lab(1400, -1250, "masts 1.6 km", "start", col.mast, 140) + lab(-2950, 150, "grid", "start", "var(--text-dim)", 140) + lab(-2950, 1350, "lower deck", "start", "var(--text-dim)", 140);
-  s += txt(-1000, 1250, "STORAGE", 120) + lab(-2600, 1000, "solar", "start", col.solar, 130) + txt(1600, 1250, "CLAIM", 130);
+  s += txt(-1000, 1250, "W", 150) + lab(-2600, 1000, "E", "start", col.solar, 150) + txt(1600, 1260, "A", 170) + tag(-250, -190, "C", false, 110) + tag(2000, -260, "K", false, 110) + tag(-2000, -260, "C", false, 110) + tag(0, 1480, "C", false, 110)
+    + tag(-800, -190, "D", false, 105) + tag(800, -190, "D", false, 105) + tag(-400, -170, "B", false, 100) + tag(400, -170, "B", false, 100);
   const side = `<svg viewBox="-3100 -2150 6200 3900" width="100%" style="max-width:${mobile ? 360 : 440}px;display:block;margin:4px auto;background:#0b1015;border:1px solid var(--border);border-radius:6px" role="img" aria-label="${escapeHTML(def.name)} side view">${s}</svg>`;
   return top + side;
 }
@@ -2059,8 +2065,8 @@ function defCardHTML(def, s, mobile) {
     const inp = `<input type="number" ${mobile ? 'inputmode="numeric"' : ""} min="${m === "disc" ? 1 : 0}" step="1" value="${c}" onchange="setDefMod('${def.id}', '${m}', this.value)" style="width:${mobile ? 56 : 46}px" aria-label="${escapeHTML(d.name)}">`;
     const changed = c !== prop ? ` <span class="warn" title="Proposal: ${prop}">(${prop})</span>` : "";
     return mobile
-      ? `<div class="m-row"><div class="grow"><div class="t">${escapeHTML(d.name)}${changed}</div><div class="s">${fmtM(d.hull)} hull each · ${escapeHTML(role)}</div></div>${inp}</div>`
-      : `<tr><td class="right">${inp}${changed}</td><td>${escapeHTML(d.name)}</td><td class="right num neutral">${fmtM(d.hull)}</td><td class="right num">${c ? fmtM(d.hull * c) : "—"}</td><td class="neutral">${escapeHTML(role)}</td></tr>`;
+      ? `<div class="m-row"><div class="grow"><div class="t"><span class="def-code">${d.code}</span>${escapeHTML(d.name)}${changed}</div><div class="s">${fmtM(d.hull)} hull each · ${escapeHTML(role)}</div></div>${inp}</div>`
+      : `<tr><td class="right">${inp}${changed}</td><td><span class="def-code">${d.code}</span>${escapeHTML(d.name)}</td><td class="right num neutral">${fmtM(d.hull)}</td><td class="right num">${c ? fmtM(d.hull * c) : "—"}</td><td class="neutral">${escapeHTML(role)}</td></tr>`;
   }).join("");
   const fits = Object.keys(def.fit).filter(m => lay.mods[m]).map(m => `<div class="${sub}"><b>Each ${escapeHTML(DEF_MOD[m].name.replace("Argon ", "").replace(" Defence Platform", ""))}</b>: ${escapeHTML(defFitText(def, m))}</div>`).join("");
   const turrets = Object.entries(s.tur).map(([k, c]) => `${c} ${escapeHTML(DEF_EQ[k].name.replace(" Turret", ""))}`).join(" · ");
@@ -2075,7 +2081,7 @@ function defCardHTML(def, s, mobile) {
   const map = `<details ${mobile ? 'class="m-sec"' : ""} data-k="def-map-${def.id}" ${det("def-map-" + def.id, true)} ontoggle="uiToggle(this)">
       <summary>Proposed layout, seen from above</summary>
       ${defFrameSVG(def, mobile)}
-      <div class="${sub}"><b style="color:var(--accent)">D</b> Disc · <b style="color:#81e6d9">B</b> Bridge · grey squares: Cross connectors · grey bars: Base Connection 01 / 02 · <span style="color:var(--bad)">red ring</span>: mast (vertical connectors up) · dashed: lower deck.</div>
+      <div class="${sub}">Letters = the codes in the module table: ${["disc", "bridge", "cross", "base01", "base02", "vert02", "dock", "store", "solar", "admin"].map(k => `<span class="def-code">${DEF_MOD[k].code}</span>${escapeHTML(DEF_MOD[k].name.replace("Argon ", "").replace(" Defence Platform", "").replace(" Connection Structure", " Connection").replace("Energy Cell Production (Argon solar)", "Solar").replace("Administrative Centre (sector claim)", "Administrative Centre (claim)"))}`).join(" ")}. <span style="color:var(--bad)">Red ring</span>: spine cross with a mast (V↑2 = two Vertical Connection 02 stacked up) and a leg (V↓1 down to the lower deck). Dashed: lower deck, 1.2 km below.</div>
       <div class="${sub}"><b>Grid (upper deck):</b> ${def.middle === "bridge" ? "4 Discs and 2 Bridges" : "6 Discs"} in the inner ring; the links between them and the 3-cross spine are Bridges too (10 more). The armour ring sits 1 km outside, joined by spokes, with the dock in the middle of its rear side. <b>Masts:</b> 2 Vertical Connection Structure 02 stacked on top of each spine cross, 1.6 km of hull that an attacker above reaches first. <b>Lower deck</b> (1.2 km below, one Vertical Connection 02 leg from each spine cross): 3 crosses carrying the claim module, the storage and the 2 solar modules, the floor armour against attackers from below. Every joint is snap to snap on the Argon 200 m grid. Keep the ring tight: attackers park a set distance outside the station's bounding box, so a wider ring pushes them out of Plasma range (7.2 km). The drawing shows the proposed counts.</div>
     </details>`;
   const head = `<div class="${mobile ? "hd" : ""}" style="display:flex;justify-content:space-between;align-items:center;gap:8px">

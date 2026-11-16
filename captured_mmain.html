@@ -1,0 +1,41 @@
+
+  <div class="m-card">
+    <h2>Game setup</h2>
+    <div class="m-seg">
+      <button class="on" onclick="setProfile('vanilla')">Vanilla</button>
+      <button class="" onclick="setProfile('kingpin')">Kingpin mod</button>
+    </div>
+    <div class="m-sub" style="padding-top:6px">Vanilla puts S1–S5 in the Ore Belt hub. The Nopileos Kingpin mod splits the empire into three areas, each with its own food: Nopileos' Fortune II (S1–S4 + S8 and the shipyard; 250 % sun, every raw resource, a long local highway), Ore Belt (S6 Terran wares + S9 food in Third Redemption) and Silent Witness (S5 + S7, S5 feeds both). Each station also has 2–3 location options; picking one sets its sunlight and solar module count.</div>
+  </div>
+
+  <div class="m-card">
+    <h2>View</h2>
+    <div class="m-seg">
+      <button class="" onclick="setView('auto')">Auto</button><button class="on" onclick="setView('mobile')">Mobile</button><button class="" onclick="setView('desktop')">Desktop</button>
+    </div>
+    <div class="m-sub" style="padding-top:6px">Auto picks the mobile view on phone-sized screens.</div>
+  </div>
+
+  <div class="m-card">
+    <h2>Layout</h2>
+    <div class="m-btns">
+      <button onclick="exportState()">Export</button>
+      <button onclick="importState()">Import</button>
+      <button onclick="resetDefaults()">Reset</button>
+    </div>
+    <div class="m-sub" style="padding-top:6px">Saved on this device. Export / Import moves it between devices.</div>
+  </div>
+
+  <div class="m-card m-info">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-info-new"  ontoggle="uiToggle(this)">
+      <summary>What changed in 9.00</summary>
+      <ul></ul>
+    </details>
+  </div>
+
+  <div class="m-card">
+    <details class="m-sec" style="border:none;margin:0" data-k="m-info-how"  ontoggle="uiToggle(this)">
+      <summary>How the numbers work</summary>
+      <div class="m-text"></div>
+    </details>
+  </div>

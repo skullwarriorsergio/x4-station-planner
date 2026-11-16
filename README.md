@@ -5,6 +5,7 @@ Live: https://skullwarriorsergio.github.io/x4-station-planner/
 A production-chain planner for **X4: Foundations 9.00**: up to nine stations in areas with their own food, feeding one shipyard, with live per-hour balances, energy per station, mining demand and miner counts, cross-station flows and the new 9.00 **Allographyne** chain (calculator, raw Kha'ak scrap fields, Nividium belts).
 
 - **Fleet sizing:** pick the fleet you want to build (battle groups, screens, police, carrier), a build time and loss rates; the planner shows how long each ware takes and one button balances every production module for it. The ware bill comes from the 9.00 recipes of every hull, engine, shield and turret.
+- **Defence stations (proposed):** GateKeeper (boxes in a Xenon gate) and Faction Bastion (holds a front): module list you can edit, turret groups, hull and shields, build bill in closed loop or default recipes against your spare output, missile refills, and an estimate of each design against Xenon and faction waves using the 9.00 out-of-sector combat rules.
 
 - Works in any browser and can be installed as a home-screen app. It also works offline once loaded.
 - Phones get a mobile layout: one station per screen, swipe between stations, big +/− steppers, collapsible sections. Switch with *View* (Auto / Mobile / Desktop).

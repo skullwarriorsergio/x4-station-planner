@@ -286,12 +286,13 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-15: defence stations.</b> Two proposed designs for the 9.00 out-of-sector fight, GateKeeper (boxes in a Xenon gate) and Faction Bastion (holds a front): module list, turret groups, hull and shields, build bill against your spare output, missile refills in closed loop, and an estimate of how each holds against a K raid and a Xenon offensive. Panel below the Areas (phone: Fleet tab).</li>
     <li><b>2026-11-15: areas + fleet sizing.</b> Stations are grouped in areas, each with its own food station (Kingpin: Nopileos S1–S4 + S8, Ore Belt S6 + S9 in Third Redemption, Silent Witness S5 + S7 with S5 feeding both). Production counts are now balanced against the 9.00 ware bill of the Ships and Loadouts fleet (Fleet panel), S6 runs on Argon solar, and every mining station shows how many Crane E it needs.</li>
     <li><b>Station module recipes: no change.</b> All 30 production recipes used here are identical to 8.00 (and the Terran ones match). The numbers below stay valid.</li>
     <li><b>Equipment recipes changed a lot.</b> All 76 base turrets and 43 of 44 base shields were re-costed (engines and missiles were not). Turrets now need about 1.5× Turret Components, about 2× Advanced Electronics and 7–13× Energy Cells. Example: ARG M Flak used 21 TC, 5 AE and 18 EC in 8.00; in 9.00 it uses 31 TC, 10 AE and 135 EC. Energy Cells delivered to the shipyard now matter.</li>
     <li><b>New: Allographyne</b> (ware <code>khaakalloy</code>). Raw Kha'ak scrap goes to the Kha'ak Scrap Processor, which makes Allographyne Fragments. The Kha'ak Scrap Recycler then turns the fragments plus Nividium into Allographyne. A ship-building station uses its <i>own</i> Allographyne stock to stand in for missing wares, by value. Both module blueprints are sold by Hatikvah and Teladi (no research needed). See S7 and the Allographyne panel.</li>
     <li><b>New option: Terran Scrap Recycler</b> (blueprint from the Segaris Pioneers). It alternates Computronic Substrate and Silicon Carbide made from Scrap Metal. You can add it to S5 to take mining load off S6.</li>
-    <li><b>"Closed loop" recipes</b> (Hull Parts + Claytronics + EC) are only used by NPC factions (Scavengers, Loan Sharks and one Alliance wharf). Player stations use the normal recipes.</li>
+    <li><b>"Closed loop" recipes</b> (Hull Parts + Claytronics + EC): Scavengers, Loan Sharks and one Alliance wharf build with them, and you can pick them per station as the preferred build method (station settings). Argon equipment and missiles have them (Heavy Guided Missile: 59 EC + 1 Hull Part; M Dumbfire missile: 22 EC); Paranid and Terran equipment does not. The production chain here uses the normal recipes.</li>
   </ul>
 </details>
 
@@ -888,7 +889,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, defence: keep?.defence || defaultDefence() };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -949,6 +950,11 @@ function loadStateFix() {
   if ((state.mineRate.mineral === 250000 || state.mineRate.mineral === 350000) && (state.mineRate.gas === 150000 || state.mineRate.gas === 175000)) state.mineRate = { ...MINE_RATE }; // earlier estimates, replaced by your miner counts
   if (state.shipyardWorkers === undefined) state.shipyardWorkers = SHIPYARD_WORKERS;
   if (state.jumpFuel === undefined) state.jumpFuel = jumpFuelDefault(state.profile);
+  const dd = defaultDefence();
+  if (!state.defence || typeof state.defence !== "object") state.defence = dd;
+  state.defence.counts = Object.assign({}, dd.counts, state.defence.counts || {});
+  for (const k of ["method", "skill"]) if (state.defence[k] === undefined) state.defence[k] = dd[k];
+  if (!state.defence.mods || typeof state.defence.mods !== "object") state.defence.mods = {};
   const defs = buildDefaults(state.profile);
   const order = defs.map(d => d.id);
   state.stations = state.stations.filter(s => order.includes(s.id));
@@ -1732,6 +1738,273 @@ function mineRateHTML(mobile) {
     (from your Nopileos miners; 75 % with one jump to the field, 60 % with two). Ice and Nividium go to Chthonios E (Mineral): ${fmt(state.mineRate.mineral * CHTH_CARGO)} m³/h, the Crane rate scaled to its 44,960 m³ hold. Rounded up per station and miner type. Raw Scrap and raw Kha'ak scrap come from scrap collectors or wrecks, not miners.</div>`;
 }
 
+// =============================================================================
+// DEFENCE STATIONS (proposed). Out-of-sector (OOS) rules read in the 9.00 game files:
+// - aiscripts/fight.attack.object.station.xml (station defence, attention unknown): every volley (1–5 s) the station hits up to
+//   max(combined skill / 5, 3) random enemies (never more than its operational turrets or the enemies present), each with the
+//   full attack strength of its turrets times the volley time; only enemies within maxcombatrange.all of its bounding box.
+//   Missiles come out of its own stock (remove_ammo). It only goes looking for enemies when a turret group has an attack mode.
+// - aiscripts/fight.attack.object.capital.xml + move.attack.object.capital.xml: attackers damage the NEAREST intact module
+//   (find_object_component class.module sortbydistanceto), hit max(skill, 90) % of the time, park at 60–90 % of their longest
+//   weapon range (order.fight.attack.object minrange/maxrange), on the station side with the fewest turrets (6 sides).
+// - libraries/parameters.xml <lowattentioncombat>: hitchance 0.9, turretfactor 0.8, moduleturretchance 0.7 (station turrets),
+//   bullet 0.7 / beam 0.9 / flak 0.9 / guided missile 0.8 × missileweaponfactor 0.9; surfaceelementchance 0.02, so OOS a turret
+//   rarely dies on its own: it goes down with its module. Blast Mortar and Flak shells are airburst (flak) rounds.
+// Slots per module: vanilla component files (pre-9.0 copy). Hulls, equipment and missile recipes: 9.00.
+// =============================================================================
+const DEF_MOD = {
+  disc:    { name: "Argon Disc Defence Platform", hull: 197400, L: 16, M: 8, sL: 4, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 98, ec: 196, hullParts: 359 } },
+  bridge:  { name: "Argon Bridge Defence Platform", hull: 148800, L: 8, M: 8, sL: 2, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 85, ec: 170, hullParts: 312 } },
+  conn:    { name: "Argon Base Connection Structure 03", hull: 280000, armour: true, cost: { claytronics: 18, ec: 37, hullParts: 68 } },
+  dock:    { name: "3M6S Standard Dock Area", hull: 495000, armour: true, cost: { claytronics: 78, ec: 155, hullParts: 284 } },
+  store:   { name: "Argon L Container Storage", hull: 565000, armour: true, cost: { claytronics: 115, ec: 230, hullParts: 421 } },
+  solar:   { name: "Energy Cell Production (Argon solar)", hull: 217000, armour: true, cost: { claytronics: 260, ec: 520, hullParts: 951 } },
+  admin:   { name: "Argon Administrative Centre (sector claim)", hull: 512000, armour: true, cost: { claytronics: 137, ec: 274, hullParts: 501 } },
+  connOld: { name: "Connection structures (~150k each)", hull: 150000, armour: true, cost: {} },
+};
+const DEF_EQ = {
+  lTrack:    { name: "ARG L Tracking Turret", size: "L", dps: 730, kind: "guided", range: 12000, ammo: 100,
+               default: { advElectronics: 11, ec: 144, turretComponents: 33 }, closedloop: { claytronics: 6, ec: 156, hullParts: 37 } },
+  lPlasma:   { name: "ARG L Plasma Turret", size: "L", dps: 571, kind: "bullet", range: 7200,
+               default: { advElectronics: 18, ec: 236, turretComponents: 55 }, closedloop: { claytronics: 10, ec: 230, hullParts: 62 } },
+  parPlasma: { name: "PAR L Plasma Turret", size: "L", dps: 501, kind: "bullet", range: 7920, default: { advElectronics: 18, ec: 236, turretComponents: 55 } },
+  parMD:     { name: "PAR L Mass Driver Turret", size: "L", dps: 170, kind: "bullet", range: 14000, default: { advElectronics: 26, ec: 339, turretComponents: 79 } },
+  mFlak:     { name: "ARG M Flak Turret", size: "M", dps: 115, kind: "flak", range: 3300,
+               default: { advElectronics: 10, ec: 135, turretComponents: 31 }, closedloop: { claytronics: 6, ec: 89, hullParts: 34 } },
+  mPlasma:   { name: "ARG M Plasma Turret", size: "M", dps: 231, kind: "bullet", range: 5500,
+               default: { advElectronics: 10, ec: 133, turretComponents: 31 }, closedloop: { claytronics: 6, ec: 87, hullParts: 34 } },
+  parMortar: { name: "PAR M Blast Mortar Turret", size: "M", dps: 113, kind: "flak", range: 3750,
+               default: { advElectronics: 12, ec: 152, turretComponents: 35 }, closedloop: { claytronics: 7, ec: 95, hullParts: 40 } },
+  shL:       { name: "ARG L Shield Generator Mk1", cap: 55200, default: { ec: 58, fieldCoils: 14, shieldComponents: 12 }, closedloop: { claytronics: 2, ec: 122, hullParts: 14 } },
+  shM:       { name: "ARG M Shield Generator Mk1", cap: 5750, default: { ec: 21, fieldCoils: 5, shieldComponents: 4 }, closedloop: { ec: 131, hullParts: 5 } },
+};
+// Heavy Guided Missile (L Tracking turret ammo): 2 per salvo, 21 s reload (730 DPS) = 313 per turret per hour of firing
+const DEF_MISSILE = { name: "Heavy Guided Missile", perHr: 2 * 3600 / 23, closedloop: { ec: 59, hullParts: 1 }, default: { ec: 43, missileComponents: 13, smartChips: 6 } };
+const DEF_OOS = { base: 0.9 * 0.8 * 0.7, hit: { bullet: 0.7, beam: 0.9, flak: 0.9, guided: 0.8 * 0.9 }, fighterHit: 0.4, volley: 3 };
+// What the Xenon do to a station OOS (turret DPS × 0.9 hit × 0.8 turretfactor × 0.7 bullet; K = 6 L Graviton + 7 M, I = 20 L + 20 M;
+// fighters only count while facing the target). EHP = hull + shields.
+// Faction ships: hull + Mk1 shields (9.00 ships table); main batteries fire only while the bow faces the target (counted 60 %);
+// an Odysseus parks at 9.6–10.8 km, where only its main battery and the station's 12 km turrets reach ("far").
+const DEF_THREATS = {
+  I: { name: "Xenon I", ehp: 763100, dps: 12300, cap: true },
+  K: { name: "Xenon K", ehp: 366916, dps: 4650, cap: true },
+  P: { name: "Xenon P", ehp: 21324, dps: 150 },
+  S: { name: "Xenon fighter", ehp: 4500, dps: 60 },
+  Beh: { name: "Behemoth", ehp: 311000, dps: 2200, cap: true },
+  Ody: { name: "Odysseus", ehp: 296000, dps: 900, cap: true, far: true },
+  Zeus: { name: "Zeus carrier", ehp: 600000, dps: 1200, cap: true },
+  Cer: { name: "Cerberus frigate", ehp: 36000, dps: 300 },
+  F: { name: "faction fighter", ehp: 8000, dps: 80 },
+};
+const DEF_WAVES = {
+  raid: { name: "K raid", units: { K: 1, P: 2, S: 10 } },
+  offensive: { name: "Xenon offensive", units: { I: 1, K: 3, P: 10, S: 30 } },
+  double: { name: "Two offensives at once", units: { I: 2, K: 6, P: 20, S: 60 } },
+  strike: { name: "Faction strike", units: { Beh: 2, Ody: 2, Zeus: 1, Cer: 4, F: 24 } },
+  bigstrike: { name: "Two faction strikes", units: { Beh: 4, Ody: 4, Zeus: 2, Cer: 8, F: 48 } },
+};
+const DEF_UNIT_LABEL = { I: "I", K: "K", P: "P", S: "fighters", Beh: "Behemoth", Ody: "Odysseus", Zeus: "Zeus", Cer: "Cerberus", F: "fighters" };
+const DEF_STATIONS = [
+  { id: "gk", name: "GateKeeper", tag: "anti-Xenon",
+    role: "Boxes in a Xenon gate: kills K and I destroyers and the S/M swarm out of sector.",
+    place: "In the sector next to the Xenon gate, 5–8 km from the gate on the way in. The L Tracking turrets reach 12 km, so they cover the gate exit; the Xenon can only shoot back from 7.7 km (Graviton). One per Xenon gate.",
+    mods: { disc: 6, bridge: 0, conn: 30, dock: 1, store: 1, solar: 2, admin: 0 }, waves: ["raid", "offensive", "double"],
+    fit: { disc: { L: [["lTrack", 2], ["lPlasma", 2]], M: [["mFlak", 4]] }, bridge: { L: [["lTrack", 1], ["lPlasma", 1]], M: [["mFlak", 4]] } },
+    note: "Tracking for reach (12 km, no point defence out of sector), Plasma as the no-ammo backbone (7.2 km covers the 4.6–6.9 km where a K parks), Flak for the swarm: every fighter killed means the next volley is more likely to pick a K or I." },
+  { id: "fb", name: "Faction Bastion", tag: "holds a front",
+    role: "Holds a contested sector against another faction's fleets so neither side wipes the other out.",
+    place: "Next to the gate or station the attacking fleets come through, within 12 km of where they park. It only shoots ships hostile to you, ships attacking it and ships attacking your ships nearby: neutral fleets of either side pass.",
+    mods: { disc: 4, bridge: 2, conn: 16, dock: 1, store: 1, solar: 3, admin: 0 }, waves: ["strike", "bigstrike", "offensive"],
+    fit: { disc: { L: [["lTrack", 3], ["lPlasma", 1]], M: [["mFlak", 2], ["mPlasma", 2]] },
+           bridge: { L: [["lTrack", 1], ["lPlasma", 1]], M: [["mFlak", 2], ["mPlasma", 2]] } },
+    note: "Faction destroyers outrange plasma: they park at 80–90 % of their main-battery range (Odysseus 9.6–10.8 km, Sapporo 8–9 km, Behemoth 7.2–8.1 km, Phoenix 7–7.8 km, Osaka 6.6–7.4 km, Rattlesnake 5.4–6.1 km). Only the 12 km Tracking turrets reach all of them, so three of every four L groups are Tracking. M Plasma hits corvettes, frigates and bombers; Flak the fighters." },
+];
+const DEF_OLD = { name: "Your earlier build (approx.)", desc: "5 Discs + 2 Bridges, 6 connection structures, Administrative Centre; L half PAR Plasma, half PAR Mass Driver; M Blast Mortars",
+  mods: { disc: 5, bridge: 2, connOld: 6, admin: 1 },
+  fit: { disc: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] }, bridge: { L: [["parPlasma", 1], ["parMD", 1]], M: [["parMortar", 4]] } } };
+function defaultDefence() { return { counts: { gk: 1, fb: 1 }, method: "closedloop", skill: 15, mods: {} }; }
+// The proposal with your module counts (edited in the module table) on top
+function defLayout(def) { return { ...def, mods: Object.assign({}, def.mods, state.defence.mods?.[def.id] || {}) }; }
+function defEdited(def) { const o = state.defence.mods?.[def.id] || {}; return Object.keys(o).some(k => o[k] !== def.mods[k]); }
+function setDefMod(id, m, v) {
+  const def = DEF_STATIONS.find(d => d.id === id);
+  state.defence.mods[id] = state.defence.mods[id] || {};
+  state.defence.mods[id][m] = Math.max(m === "disc" ? 1 : 0, Math.floor(Number(v) || 0));
+  if (state.defence.mods[id][m] === def.mods[m]) delete state.defence.mods[id][m];
+  render();
+}
+function resetDefMods(id) { delete state.defence.mods[id]; render(); }
+function defEff(k) { const e = DEF_EQ[k]; return e.dps * DEF_OOS.base * DEF_OOS.hit[e.kind]; }
+function defPicks(skill) { return Math.max(3, Math.min(20, Math.floor(skill / 5))); }
+function defStats(def, method = "closedloop") {
+  const tur = {}, bill = {}, cores = [];
+  let hull = 0, armour = 0, sL = 0, sM = 0, drones = 0, modules = 0;
+  const add = (c, k) => { for (const [w, a] of Object.entries(c || {})) bill[w] = (bill[w] || 0) + a * k; };
+  const recipe = k => DEF_EQ[k][method] || DEF_EQ[k].default;
+  for (const [m, n] of Object.entries(def.mods)) {
+    const d = DEF_MOD[m];
+    if (!n) continue;
+    modules += n; hull += d.hull * n; add(d.cost, n);
+    if (d.armour) { armour += d.hull * n; continue; }
+    sL += d.sL * n; sM += d.sM * n; drones += d.drones * n;
+    let effL = 0, effFar = 0, effM = 0;
+    for (const size of ["L", "M"]) for (const [k, g] of def.fit[m][size]) {
+      const per = g * (size === "L" ? d.gL : d.gM), e = defEff(k) * per;
+      tur[k] = (tur[k] || 0) + per * n;
+      if (size === "L") { effL += e; if (DEF_EQ[k].range >= 11000) effFar += e; } else effM += e;
+    }
+    const ehp = d.hull + d.sL * DEF_EQ.shL.cap + d.sM * DEF_EQ.shM.cap;
+    for (let i = 0; i < n; i++) cores.push({ m, ehp, effL, effFar, effM, L: d.L, M: d.M });
+  }
+  for (const [k, n] of Object.entries(tur)) add(recipe(k), n);
+  add(recipe("shL"), sL); add(recipe("shM"), sM);
+  const shields = sL * DEF_EQ.shL.cap + sM * DEF_EQ.shM.cap;
+  const sum = f => cores.reduce((a, c) => a + c[f], 0);
+  const missiles = Object.entries(tur).reduce((a, [k, n]) => a + (DEF_EQ[k].ammo || 0) * n, 0);
+  const tracking = tur.lTrack || 0;
+  return { tur, bill, cores, hull, armour, shields, ehp: hull + shields, sL, sM, drones, modules, missiles, tracking,
+    effL: sum("effL"), effFar: sum("effFar"), effM: sum("effM"), L: sum("L"), M: sum("M"),
+    value: Object.entries(bill).reduce((a, [w, v]) => a + v * (WARES[w]?.price || 0), 0) };
+}
+// Expected-value OOS fight, 1 s steps: the station's volleys pick enemies at random (by count); a pick on a capital uses the
+// L turrets, a pick on a fighter the M turrets × fighterHit (small, fast targets: estimate). The enemy damages the armour
+// modules first (they shell the platforms, so they are nearest), then one platform at a time; a lost platform takes its
+// turrets. Shield regeneration and defence drones are left out.
+function defSim(st, wave, skill) {
+  const P = defPicks(skill), w = DEF_OOS.volley;
+  let armour = st.armour, t = 0;
+  const cores = st.cores.map(c => ({ ...c }));
+  const units = Object.entries(wave.units).map(([k, n]) => ({ ...DEF_THREATS[k], n }));
+  const wdps = units.reduce((a, u) => a + u.n * u.dps, 0);
+  for (; t < 3600; t++) {
+    const alive = units.filter(u => u.n > 0.01), up = cores.filter(c => c.ehp > 0);
+    if (!alive.length || !up.length) break;
+    const effL = up.reduce((a, c) => a + c.effL, 0), effFar = up.reduce((a, c) => a + c.effFar, 0), effM = up.reduce((a, c) => a + c.effM, 0);
+    const nTot = alive.reduce((a, u) => a + u.n, 0);
+    const picks = Math.min(P, Math.ceil(nTot), up.reduce((a, c) => a + c.L + c.M, 0)) / w;
+    let dmg = alive.reduce((a, u) => a + u.n * u.dps, 0);
+    for (const u of alive) {
+      const per = (u.cap ? (u.far ? effFar : effL) : effM * DEF_OOS.fighterHit) * w;
+      u.n = Math.max(0, u.n - picks * u.n / nTot * Math.min(1, per / u.ehp));
+    }
+    const a = Math.min(armour, dmg); armour -= a; dmg -= a;
+    for (const c of cores) { if (dmg <= 0) break; if (c.ehp <= 0) continue; const x = Math.min(c.ehp, dmg); c.ehp -= x; dmg -= x; }
+  }
+  const lost = cores.filter(c => c.ehp <= 0);
+  const left = cores.reduce((a, c) => a + Math.max(0, c.ehp), 0) + armour;
+  return { won: units.every(u => u.n <= 0.01) && lost.length < cores.length, t, wdps, lostCores: lost.length, cores: cores.length,
+    lostL: lost.reduce((a, c) => a + c.L, 0), left, start: st.ehp };
+}
+function setDef(k, v) {
+  const d = state.defence;
+  if (k === "method") d.method = v === "default" ? "default" : "closedloop";
+  else if (k === "skill") d.skill = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  else d.counts[k] = Math.max(0, Math.floor(Number(v) || 0));
+  render();
+}
+function stepDef(id, dl) { state.defence.counts[id] = Math.max(0, (state.defence.counts[id] || 0) + dl); render(); }
+function fmtM(x) { return x >= 1e6 ? (x / 1e6).toFixed(x >= 1e8 ? 0 : 1) + "M" : Math.round(x / 1000) + "k"; }
+function fmtSec(s) { return s < 90 ? Math.round(s) + " s" : (s / 60).toFixed(s < 600 ? 1 : 0) + " min"; }
+function defFitText(def, m) {
+  const d = DEF_MOD[m], f = def.fit[m];
+  const g = (size, list) => list.map(([k, n]) => `${n} × ${DEF_EQ[k].name.replace(" Turret", "")}`).join(", ") + ` (${size === "L" ? d.gL : d.gM} per group)`;
+  return `L: ${g("L", f.L)} · M: ${g("M", f.M)} · shields ${d.sL} × L + ${d.sM} × M Mk1`;
+}
+function defSimText(r) {
+  return r.won
+    ? `<span class="pos">holds</span>: wave gone in ≈ ${fmtSec(r.t)}, ${fmtM(r.start - r.left)} of ${fmtM(r.start)} hull+shields lost${r.lostCores ? `, <span class="warn">${r.lostCores} of ${r.cores} platforms (${r.lostL} L turrets) down</span>` : ", no platform lost"}`
+    : `<span class="neg">falls</span> after ≈ ${fmtSec(r.t)}`;
+}
+function defCardHTML(def, s, mobile) {
+  const D = state.defence, n = D.counts[def.id] || 0, sub = mobile ? "m-sub" : "station-sub";
+  const ctl = mobile
+    ? `<div class="stepper"><button onclick="stepDef('${def.id}', -1)" aria-label="One less">−</button>
+        <input type="number" inputmode="numeric" min="0" value="${n}" onchange="setDef('${def.id}', this.value)">
+        <button onclick="stepDef('${def.id}', 1)" aria-label="One more">+</button></div>`
+    : `<label class="neutral">build <input type="number" min="0" step="1" value="${n}" onchange="setDef('${def.id}', this.value)" style="width:48px" aria-label="How many ${escapeHTML(def.name)}"></label>`;
+  const lay = defLayout(def);
+  const modRows = Object.entries(lay.mods).map(([m, c]) => {
+    const d = DEF_MOD[m], prop = def.mods[m];
+    const role = d.armour ? (m === "conn" ? "armour: cheapest hull per credit" : m === "solar" ? "EC for missile refills" : m === "dock" ? "supply ships dock" : m === "store" ? "EC, Hull Parts, Claytronics" : m === "admin" ? "optional, only where you can claim the sector" : "armour")
+      : `${d.L} L + ${d.M} M turrets, ${d.sL} L + ${d.sM} M shields`;
+    const inp = `<input type="number" ${mobile ? 'inputmode="numeric"' : ""} min="${m === "disc" ? 1 : 0}" step="1" value="${c}" onchange="setDefMod('${def.id}', '${m}', this.value)" style="width:${mobile ? 56 : 46}px" aria-label="${escapeHTML(d.name)}">`;
+    const changed = c !== prop ? ` <span class="warn" title="Proposal: ${prop}">(${prop})</span>` : "";
+    return mobile
+      ? `<div class="m-row"><div class="grow"><div class="t">${escapeHTML(d.name)}${changed}</div><div class="s">${fmtM(d.hull)} hull each · ${escapeHTML(role)}</div></div>${inp}</div>`
+      : `<tr><td class="right">${inp}${changed}</td><td>${escapeHTML(d.name)}</td><td class="right num neutral">${fmtM(d.hull)}</td><td class="right num">${c ? fmtM(d.hull * c) : "—"}</td><td class="neutral">${escapeHTML(role)}</td></tr>`;
+  }).join("");
+  const fits = Object.keys(def.fit).filter(m => lay.mods[m]).map(m => `<div class="${sub}"><b>Each ${escapeHTML(DEF_MOD[m].name.replace("Argon ", "").replace(" Defence Platform", ""))}</b>: ${escapeHTML(defFitText(def, m))}</div>`).join("");
+  const turrets = Object.entries(s.tur).map(([k, c]) => `${c} ${escapeHTML(DEF_EQ[k].name.replace(" Turret", ""))}`).join(" · ");
+  const sims = def.waves.map(id => {
+    const wv = DEF_WAVES[id], r = defSim(s, wv, D.skill);
+    const lbl = `${escapeHTML(wv.name)} (${Object.entries(wv.units).map(([k, c]) => `${c} ${DEF_UNIT_LABEL[k]}`).join(" + ")}, ≈ ${fmtM(r.wdps)}/s on the station)`;
+    return mobile
+      ? `<div style="padding:5px 0;font-size:14px"><div class="m-sub">${lbl}</div><div>${defSimText(r)}</div></div>`
+      : `<div class="ware-line"><span class="label">${lbl}</span><span class="num">${defSimText(r)}</span></div>`;
+  }).join("");
+  const reset = defEdited(def) ? `<button onclick="resetDefMods('${def.id}')" style="margin-top:4px">↺ Back to the proposed counts</button>` : "";
+  return `<div class="${mobile ? "m-field" : "area-box"}">
+    <div class="${mobile ? "hd" : ""}" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span><span class="nm">${escapeHTML(def.name)}</span> <span class="neutral">· ${escapeHTML(def.tag)} · ${s.modules} modules</span></span>${ctl}</div>
+    <div class="${sub}">${escapeHTML(def.role)}</div>
+    <div class="${sub}">📍 ${escapeHTML(def.place)}</div>
+    ${mobile ? modRows : `<table class="ware-table" style="margin-top:4px"><thead><tr><th class="right">#</th><th>Module</th><th class="right">Hull</th><th class="right">Total</th><th>Job</th></tr></thead><tbody>${modRows}</tbody></table>`}
+    ${reset}${fits}
+    <div class="${sub}">Turrets: <b>${turrets}</b> (${s.L} L + ${s.M} M) · ${s.sL} L + ${s.sM} M shields</div>
+    <div class="${sub}">Hull <b>${fmtM(s.hull)}</b> (${Math.round(s.armour / s.hull * 100)} % in armour modules) + shields ${fmtM(s.shields)} = <b>${fmtM(s.ehp)}</b> · ${s.drones} defence drones · ${fmt(s.missiles)} Heavy Guided Missiles in stock · ≈ ${fmtCr(s.value)} Cr in wares (${D.method === "closedloop" ? "closed loop" : "default recipes"})</div>
+    <div class="${sub}">Out of sector, per enemy picked: <b>${fmt(s.effL)}/s</b> on a capital (${fmt(s.effFar)}/s from the 12 km turrets alone) · ${fmt(s.effM)}/s on fighters before they dodge</div>
+    ${sims}
+    <div class="${sub}">${escapeHTML(def.note)}</div>
+  </div>`;
+}
+function defencePanelHTML(calc, mobile) {
+  const D = state.defence, sub = mobile ? "m-sub" : "station-sub";
+  const stats = Object.fromEntries(DEF_STATIONS.map(d => [d.id, defStats(defLayout(d), D.method)]));
+  const old = defStats(DEF_OLD, "default");
+  const P = defPicks(D.skill);
+  const ctrl = `<div class="fleet-ctrl" ${mobile ? 'style="flex-direction:column;align-items:stretch;font-size:14px"' : ""}>
+    <label>Build method <select onchange="setDef('method', this.value)">
+      <option value="closedloop" ${D.method === "closedloop" ? "selected" : ""}>Closed loop (Claytronics + Hull Parts + EC)</option>
+      <option value="default" ${D.method === "default" ? "selected" : ""}>Default (Turret Comp., Adv. Electronics, Field Coils …)</option></select></label>
+    <label title="Station combined skill (0–100). The 9.00 station script hits up to skill ÷ 5 enemies per volley, at least 3, at most 20">Station skill
+      <input type="number" min="0" max="100" step="5" value="${D.skill}" onchange="setDef('skill', this.value)" style="width:56px"> → ${P} enemies per volley</label>
+  </div>`;
+  const cards = DEF_STATIONS.map(d => defCardHTML(d, stats[d.id], mobile)).join("");
+  const oldSims = ["raid", "offensive"].map(id => `${escapeHTML(DEF_WAVES[id].name)}: ${defSimText(defSim(old, DEF_WAVES[id], D.skill))}`).join(" · ");
+  // combined bill × counts against the chain's spare output (after the fleet's replacements)
+  const tot = {};
+  for (const d of DEF_STATIONS) { const c = D.counts[d.id] || 0; for (const [w, a] of Object.entries(stats[d.id].bill)) tot[w] = (tot[w] || 0) + a * c; }
+  const fd = fleetDemand(state.fleet);
+  const billRows = Object.entries(tot).filter(([, a]) => a > 0).sort((x, y) => y[1] * (WARES[y[0]]?.price || 0) - x[1] * (WARES[x[0]]?.price || 0)).map(([w, a]) => {
+    const t = calc.totals[w], spare = t ? t.produced - t.consumed - (fd.loss[w] || 0) : 0;
+    const hrs = w === "ec" ? null : spare > 0.5 ? a / spare : Infinity;
+    const ht = hrs === null ? "station solar / buy" : hoursText(hrs);
+    return mobile
+      ? `<div class="m-row"><div class="grow"><div class="t">${escapeHTML(shortName(w))}</div><div class="s">${w === "ec" ? "" : `spare ${fmt(Math.max(0, spare))}/hr`}</div></div><div class="r"><b>${fmt(a)}</b><div class="s">${ht}</div></div></div>`
+      : `<tr><td>${escapeHTML(shortName(w))}</td><td class="right num">${fmt(a)}</td><td class="right num neutral">${w === "ec" ? "—" : fmt(Math.max(0, spare))}</td><td class="right num">${ht}</td></tr>`;
+  }).join("");
+  const missiles = DEF_STATIONS.reduce((a, d) => a + stats[d.id].missiles * (D.counts[d.id] || 0), 0);
+  const mr = DEF_MISSILE[D.method] || DEF_MISSILE.default;
+  const nTrack = DEF_STATIONS.reduce((a, d) => a + stats[d.id].tracking * (D.counts[d.id] || 0), 0);
+  const notes = `<details ${mobile ? 'class="m-sec"' : ""} data-k="${mobile ? "m" : "d"}-def-notes" ${det((mobile ? "m" : "d") + "-def-notes", true)} ontoggle="uiToggle(this)">
+    <summary>Setup in game, and why the earlier one fell</summary>
+    <div class="${mobile ? "m-text" : sub}">
+      <b>Armour shell.</b> Attackers hit the <i>nearest</i> intact module, and they come from the station side with the fewest turrets (above and below count). Snap the connection structures, dock, storage and solar modules around the platforms on every side. A wrecked connection structure costs no turrets; a wrecked platform takes 16 L + 8 M with it.<br>
+      <b>Turret groups on "Attack enemies".</b> Out of sector the station only goes looking for enemies when a group has an attack mode; on Defend or Missile defence it waits until it is shot.<br>
+      <b>Build method: Closed loop</b> (station settings, preferred build method). Argon turrets, shields and missiles are then made from Claytronics + Hull Parts + EC: Heavy Guided Missile 59 EC + 1 Hull Part, M Dumbfire missile 22 EC only (default: 43 EC + 13 Missile Components + 6 Smart Chips). Paranid turrets have no closed-loop recipe. Set missiles and defence drones to full in the station's supply, and let it buy EC and Hull Parts from your own stations.<br>
+      <b>Station skill.</b> The 9.00 station script hits up to skill ÷ 5 enemies per volley (at least 3, at most 20), each with all its turrets. With 40 fighters around and only 3 picks, few volleys land on the K or I: the M turrets thin the swarm first. A better manager should raise it (the skill comes from the station's crew; not checked in game).<br>
+      <b>Your earlier build</b> (${escapeHTML(DEF_OLD.desc)}): ${fmtM(old.ehp)} hull+shields, ${fmt(old.effL)}/s per capital pick. ${oldSims}. Mass Drivers do ~${Math.round(defEff("parMD"))}/s each out of sector against ~${Math.round(defEff("lPlasma"))} for ARG Plasma and ~${Math.round(defEff("lTrack"))} for a Tracking turret, and every lost platform took 16 turrets with it.<br>
+      <b>What the numbers assume:</b> 9.00 out-of-sector rules (hit 0.9 × turret 0.8 × station turret 0.7 × bullet 0.7 / flak 0.9 / guided 0.8 × 0.9), Xenon K = 6 L Graviton + 7 M, I = 20 L + 20 M, fighters ${Math.round(DEF_OOS.fighterHit * 100)} % hit (estimate), no shield regeneration, no defence drones, armour hit first. Slots per module from the vanilla component files.
+    </div></details>`;
+  return `<h2>Defence stations (proposed)</h2>
+    <div class="${sub}" style="margin-bottom:6px">Two station designs for the 9.00 out-of-sector fight: lots of cheap armour around a turret core, long-range L turrets, Flak for the swarm, missiles rebuilt from EC.</div>
+    ${ctrl}${cards}
+    <h3>Build bill (${D.counts.gk || 0} GateKeeper + ${D.counts.fb || 0} Faction Bastion)</h3>
+    ${billRows ? (mobile ? billRows : `<table class="ware-table"><thead><tr><th>Ware</th><th class="right">Bill</th><th class="right" title="Production minus use minus the fleet's replacements">Spare /hr</th><th class="right">From spare in</th></tr></thead><tbody>${billRows}</tbody></table>`) : `<div class="${sub}">Set how many you build.</div>`}
+    ${missiles ? `<div class="${sub}">Full missile stock ${fmt(missiles)} Heavy Guided = ${Object.entries(mr).filter(([k]) => k !== "name").map(([w, a]) => `${fmt(a * missiles)} ${escapeHTML(shortName(w))}`).join(" + ")}. In a fight each L Tracking turret fires ≈ ${Math.round(DEF_MISSILE.perHr)} per hour (${fmt(nTrack * DEF_MISSILE.perHr)}/hr for all ${nTrack}), so the stock lasts ≈ ${fmtSec(missiles / Math.max(1, nTrack * DEF_MISSILE.perHr) * 3600)} of non-stop fire and refills between attacks. One Argon solar module at 100 % sun makes 10,500 EC/hr = ${fmt(10500 / ((mr.ec) || 59))} missiles.</div>` : ""}
+    ${notes}`;
+}
+
 function panel(html, cls = "") {
   const p = document.createElement("div");
   p.className = "global-panel " + cls;
@@ -1746,6 +2019,7 @@ function renderGlobals(calc) {
 
   panel(fleetPanelHTML(calc, false), "wide");
   panel(areasPanelHTML(calc, false), "wide");
+  panel(defencePanelHTML(calc, false), "wide");
   renderAllographyne(calc);
 
   if (g.flows.length) panel(`
@@ -1967,7 +2241,7 @@ function renderMobile(calc) {
         <div class="m-btns"><button onclick="resetStation(${ui.station})">Reset this station</button></div></div>`;
     }
   }
-  else if (ui.tab === "fleet") main.innerHTML = `<div class="m-card">${fleetPanelHTML(calc, true)}</div><div class="m-card">${areasPanelHTML(calc, true)}</div>`;
+  else if (ui.tab === "fleet") main.innerHTML = `<div class="m-card">${fleetPanelHTML(calc, true)}</div><div class="m-card">${areasPanelHTML(calc, true)}</div><div class="m-card">${defencePanelHTML(calc, true)}</div>`;
   else if (ui.tab === "totals") main.innerHTML = mTotalsView(calc);
   else if (ui.tab === "allo") main.innerHTML = mAlloView(calc);
   else main.innerHTML = mInfoView();

@@ -974,7 +974,8 @@ function loadStateFix() {
   state.defence.counts = Object.assign({}, dd.counts, state.defence.counts || {});
   for (const k of ["method", "skill"]) if (state.defence[k] === undefined) state.defence[k] = dd[k];
   if (!state.defence.mods || typeof state.defence.mods !== "object") state.defence.mods = {};
-  if (state.defence.frameV !== 4) { delete state.defence.mods.fb; delete state.defence.mods.mb; state.defence.frameV = 4; } // Bastions: cube / flat Disc square (2026-11-17), then no solar + Mini docks inside: old module edits no longer fit
+  if ((state.defence.frameV || 0) < 4) delete state.defence.mods.fb; // Faction Bastion: cube (2026-11-17), then no solar: old module edits no longer fit
+  if ((state.defence.frameV || 0) < 5) { delete state.defence.mods.mb; state.defence.frameV = 5; } // Pillbox: docks inside, then the close arc ring
   const defs = buildDefaults(state.profile);
   const order = defs.map(d => d.id);
   state.stations = state.stations.filter(s => order.includes(s.id));
@@ -1869,9 +1870,10 @@ const DEF_UNIT_LABEL = { I: "I", K: "K", P: "P", S: "fighters", Beh: "Behemoth",
 // = 2 Vertical Connection 02 on each spine cross; legs = 1 Vertical Connection 02 down to the lower deck (y -1200): 3 crosses with
 // the Administrative Centre, the L Container Storage and 2 solar modules. "cube" (Faction Bastion): Disc floor 2.4 km square with
 // the Discs mid-edge, M Container under the centre cross, round ring (cardinals 2.4 km out: 3 crosses + the dock in the south),
-// lower floor 1.6 km down with the Administrative Centre, plus-shaped cap, spikes; no solar. "mini" (Mini Bastion): 1.6 km square
+// lower floor 1.6 km down with the Administrative Centre, plus-shaped cap, spikes; no solar. "mini" (Pillbox): 1.6 km square
 // of 4 Discs; inside it the north Disc - M Container - dock - south Disc line, the second dock off the first one's west side;
-// 1-Dock Pier off the north-east corner. Every joint is snap to snap; the module counts come from the parts.
+// close ring: 1-Dock Pier (north) and 3 crosses on the Discs' outer points, 8 arcs bending out. Every joint is snap to snap;
+// the module counts come from the parts.
 const ARC_R = 1917.3, S45 = Math.SQRT1_2;
 function defRingRound(P, card) {
   const C = 2400;
@@ -1943,7 +1945,17 @@ function defFrameParts(frame) {
     }
     P.push({ t: "storeM", x: 0, y: 0, z: 200, w: 400, h: 800 });
     P.push({ t: "dock", x: 0, y: 0, z: -400 }); P.push({ t: "dock", x: -400, y: 0, z: -400 });
-    P.push({ t: "pier", x: 1500, y: 0, z: H, w: 1000, h: 360 });
+    // close ring (user's in-game build 2026-11-17): on each Disc's outer point a 400 m module, 1.2 km from the centre (the pier's
+    // core in the north, its arm pointing out; crosses east, south, west), and on both its sides an Arc Connection Structure 01
+    // bending outward. Arc snap to snap = 1,355.6 m along + 561.5 m out (snapgeo_90), so at each corner the two arc ends run
+    // side by side 290 m apart, parallel, and never touch.
+    const RC = H + 400, AL = 1355.63, AO = 561.52;
+    P.push({ t: "pier", x: 0, y: 0, z: RC, ring: true });
+    P.push({ t: "cross", x: RC, y: 0, z: 0, ring: true }); P.push({ t: "cross", x: 0, y: 0, z: -RC, ring: true }); P.push({ t: "cross", x: -RC, y: 0, z: 0, ring: true });
+    for (const s of [-1, 1]) for (const q of [-1, 1]) {
+      P.push({ t: "arc", x1: 200 * q, y1: 0, z1: RC * s, x2: (200 + AL) * q, y2: 0, z2: (RC + AO) * s, out: true });
+      P.push({ t: "arc", x1: RC * s, y1: 0, z1: 200 * q, x2: (RC + AO) * s, y2: 0, z2: (200 + AL) * q, out: true });
+    }
     return P;
   }
   const middle = "disc";
@@ -2000,21 +2012,21 @@ const DEF_STATIONS = [
     fit: { disc: DEF_FIT_DISC, bridge: DEF_FIT_BRIDGE_OUT },
     layout: "<b>Three levels.</b> <b>Disc floor</b> (middle): a 2.4 km square, every edge cross – Bridge – Base 01 – Disc – Base 01 – Bridge – cross. The four Discs' inner points carry Base 02 spokes to a centre cross; the M Container hangs below it. <b>Round armour ring</b> at this level, 2.4 km out, on Base 02 spokes from the Discs' outer points: corners of Arc + Base 01 + Arc, crosses north/east/west, the dock south. <b>Lower floor</b>, 1.6 km below on four upright corner posts (Base 01 – Bridge – Base 01): crosses and Base 02, the Administrative Centre in the middle snapped to the four middle crosses (its points sit exactly 1 km out). No solar. <b>Cap</b>: a Vertical Connection 01 up from the centre cross to a cross 0.8 km above, four arms of Base 01 + Bridge. <b>Spikes</b>: 2 Vertical Connection 02 up from the cap, 1 up from each Disc-floor corner, 2 down from each lower corner: an attacker above or below reaches them before a turret module. Bridges carry turrets only on the two groups facing out.",
     note: "Faction destroyers outrange Plasma: against a station they hold at 80–90 % of their main-battery range from the module they shoot (Behemoth 7–8 km, Odysseus 9.6–10.8 km, Sapporo 8–9 km, Phoenix 7–7.8 km, Osaka 6.6–7.4 km). So the four full Discs carry Tracking turrets top + bottom and PAR Mass Drivers on both sides, L and M alike: L Tracking 12 km, 8,400 per Heavy Guided; Mass Drivers 14 km (L) and 12 km (M), no ammo. Each Bridge fills only its outward groups: an L Mass Driver group (top/bottom side), a PAR Plasma group (side) for whatever closes in, and PAR M Mass Drivers. No solar: it is built to be handed to an NPC faction, and the M Container is a trade stop where the owner buys the EC and Hull Parts for missile refills (Heavy Guided 59 EC + 1 Hull Part, Medium Guided 26 EC + 1). The missiles are the bonus: an M Tracking turret holds only 10 (under 3 minutes of fire), so the M missiles are an opening salvo, and the guns keep firing when the stock runs dry." },
-  { id: "mb", name: "Mini Bastion", tag: "cheap cover", frame: "mini",
-    role: "Cheap cover for a sector, a lane or a mining field: stops raids and patrols, but a full strike can take it down.",
+  { id: "mb", name: "Pillbox", tag: "cheap cover", frame: "mini",
+    role: "Cheap cover for a sector, a lane or a mining field: holds raids, patrols and a faction strike; a Xenon offensive or two strikes leave it badly hurt, two Xenon offensives take it down.",
     place: "Where you want a presence, not a fortress. No claim module, so it does not claim the sector, and no solar: the M Container is the trade stop for the EC and Hull Parts its missiles are made from. Room for a couple of production modules, so it can be a little more than a gun platform.",
-    mods: defFrameMods("mini"), waves: ["raid", "patrol", "strike", "offensive"],
+    mods: defFrameMods("mini"), waves: ["patrol", "strike", "bigstrike", "offensive", "double"],
     fit: { disc: DEF_FIT_DISC },
-    layout: "<b>One floor</b>, a 1.6 km square: every edge cross – Base 01 – Disc – Base 01 – cross, so four full Discs. Inside the square, north to south: the north Disc's inner point – M Container – 3M6S dock – the south Disc's inner point (a dock is 400 m snap to snap, like the Base 01 it replaces); the second dock hangs off the first dock's west side. Both docks sit inside the Disc square, open above and below for the ships coming in. The 1-Dock Pier hangs off the north-east corner (its snap point is approximate in the drawing). <b>Spikes</b>: one Vertical Connection 02 up and one down on each corner. <b>Room to grow</b>: each Disc's outer point and the corners' free outer sides take production modules; out there they are also the first modules an attacker reaches. No claim module, no solar, no ring.",
+    layout: "<b>One floor</b>, a 1.6 km square: every edge cross – Base 01 – Disc – Base 01 – cross, so four full Discs. Inside the square, north to south: the north Disc's inner point – M Container – 3M6S dock – the south Disc's inner point (a dock is 400 m snap to snap, like the Base 01 it replaces); the second dock hangs off the first dock's west side. Both docks sit inside the Disc square, open above and below for the ships coming in. <b>Close ring</b>: a 400 m module snapped straight onto each Disc's outer point, 1.2 km from the centre: the 1-Dock Pier in the north (its arm points out, about 2 km; drawn short), crosses east, south and west. Each of them carries an Arc Connection Structure 01 on both sides, bending outward, so the ring hugs the square 400 m outside its edges and leaves the corners open: at each corner two arc ends run side by side, about 290 m apart, pointing away from the station. <b>Spikes</b>: one Vertical Connection 02 up and one down on each corner. <b>Room to grow</b>: the outer side of the east, south and west ring crosses (and their snaps up and down) take production modules; the corners' outer sides are now too close to the arcs. No claim module, no solar.",
     note: "Four full Discs (64 L + 32 M) with the Faction Bastion's Disc loadout: Tracking turrets top + bottom, PAR Mass Drivers on the sides, L and M alike. Without a claim module or solar it lives on deliveries: the owner's traders bring EC and Hull Parts to the M Container, or run a supply route from your own stations before you hand it over." },
 ];
-// Arc drawn as an SVG arc: planner (x, z) -> svg (x, -z); the centre is the one on the ring's inner side
+// Arc drawn as an SVG arc: planner (x, z) -> svg (x, -z); the centre is the one on the ring's inner side (outer side for p.out)
 function defArcSvg(p) {
   const A = [p.x1, -p.z1], B = [p.x2, -p.z2], M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
   const dx = B[0] - A[0], dy = B[1] - A[1], c = Math.hypot(dx, dy), h = Math.sqrt(Math.max(0, ARC_R * ARC_R - c * c / 4));
   const n = [-dy / c, dx / c];
   const c1 = [M[0] + n[0] * h, M[1] + n[1] * h], c2 = [M[0] - n[0] * h, M[1] - n[1] * h];
-  const C = Math.hypot(c1[0], c1[1]) < Math.hypot(c2[0], c2[1]) ? c1 : c2;
+  const C = (Math.hypot(c1[0], c1[1]) < Math.hypot(c2[0], c2[1])) !== !!p.out ? c1 : c2;
   const cr = (A[0] - C[0]) * (B[1] - C[1]) - (A[1] - C[1]) * (B[0] - C[0]);
   const u = Math.hypot(M[0] - C[0], M[1] - C[1]);
   return { d: `M${A[0].toFixed(1)} ${A[1].toFixed(1)} A${ARC_R} ${ARC_R} 0 0 ${cr > 0 ? 1 : 0} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`, mx: C[0] + (M[0] - C[0]) / u * ARC_R, my: C[1] + (M[1] - C[1]) / u * ARC_R };
@@ -2060,15 +2072,15 @@ function defFrameSVG3(def, mobile) {
     else if (p.t === "cross") mid += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="${col.cross}"/>` + txt(X, Y + 48, "C", 135);
     else if (p.t === "dock") mid += `<rect x="${X - 200}" y="${Y - 200}" width="400" height="400" rx="40" fill="${col.dock}"/>` + txt(X, Y + 60, "K", 170);
     else if (p.t === "storeM") mid += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="40" fill="${col.store}"/>` + txt(X, Y + 55, code("storeM"), 150);
-    else if (p.t === "pier") mid += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="60" fill="${col.pier}" fill-opacity="0.8" stroke="${col.pier}" stroke-width="30" stroke-dasharray="80 40"/>` + txt(X, Y + 55, code("pier"), 160);
+    else if (p.t === "pier") mid += `<line x1="${X}" y1="${Y - 500}" x2="${X}" y2="${Y - 1000}" stroke="${col.pier}" stroke-width="50"/><rect x="${X - 150}" y="${Y - 560}" width="300" height="400" rx="60" fill="${col.pier}" fill-opacity="0.75"/><rect x="${X - 200}" y="${Y - 200}" width="400" height="400" rx="40" fill="${col.pier}"/>` + txt(X, Y + 55, code("pier"), 160) + lab(X + 130, Y - 880, "pier arm (~2 km)", "start", col.pier, 120);
   }
   let rings = "";
   for (const [x, z] of ups.values()) rings += `<circle cx="${x}" cy="${-z}" r="165" fill="none" stroke="${col.mast}" stroke-width="40"/>`;
-  let deco = lab(0, cube ? -2580 : -1900, cube ? "▲ gate side (north)" : "▲ north");
-  deco += lab(0, cube ? 2930 : 1950, cube ? "dashed = lower floor (1.6 km below) · lavender = cap (0.8 km above)" : "one floor · red rings = spikes up and down", "middle", "var(--text-dim)", 140);
+  let deco = lab(0, cube ? -2580 : -2280, cube ? "▲ gate side (north)" : "▲ north");
+  deco += lab(0, cube ? 2930 : 2060, cube ? "dashed = lower floor (1.6 km below) · lavender = cap (0.8 km above)" : "one floor · red rings = spikes up and down · R = close ring", "middle", "var(--text-dim)", 140);
   deco += cube ? `<line x1="-2950" y1="3080" x2="-1950" y2="3080" stroke="var(--text)" stroke-width="40"/>` + lab(-2450, 3020, "1 km", "middle", "var(--text)", 140)
-               : `<line x1="-2100" y1="2150" x2="-1100" y2="2150" stroke="var(--text)" stroke-width="40"/>` + lab(-1600, 2090, "1 km", "middle", "var(--text)", 140);
-  const vb = cube ? "-3100 -2700 6200 5900" : "-2300 -2100 4600 4400";
+               : `<line x1="-2100" y1="2300" x2="-1100" y2="2300" stroke="var(--text)" stroke-width="40"/>` + lab(-1600, 2240, "1 km", "middle", "var(--text)", 140);
+  const vb = cube ? "-3100 -2700 6200 5900" : "-2300 -2450 4600 4850";
   const top = `<svg viewBox="${vb}" width="100%" style="max-width:${mobile ? 360 : 440}px;display:block;margin:6px auto;background:#0b1015;border:1px solid var(--border);border-radius:6px" role="img" aria-label="${escapeHTML(def.name)} seen from above">${low}${mid}${rings}${cap}${deco}</svg>`;
   // ---- side view from the east: svg x = -z (north on the left), svg y = -y; letters once per spot
   let s = "";
@@ -2171,7 +2183,7 @@ function defFrameSVG(def, mobile) {
 const DEF_OLD = { name: "Your earlier build (approx.)", desc: "5 Discs + 2 Bridges, 6 connection structures, Administrative Centre; L half PAR Plasma, half PAR Mass Driver; M Blast Mortars",
   mods: { disc: 5, bridge: 2, connOld: 6, admin: 1 },
   fit: { disc: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] }, bridge: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] } } };
-function defaultDefence() { return { counts: { gk: 1, fb: 1, mb: 0 }, method: "closedloop", skill: 15, mods: {}, frameV: 4 }; }
+function defaultDefence() { return { counts: { gk: 1, fb: 1, mb: 0 }, method: "closedloop", skill: 15, mods: {}, frameV: 5 }; }
 // The proposal with your module counts (edited in the module table) on top
 function defOwn(def) { const o = state.defence.mods?.[def.id] || {}; return Object.fromEntries(Object.entries(o).filter(([k]) => k in def.mods)); } // only modules the proposal has
 function defLayout(def) { return { ...def, mods: Object.assign({}, def.mods, defOwn(def)) }; }
@@ -2367,7 +2379,7 @@ function defencePanelHTML(calc, mobile) {
       <b>What the numbers assume:</b> 9.00 out-of-sector rules (hit 0.9 × turret 0.8 × station turret 0.7 × bullet 0.7 / flak 0.9 / guided 0.8 × 0.9), Xenon K = 6 L Graviton + 7 M, I = 20 L + 20 M, fighters ${Math.round(DEF_OOS.fighterHit * 100)} % hit (estimate), no shield regeneration, no defence drones, armour hit first. Slots per module from the vanilla component files.
     </div></details>`;
   return `<h2>Defence stations (proposed)</h2>
-    <div class="${sub}" style="margin-bottom:6px">Three station designs: lots of cheap armour around a turret core. The GateKeeper is your anti-Xenon build; the two Bastions out-range faction destroyers with Mass Drivers and L Tracking, with the M Tracking as an opening salvo. The Bastions carry no solar: they are built to be handed to NPC factions and buy their missile wares.</div>
+    <div class="${sub}" style="margin-bottom:6px">Three station designs: lots of cheap armour around a turret core. The GateKeeper is your anti-Xenon build; the Faction Bastion and the Pillbox out-range faction destroyers with Mass Drivers and L Tracking, with the M Tracking as an opening salvo. Neither carries solar: they are built to be handed to NPC factions and buy their missile wares.</div>
     ${ctrl}${cards}
     <h3>Build bill (${DEF_STATIONS.map(d => `${D.counts[d.id] || 0} ${escapeHTML(d.name)}`).join(" + ")})</h3>
     ${billRows ? (mobile ? billRows : `<table class="ware-table"><thead><tr><th>Ware</th><th class="right">Bill</th><th class="right" title="Production minus use minus the fleet's replacements">Spare /hr</th><th class="right">From spare in</th></tr></thead><tbody>${billRows}</tbody></table>`) : `<div class="${sub}">Set how many you build.</div>`}
@@ -2408,7 +2420,7 @@ function glanceHTML(calc, mobile) {
     ${row("Spare once the fleet stands", `≈ ${fmtCr(fs.spare)} Cr/hr`)}
     ${row("Defence stations planned", `${defN} (Defense tab)`)}
     ${row("Stations short of something", issues.length ? issues.join(", ") : "none", issues.length ? "neg" : "pos")}</div>
-    <div class="${sub}" style="margin-top:6px">Stations: every station card. Defense: the GateKeeper, Faction Bastion and Mini Bastion proposals with their layouts. Support Data: cross-station flows, end wares, energy, workforce, mining, Allographyne and the field tables.</div>`;
+    <div class="${sub}" style="margin-top:6px">Stations: every station card. Defense: the GateKeeper, Faction Bastion and Pillbox proposals with their layouts. Support Data: cross-station flows, end wares, energy, workforce, mining, Allographyne and the field tables.</div>`;
 }
 function renderOverview(calc) {
   document.getElementById("overview").innerHTML = "";

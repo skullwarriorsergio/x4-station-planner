@@ -974,7 +974,7 @@ function loadStateFix() {
   state.defence.counts = Object.assign({}, dd.counts, state.defence.counts || {});
   for (const k of ["method", "skill"]) if (state.defence[k] === undefined) state.defence[k] = dd[k];
   if (!state.defence.mods || typeof state.defence.mods !== "object") state.defence.mods = {};
-  if (state.defence.frameV !== 2) { delete state.defence.mods.fb; state.defence.frameV = 2; } // Faction Bastion got the round ring (2026-11-17): old module edits no longer fit
+  if (state.defence.frameV !== 3) { delete state.defence.mods.fb; delete state.defence.mods.mb; state.defence.frameV = 3; } // Bastions rebuilt as the cube / flat Disc square (2026-11-17): old module edits no longer fit
   const defs = buildDefaults(state.profile);
   const order = defs.map(d => d.id);
   state.stations = state.stations.filter(s => order.includes(s.id));
@@ -1779,22 +1779,25 @@ function mineRateHTML(mobile) {
 // =============================================================================
 const DEF_MOD = {
   disc:    { code: "D", name: "Argon Disc Defence Platform", hull: 197400, L: 16, M: 8, sL: 4, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 98, ec: 196, hullParts: 359 } },
-  bridge:  { code: "B", name: "Argon Bridge Defence Platform", hull: 148800, L: 8, M: 8, sL: 2, sM: 4, gL: 4, gM: 2, drones: 15, cost: { claytronics: 85, ec: 170, hullParts: 312 } },
+  bridge:  { code: "B", name: "Argon Bridge Defence Platform", hull: 148800, L: 8, M: 8, sL: 2, sM: 4, gL: 2, gM: 2, drones: 15, cost: { claytronics: 85, ec: 170, hullParts: 312 } },
   cross:   { code: "C", name: "Argon Cross Connection Structure 01", hull: 120000, armour: true, cost: { claytronics: 12, ec: 24, hullParts: 44 } },
   base01:  { code: "S", name: "Argon Base Connection Structure 01", hull: 150000, armour: true, cost: { claytronics: 14, ec: 27, hullParts: 50 } },
   base02:  { code: "T", name: "Argon Base Connection Structure 02", hull: 237000, armour: true, cost: { claytronics: 17, ec: 34, hullParts: 62 } },
   conn:    { code: "L", name: "Argon Base Connection Structure 03", hull: 280000, armour: true, cost: { claytronics: 18, ec: 37, hullParts: 68 } },
   arc:     { code: "R", name: "Argon Arc Connection Structure 01", hull: 290000, armour: true, cost: { claytronics: 19, ec: 38, hullParts: 69 } },
   vert02:  { code: "V", name: "Argon Vertical Connection Structure 02", hull: 143000, armour: true, cost: { claytronics: 13, ec: 26, hullParts: 48 } },
+  vert01:  { code: "Y", name: "Argon Vertical Connection Structure 01", hull: 79000, armour: true, cost: { claytronics: 10, ec: 20, hullParts: 36 } },
   dock:    { code: "K", name: "3M6S Standard Dock Area", hull: 495000, armour: true, cost: { claytronics: 78, ec: 155, hullParts: 284 } },
   pier:    { code: "P", name: "Argon 1-Dock Pier", hull: 250000, armour: true, cost: { claytronics: 313, ec: 625, hullParts: 1143 } },
   store:   { code: "W", name: "Argon L Container Storage", hull: 565000, armour: true, cost: { claytronics: 115, ec: 230, hullParts: 421 } },
+  storeM:  { code: "M", name: "Argon M Container Storage", hull: 285000, armour: true, cost: { claytronics: 82, ec: 163, hullParts: 299 } },
   storeS:  { code: "X", name: "Argon S Container Storage", hull: 114000, armour: true, cost: { claytronics: 52, ec: 103, hullParts: 189 } },
   solar:   { code: "E", name: "Energy Cell Production (Argon solar)", hull: 217000, armour: true, cost: { claytronics: 260, ec: 520, hullParts: 951 } },
+  solarT:  { code: "E", name: "Energy Cell Production (Terran solar)", hull: 200000, armour: true, cost: { computronicSubstrate: 24, ec: 100, siliconCarbide: 20 } },
   admin:   { code: "A", name: "Argon Administrative Centre (sector claim)", hull: 512000, armour: true, cost: { claytronics: 137, ec: 274, hullParts: 501 } },
   connOld: { code: "-", name: "Connection structures (~150k each)", hull: 150000, armour: true, cost: {} },
 };
-const DEF_MOD_ORDER = ["disc", "bridge", "cross", "base01", "base02", "conn", "arc", "vert02", "dock", "pier", "store", "storeS", "solar", "admin"];
+const DEF_MOD_ORDER = ["disc", "bridge", "cross", "base01", "base02", "conn", "arc", "vert02", "vert01", "dock", "pier", "store", "storeM", "storeS", "solar", "solarT", "admin"];
 // Turrets (9.00 tables in research90). ammo = missiles one turret holds; ammoWare = key in DEF_AMMO. Paranid and Split turrets
 // have no closed-loop recipe (default recipe only).
 const DEF_EQ = {
@@ -1885,18 +1888,66 @@ function defRingRound(P, card) {
 function defFrameParts(frame) {
   const P = [], t = (k, x1, z1, x2, z2, y = 0) => P.push({ t: k, x1, y1: y, z1, x2, y2: y, z2 });
   const v = (x, z, y1, y2) => P.push({ t: "vert02", x1: x, y1, z1: z, x2: x, y2, z2: z });
-  if (frame === "mini") {
-    for (const x of [-400, 400]) for (const z of [-400, 400]) P.push({ t: "cross", x, y: 0, z });
-    for (const z of [-400, 400]) P.push({ t: "disc", x: 0, y: 0, z, slot: true });
-    for (const x of [-400, 400]) P.push({ t: "bridge", x, y: 0, z: 0, rot: "z" });
-    P.push({ t: "storeS", x: 0, y: 0, z: 1000, w: 320, h: 800 });
-    t("base02", 0, 1400, 0, 2200);
-    t("conn", 0, -600, 0, -2200);
-    defRingRound(P, { N: "cross", E: "dock", S: "cross", W: "dock" });
-    P.push({ t: "pier", x: 1700, y: 0, z: 0, w: 1000, h: 360 });
+  if (frame === "cube") {
+    const H = 1200, LOW = -1600;
+    // Disc floor (y 0): corner crosses, every edge cross - Bridge - Base 01 - Disc - Base 01 - Bridge - cross
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) P.push({ t: "cross", x: H * sx, y: 0, z: H * sz, corner: true });
+    for (const s of [-1, 1]) {
+      P.push({ t: "disc", x: 0, y: 0, z: H * s, slot: true });
+      P.push({ t: "disc", x: H * s, y: 0, z: 0, slot: true });
+      for (const q of [-1, 1]) {
+        P.push({ t: "bridge", x: 800 * q, y: 0, z: H * s, rot: "x" }); t("base01", 600 * q, H * s, 200 * q, H * s);
+        P.push({ t: "bridge", x: H * s, y: 0, z: 800 * q, rot: "z" }); t("base01", H * s, 600 * q, H * s, 200 * q);
+      }
+      t("base02", 0, 1000 * s, 0, 200 * s); t("base02", 1000 * s, 0, 200 * s, 0);   // Disc inner points -> centre cross
+      t("base02", 0, 1400 * s, 0, 2200 * s); t("base02", 1400 * s, 0, 2200 * s, 0); // Disc outer points -> ring
+    }
+    P.push({ t: "cross", x: 0, y: 0, z: 0, centre: true });
+    P.push({ t: "storeM", x: 0, y: -600, z: 0, w: 400, h: 400, upright: true });
+    defRingRound(P, { N: "cross", E: "cross", S: "dock", W: "cross" });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = H * sx, z = H * sz;
+      P.push({ t: "base01", x1: x, y1: -200, z1: z, x2: x, y2: -600, z2: z });
+      P.push({ t: "bridge", x, y: -800, z, rot: "y" });
+      P.push({ t: "base01", x1: x, y1: -1000, z1: z, x2: x, y2: -1400, z2: z });
+      P.push({ t: "cross", x, y: LOW, z, low: true, corner: true });
+      v(x, z, LOW - 200, LOW - 1000); v(x, z, LOW - 1000, LOW - 1800); // spikes down
+      v(x, z, 200, 1000);                                               // spike up from the Disc floor corner
+    }
+    // lower floor: middle crosses + Base 02, Administrative Centre on the 4 middle crosses' inner points, Terran solar off the rear
+    for (const s of [-1, 1]) {
+      P.push({ t: "cross", x: 0, y: LOW, z: H * s, low: true }); P.push({ t: "cross", x: H * s, y: LOW, z: 0, low: true });
+      for (const q of [-1, 1]) { t("base02", 1000 * q, H * s, 200 * q, H * s, LOW); t("base02", H * s, 1000 * q, H * s, 200 * q, LOW); }
+    }
+    P.push({ t: "admin", x: 0, y: LOW, z: 0, w: 2000, h: 2000, low: true });
+    P.push({ t: "solarT", x: 0, y: LOW, z: -1900, w: 300, h: 1000, low: true });
+    // cap: Vertical Connection 01 up from the centre cross, a cross 0.8 km up, 4 arms Base 01 + Bridge, mast of 2 Vertical Connection 02
+    P.push({ t: "vert01", x1: 0, y1: 200, z1: 0, x2: 0, y2: 600, z2: 0 });
+    P.push({ t: "cross", x: 0, y: 800, z: 0, cap: true });
+    for (const s of [-1, 1]) {
+      t("base01", 200 * s, 0, 600 * s, 0, 800); P.push({ t: "bridge", x: 800 * s, y: 800, z: 0, rot: "x", cap: true });
+      t("base01", 0, 200 * s, 0, 600 * s, 800); P.push({ t: "bridge", x: 0, y: 800, z: 800 * s, rot: "z", cap: true });
+    }
+    v(0, 0, 1000, 1800); v(0, 0, 1800, 2600);
     return P;
   }
-  const middle = frame === "square" ? "disc" : "bridge";
+  if (frame === "mini") {
+    const H = 800;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      P.push({ t: "cross", x: H * sx, y: 0, z: H * sz, corner: true });
+      v(H * sx, H * sz, 200, 1000); v(H * sx, H * sz, -200, -1000);
+    }
+    for (const s of [-1, 1]) {
+      P.push({ t: "disc", x: 0, y: 0, z: H * s, slot: true }); P.push({ t: "disc", x: H * s, y: 0, z: 0, slot: true });
+      for (const q of [-1, 1]) { t("base01", 600 * q, H * s, 200 * q, H * s); t("base01", H * s, 600 * q, H * s, 200 * q); }
+    }
+    P.push({ t: "storeM", x: 0, y: 0, z: 200, w: 400, h: 800 });
+    t("base01", 0, -200, 0, -600);
+    for (const sx of [-1, 1]) P.push({ t: "dock", x: H * sx, y: 0, z: -1200 });
+    P.push({ t: "pier", x: 1500, y: 0, z: H, w: 1000, h: 360 });
+    return P;
+  }
+  const middle = "disc";
   for (const x of [-1200, 0, 1200]) for (const z of [-800, 800]) P.push({ t: x === 0 ? middle : "disc", x, y: 0, z, slot: true, rot: "z" });
   for (const x of [-1200, 0, 1200]) {
     P.push({ t: "cross", x, y: 0, z: 0, mast: true });
@@ -1905,20 +1956,13 @@ function defFrameParts(frame) {
     P.push({ t: "cross", x, y: -1200, z: 0, low: true });
   }
   for (const x of [-800, -400, 400, 800]) P.push({ t: "bridge", x, y: 0, z: 0, rot: "x" });
-  if (middle === "disc") for (const z of [-800, 800]) { t("base02", -1000, z, -200, z); t("base02", 200, z, 1000, z); }
+  for (const z of [-800, 800]) { t("base02", -1000, z, -200, z); t("base02", 200, z, 1000, z); }
   // lower deck
   t("base02", -1000, 0, -200, 0, -1200); t("base02", 200, 0, 1000, 0, -1200);
   P.push({ t: "store", x: 0, y: -1200, z: 1000, w: 800, h: 1600, low: true });
   for (const s of [-1, 1]) P.push({ t: "solar", x: 1200 * s, y: -1200, z: 1400, w: 500, h: 2400, low: true });
   t("base01", 0, -200, 0, -600, -1200);
   P.push({ t: "admin", x: 0, y: -1200, z: -1600, w: 2000, h: 2000, low: true });
-  if (frame === "round") {
-    t("base02", 0, 1000, 0, 1800); t("base01", 0, 1800, 0, 2200);
-    t("base02", 0, -1000, 0, -1800); t("base01", 0, -1800, 0, -2200);
-    for (const s of [-1, 1]) t("base02", 1400 * s, 0, 2200 * s, 0);
-    defRingRound(P, { N: "cross", E: "cross", S: "dock", W: "cross" });
-    return P;
-  }
   for (const x of [-1200, 0, 1200]) { t("base02", x, 1000, x, 1800); t("base02", x, -1000, x, -1800); }
   for (const s of [-1, 1]) for (const z of [-800, 0, 800]) t("base02", 1400 * s, z, 2200 * s, z);
   for (const x of [-1200, 0, 1200]) P.push({ t: "cross", x, y: 0, z: 2000, ring: true });
@@ -1939,10 +1983,9 @@ function defFrameMods(frame) {
   return Object.fromEntries(DEF_MOD_ORDER.filter(k => m[k]).map(k => [k, m[k]]));
 }
 // Turret groups: every Disc and Bridge has 4 L groups and 4 M groups, in two pairs: top + bottom and the two sides.
-const DEF_FIT_BASTION = {
-  disc: { L: [["lTrack", 2, "top + bottom"], ["parMD", 2, "both sides"]], M: [["mTrack", 4, "all"]] },
-  bridge: { L: [["parMD", 2, "top + bottom"], ["parPlasma", 2, "both sides"]], M: [["mTrack", 4, "all"]] },
-};
+// On the Bastion frames only the two groups of a Bridge that face away from the station get turrets.
+const DEF_FIT_DISC = { L: [["lTrack", 2, "top + bottom"], ["parMD", 2, "both sides"]], M: [["mTrack", 4, "all"]] };
+const DEF_FIT_BRIDGE_OUT = { L: [["parMD", 1, "the top/bottom group facing out"], ["parPlasma", 1, "the side group facing out"]], M: [["mTrack", 2, "the two groups facing out"]] };
 const DEF_STATIONS = [
   { id: "gk", name: "GateKeeper", tag: "anti-Xenon", frame: "square",
     role: "Boxes in a Xenon gate: kills K and I destroyers and the S/M swarm out of sector.",
@@ -1951,20 +1994,20 @@ const DEF_STATIONS = [
     fit: { disc: { L: [["parPlasma", 4, "all"]], M: [["mDumb", 2, ""], ["splFlak", 2, ""]] }, bridge: { L: [["parPlasma", 4, "all"]], M: [["splFlak", 4, "all"]] } },
     layout: "<b>Grid (upper deck):</b> 6 Discs in the inner ring; the links between them and the 3-cross spine are Bridges (10). The armour ring sits 1 km outside, joined by spokes, with the dock in the middle of its rear side. <b>Masts:</b> 2 Vertical Connection Structure 02 stacked on top of each spine cross, 1.6 km of hull that an attacker above reaches first. <b>Lower deck</b> (1.2 km below, one Vertical Connection 02 leg from each spine cross): 3 crosses carrying the claim module, the storage and the 2 solar modules, the floor armour against attackers from below. Every joint is snap to snap on the Argon 200 m grid. Keep the ring tight: attackers aim for a set distance from the module they shoot, so a wider ring pushes them out of Plasma range.",
     note: "Your in-game build: every L turret PAR Plasma (7.9 km); Disc M = 2 groups M Dumbfire (5.5 km, rockets from EC only) + 2 groups SPL Flak; Bridge M = SPL Flak. It holds against the Xenon because K and I carry no main battery: they hold 4.9–5.5 km from the ring, so the Discs facing them reach them with Plasma. The Dumbfire rockets reach P frigates and fighters near the ring, not a K holding off; the Flak takes the swarm. Paranid and Split turrets have no closed-loop recipe: build them from the default parts." },
-  { id: "fb", name: "Faction Bastion", tag: "holds a front", frame: "round",
+  { id: "fb", name: "Faction Bastion", tag: "holds a front", frame: "cube",
     role: "Holds a contested sector against another faction's fleets so neither side wipes the other out.",
     place: "Next to the gate or station the attacking fleets come through. It only shoots ships hostile to you, ships attacking it and ships attacking your ships nearby: neutral fleets of either side pass.",
-    mods: defFrameMods("round"), waves: ["strike", "bigstrike", "offensive"],
-    fit: DEF_FIT_BASTION,
-    layout: "<b>Grid (upper deck):</b> 4 Discs and 2 Bridges in the inner ring; the links between them and the 3-cross spine are Bridges too (10 more). <b>Round armour ring</b>, 2.4 km out: each corner is Arc + Base Connection 01 + Arc (8 arcs, 4 straight pieces on the diagonals), with 3 crosses and the dock (south) at the cardinal points, joined to the grid by 4 spokes (north/south Base 02 + Base 01, east/west Base 02). Build a corner like this: an Arc on the side snap of a cross, flipped so it bends toward the next cross; a Base Connection 01 on its end; the second Arc; it ends on the next cross's snap. The arcs only close on the grid with the Base 01 in between. <b>Masts and lower deck</b> as on the GateKeeper: 2 Vertical Connection 02 up from each spine cross, 1 down to the lower deck with the claim module, the L storage and the 2 solar modules.",
-    note: "Faction destroyers outrange Plasma: against a station they hold at 80–90 % of their main-battery range from the module they shoot (Behemoth 7–8 km, Odysseus 9.6–10.8 km, Sapporo 8–9 km, Phoenix 7–7.8 km, Osaka 6.6–7.4 km), and the inner platforms sit 1–2 km behind the ring. So the Discs carry L Tracking top + bottom (12 km, 8,400 per Heavy Guided, 1 Hull Part each) and PAR L Mass Driver on both sides (14 km, near-instant, no ammo); the Bridges carry Mass Drivers top + bottom and PAR Plasma on the sides for whatever closes in (frigates, corvettes, carriers). Every M turret is M Tracking: 12 km, the only M missile that reaches a ship shelling the ring. Medium Guided missiles do 1,200 each, have 1 hull point (point defence shoots them down in sector) and still cost 1 Hull Part each, so the M Tracking burn far more Hull Parts per damage than the L ones; PAR M Mass Driver reaches the same 12 km with the same damage and no ammo." },
+    mods: defFrameMods("cube"), waves: ["strike", "bigstrike", "offensive"],
+    fit: { disc: DEF_FIT_DISC, bridge: DEF_FIT_BRIDGE_OUT },
+    layout: "<b>Three levels.</b> <b>Disc floor</b> (middle): a 2.4 km square, every edge cross – Bridge – Base 01 – Disc – Base 01 – Bridge – cross. The four Discs' inner points carry Base 02 spokes to a centre cross; the M Container hangs below it. <b>Round armour ring</b> at this level, 2.4 km out, on Base 02 spokes from the Discs' outer points: corners of Arc + Base 01 + Arc, crosses north/east/west, the dock south. <b>Lower floor</b>, 1.6 km below on four upright corner posts (Base 01 – Bridge – Base 01): crosses and Base 02, the Administrative Centre in the middle snapped to the four middle crosses (its points sit exactly 1 km out), the Terran solar off the rear middle cross. <b>Cap</b>: a Vertical Connection 01 up from the centre cross to a cross 0.8 km above, four arms of Base 01 + Bridge. <b>Spikes</b>: 2 Vertical Connection 02 up from the cap, 1 up from each Disc-floor corner, 2 down from each lower corner: an attacker above or below reaches them before a turret module. Bridges carry turrets only on the two groups facing out.",
+    note: "Faction destroyers outrange Plasma: against a station they hold at 80–90 % of their main-battery range from the module they shoot (Behemoth 7–8 km, Odysseus 9.6–10.8 km, Sapporo 8–9 km, Phoenix 7–7.8 km, Osaka 6.6–7.4 km). So the four full Discs carry L Tracking top + bottom (12 km, 8,400 per Heavy Guided, 1 Hull Part each) and PAR L Mass Drivers on both sides (14 km, no ammo); each Bridge fills only its two outward groups: a Mass Driver group (top/bottom side) and a PAR Plasma group (side) for whatever closes in. Every M turret is M Tracking: 12 km, the only M missile that reaches a ship shelling the ring. Medium Guided missiles do 1,200 each, have 1 hull point (point defence shoots them down in sector) and still cost 1 Hull Part each, and an M Tracking turret holds only 10; PAR M Mass Driver reaches the same 12 km with the same damage and no ammo." },
   { id: "mb", name: "Mini Bastion", tag: "cheap cover", frame: "mini",
     role: "Cheap cover for a sector, a lane or a mining field: stops raids and patrols, but a full strike can take it down.",
     place: "Where you want a presence, not a fortress. No claim module, so it does not claim the sector, and no solar: missiles are made from the EC and Hull Parts the station buys.",
     mods: defFrameMods("mini"), waves: ["raid", "patrol", "strike", "offensive"],
-    fit: DEF_FIT_BASTION,
-    layout: "<b>Inner ring</b>, 800 m square: 4 crosses at the corners, Discs north and south, Bridges east and west. <b>North spoke:</b> the S Container Storage + a Base Connection 02; <b>south spoke:</b> one Base Connection 03. <b>Ring:</b> the same round ring as the Faction Bastion (arc + Base 01 + arc corners), with the two docks east and west and crosses north and south. The arc's fixed 1.9 km radius makes 2.4 km the smallest round ring whose spokes still snap. <b>1-Dock Pier:</b> on the inner snap of the east dock, inside the ring (its snap point is approximate in the drawing). One deck, no masts.",
-    note: "Same turret plan as the Faction Bastion on 2 Discs + 2 Bridges (48 L + 32 M): L Tracking + Mass Drivers for reach, PAR Plasma for close work, M Tracking all round. Without a claim module or solar it lives on deliveries: give it a buy offer for EC and Hull Parts and a trader, or a supply route from your own stations." },
+    fit: { disc: DEF_FIT_DISC },
+    layout: "<b>One floor</b>, a 1.6 km square: every edge cross – Base 01 – Disc – Base 01 – cross, so four full Discs. The M Container runs north–south through the middle from the north Disc's inner point; a Base 01 closes it to the south Disc. Both docks hang off the south corners, the 1-Dock Pier off the north-east corner (its snap point is approximate in the drawing). <b>Spikes</b>: one Vertical Connection 02 up and one down on each corner. No claim module, no solar, no ring.",
+    note: "Four full Discs (64 L + 32 M) with the Faction Bastion's Disc loadout: L Tracking top + bottom, PAR L Mass Drivers on the sides, M Tracking. Without a claim module or solar it lives on deliveries: give it a buy offer for EC and Hull Parts and a trader, or a supply route from your own stations." },
 ];
 // Arc drawn as an SVG arc: planner (x, z) -> svg (x, -z); the centre is the one on the ring's inner side
 function defArcSvg(p) {
@@ -1977,8 +2020,87 @@ function defArcSvg(p) {
   const u = Math.hypot(M[0] - C[0], M[1] - C[1]);
   return { d: `M${A[0].toFixed(1)} ${A[1].toFixed(1)} A${ARC_R} ${ARC_R} 0 0 ${cr > 0 ? 1 : 0} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`, mx: C[0] + (M[0] - C[0]) / u * ARC_R, my: C[1] + (M[1] - C[1]) / u * ARC_R };
 }
+// Bastion frames (cube, mini): top view = Disc floor solid, lower floor dashed underneath, cap in lavender above;
+// red rings = upright pieces at that point (posts, spikes, the container hanging under the centre). Side view from the east.
+function defFrameSVG3(def, mobile) {
+  const frame = def.frame, cube = frame === "cube", parts = defFrameParts(frame);
+  const col = { disc: "var(--accent)", bridge: "#81e6d9", tube: "#5a6b7b", cross: "#8a9bab", dock: "var(--warn)", store: "#b794f4", solar: "#f6e05e", admin: "#f687b3", mast: "var(--bad)", pier: "#63b3ed", cap: "#d6bcfa" };
+  const txt = (x, y, s, size = 150, c = "#0b1015") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${c}">${s}</text>`;
+  const lab = (x, y, s, anchor = "middle", c = "var(--text-dim)", size = 165) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${c}">${s}</text>`;
+  const tag = (x, y, c, faded = false, size = 120, fill = "#f7fafc") => `<text x="${x}" y="${y + size * 0.36}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${fill}" fill-opacity="${faded ? 0.6 : 1}" stroke="#0b1015" stroke-width="28" paint-order="stroke">${c}</text>`;
+  const code = k => DEF_MOD[k].code;
+  // ---- top view (svg x = x, svg y = -z)
+  let low = "", mid = "", cap = "";
+  const ups = new Map();
+  const mark = (x, z) => ups.set(`${x},${z}`, [x, z]);
+  for (const p of parts) {
+    if (p.t === "arc") { const a = defArcSvg(p); mid += `<path d="${a.d}" fill="none" stroke="${col.tube}" stroke-width="90"/>` + tag(a.mx, a.my, code("arc")); continue; }
+    if (p.x1 !== undefined) {
+      if (p.x1 === p.x2 && p.z1 === p.z2) { mark(p.x1, p.z1); continue; }
+      const mx = (p.x1 + p.x2) / 2, mz = -(p.z1 + p.z2) / 2;
+      if (p.y1 < 0) low += `<line x1="${p.x1}" y1="${-p.z1}" x2="${p.x2}" y2="${-p.z2}" stroke="${col.tube}" stroke-width="80" stroke-opacity="0.45" stroke-dasharray="60 40"/>` + tag(mx + 90, mz - 90, code(p.t), true, 100);
+      else if (p.y1 > 0) cap += `<line x1="${p.x1}" y1="${-p.z1}" x2="${p.x2}" y2="${-p.z2}" stroke="${col.cap}" stroke-width="50"/>` + tag(mx, mz - 110, code(p.t), false, 100, col.cap);
+      else mid += `<line x1="${p.x1}" y1="${-p.z1}" x2="${p.x2}" y2="${-p.z2}" stroke="${col.tube}" stroke-width="${p.t === "base01" ? 70 : 90}"/>` + tag(mx, mz, code(p.t));
+      continue;
+    }
+    const X = p.x, Y = -p.z;
+    if (p.rot === "y" || p.upright) { mark(p.x, p.z); continue; }
+    if (p.y < 0) {
+      const c = p.t === "admin" ? col.admin : p.t === "solarT" ? col.solar : col.cross;
+      if (p.t === "cross") low += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="none" stroke="${col.cross}" stroke-width="30" stroke-dasharray="50 30"/>`;
+      else low += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="50" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="35" stroke-dasharray="90 50"/>` + `<text x="${X + (p.t === "admin" ? -620 : 0)}" y="${Y + (p.t === "admin" ? -560 : 55)}" text-anchor="middle" font-size="150" font-weight="700" fill="${c}" stroke="#0b1015" stroke-width="30" paint-order="stroke">${code(p.t)}↓</text>`;
+      continue;
+    }
+    if (p.y > 0) {
+      if (p.t === "cross") cap += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="none" stroke="${col.cap}" stroke-width="40"/>`;
+      else if (p.t === "bridge") { const bw = p.rot === "x" ? 400 : 160, bh = p.rot === "x" ? 160 : 400; cap += `<rect x="${X - bw / 2}" y="${Y - bh / 2}" width="${bw}" height="${bh}" rx="40" fill="none" stroke="${col.cap}" stroke-width="40"/>` + tag(X + (p.rot === "x" ? 0 : 170), Y + (p.rot === "x" ? -150 : 0), "B", false, 100, col.cap); }
+      continue;
+    }
+    if (p.t === "disc") mid += `<circle cx="${X}" cy="${Y}" r="200" fill="${col.disc}" stroke="#0b1015" stroke-width="20"/>` + txt(X, Y + 55, "D", 160);
+    else if (p.t === "bridge") { const bw = p.rot === "x" ? 400 : 200, bh = p.rot === "x" ? 200 : 400; mid += `<rect x="${X - bw / 2}" y="${Y - bh / 2}" width="${bw}" height="${bh}" rx="40" fill="${col.bridge}" stroke="#0b1015" stroke-width="20"/>` + txt(X, Y + 50, "B", 140); }
+    else if (p.t === "cross") mid += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" rx="30" fill="${col.cross}"/>` + txt(X, Y + 48, "C", 135);
+    else if (p.t === "dock") mid += `<rect x="${X - 200}" y="${Y - 200}" width="400" height="400" rx="40" fill="${col.dock}"/>` + txt(X, Y + 60, "K", 170);
+    else if (p.t === "storeM") mid += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="40" fill="${col.store}"/>` + txt(X, Y + 55, code("storeM"), 150);
+    else if (p.t === "pier") mid += `<rect x="${X - p.w / 2}" y="${Y - p.h / 2}" width="${p.w}" height="${p.h}" rx="60" fill="${col.pier}" fill-opacity="0.8" stroke="${col.pier}" stroke-width="30" stroke-dasharray="80 40"/>` + txt(X, Y + 55, code("pier"), 160);
+  }
+  let rings = "";
+  for (const [x, z] of ups.values()) rings += `<circle cx="${x}" cy="${-z}" r="165" fill="none" stroke="${col.mast}" stroke-width="40"/>`;
+  let deco = lab(0, cube ? -2580 : -1900, cube ? "▲ gate side (north)" : "▲ north");
+  deco += lab(0, cube ? 2930 : 1950, cube ? "dashed = lower floor (1.6 km below) · lavender = cap (0.8 km above)" : "one floor · red rings = spikes up and down", "middle", "var(--text-dim)", 140);
+  deco += cube ? `<line x1="-2950" y1="3080" x2="-1950" y2="3080" stroke="var(--text)" stroke-width="40"/>` + lab(-2450, 3020, "1 km", "middle", "var(--text)", 140)
+               : `<line x1="-2100" y1="2150" x2="-1100" y2="2150" stroke="var(--text)" stroke-width="40"/>` + lab(-1600, 2090, "1 km", "middle", "var(--text)", 140);
+  const vb = cube ? "-3100 -2700 6200 5900" : "-2300 -2100 4600 4400";
+  const top = `<svg viewBox="${vb}" width="100%" style="max-width:${mobile ? 360 : 440}px;display:block;margin:6px auto;background:#0b1015;border:1px solid var(--border);border-radius:6px" role="img" aria-label="${escapeHTML(def.name)} seen from above">${low}${mid}${rings}${cap}${deco}</svg>`;
+  // ---- side view from the east: svg x = -z (north on the left), svg y = -y; letters once per spot
+  let s = "";
+  const seen = new Set(), lt = (x, y, c, size = 105) => { const k = `${Math.round(x / 50)},${Math.round(y / 50)},${c}`; if (seen.has(k)) return ""; seen.add(k); return tag(x, y, c, false, size); };
+  for (const p of parts) {
+    if (p.x1 !== undefined) {
+      const vert = p.x1 === p.x2 && p.z1 === p.z2;
+      if (vert) s += `<line x1="${-p.z1}" y1="${-p.y1}" x2="${-p.z2}" y2="${-p.y2}" stroke="${p.t === "base01" ? col.tube : col.mast}" stroke-width="80"/>` + lt(-p.z1 + 150, -(p.y1 + p.y2) / 2, code(p.t));
+      else if (p.z1 !== p.z2) s += `<line x1="${-p.z1}" y1="${-p.y1}" x2="${-p.z2}" y2="${-p.y2}" stroke="${p.y1 > 0 ? col.cap : col.tube}" stroke-width="60"/>`;
+      continue;
+    }
+    const X = -p.z, Y = -p.y;
+    if (p.t === "disc") s += `<ellipse cx="${X}" cy="${Y}" rx="200" ry="77" fill="${col.disc}" fill-opacity="0.85"/>` + lt(X, Y - 180, "D");
+    else if (p.t === "bridge") {
+      if (p.rot === "y") s += `<rect x="${X - 52}" y="${Y - 200}" width="104" height="400" fill="${col.bridge}"/>` + lt(X + 150, Y, "B");
+      else { const bw = p.rot === "x" ? 200 : 400; s += `<rect x="${X - bw / 2}" y="${Y - 52}" width="${bw}" height="104" fill="${p.y > 0 ? col.cap : col.bridge}"/>`; }
+    }
+    else if (p.t === "cross" || p.t === "dock") s += `<rect x="${X - 110}" y="${Y - 110}" width="220" height="220" fill="${p.t === "dock" ? col.dock : p.y > 0 ? col.cap : col.cross}"/>`;
+    else if (p.t === "storeM") s += p.upright ? `<rect x="${X - 150}" y="${Y - 400}" width="300" height="800" rx="40" fill="${col.store}" fill-opacity="0.9"/>` + lt(X + 230, Y, code("storeM")) : `<rect x="${X - 400}" y="${Y - 150}" width="800" height="300" rx="40" fill="${col.store}" fill-opacity="0.9"/>` + lt(X, Y - 250, code("storeM"));
+    else if (p.t === "pier") s += `<rect x="${X - 180}" y="${Y - 260}" width="360" height="520" rx="40" fill="${col.pier}" fill-opacity="0.6"/>`;
+    else if (p.t === "admin") s += `<rect x="${X - 1000}" y="${Y - 250}" width="2000" height="500" rx="80" fill="${col.admin}" fill-opacity="0.85"/>` + txt(X, Y + 60, code("admin"), 170);
+    else if (p.t === "solarT") s += `<rect x="${X - 500}" y="${Y - 60}" width="1000" height="120" fill="${col.solar}" fill-opacity="0.9"/>` + lt(X, Y - 170, code("solarT"));
+  }
+  let sd = lab(cube ? -2900 : -2100, cube ? -2650 : -1250, "◀ north", "start") + lab(cube ? 2950 : 2150, cube ? -2650 : -1250, "side view from the east", "end");
+  if (cube) sd += lab(-2950, -900, "cap", "start", col.cap, 140) + lab(-2950, -150, "Disc floor + ring", "start", "var(--text-dim)", 140) + lab(-2950, 1450, "lower floor", "start", "var(--text-dim)", 140) + lab(-2950, 3000, "spikes", "start", col.mast, 140) + lab(-2950, -2300, "spikes", "start", col.mast, 140);
+  const side = `<svg viewBox="${cube ? "-3100 -2900 6200 6600" : "-2300 -1400 4600 2800"}" width="100%" style="max-width:${mobile ? 360 : 440}px;display:block;margin:4px auto;background:#0b1015;border:1px solid var(--border);border-radius:6px" role="img" aria-label="${escapeHTML(def.name)} side view">${s}${sd}</svg>`;
+  return top + side;
+}
 // Top view (upper deck solid, lower deck dashed underneath) and a side view from the east (z left-right, y up)
 function defFrameSVG(def, mobile) {
+  if (def.frame !== "square") return defFrameSVG3(def, mobile);
   const frame = def.frame, parts = defFrameParts(frame), deck2 = frame !== "mini";
   const col = { disc: "var(--accent)", bridge: "#81e6d9", tube: "#5a6b7b", cross: "#8a9bab", dock: "var(--warn)", store: "#b794f4", solar: "#f6e05e", admin: "#f687b3", mast: "var(--bad)", pier: "#63b3ed" };
   const txt = (x, y, s, size = 150, c = "#0b1015", extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${c}" ${extra}>${s}</text>`;
@@ -2050,8 +2172,8 @@ function defFrameSVG(def, mobile) {
 }
 const DEF_OLD = { name: "Your earlier build (approx.)", desc: "5 Discs + 2 Bridges, 6 connection structures, Administrative Centre; L half PAR Plasma, half PAR Mass Driver; M Blast Mortars",
   mods: { disc: 5, bridge: 2, connOld: 6, admin: 1 },
-  fit: { disc: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] }, bridge: { L: [["parPlasma", 1], ["parMD", 1]], M: [["parMortar", 4]] } } };
-function defaultDefence() { return { counts: { gk: 1, fb: 1, mb: 0 }, method: "closedloop", skill: 15, mods: {}, frameV: 2 }; }
+  fit: { disc: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] }, bridge: { L: [["parPlasma", 2], ["parMD", 2]], M: [["parMortar", 4]] } } };
+function defaultDefence() { return { counts: { gk: 1, fb: 1, mb: 0 }, method: "closedloop", skill: 15, mods: {}, frameV: 3 }; }
 // The proposal with your module counts (edited in the module table) on top
 function defOwn(def) { const o = state.defence.mods?.[def.id] || {}; return Object.fromEntries(Object.entries(o).filter(([k]) => k in def.mods)); } // only modules the proposal has
 function defLayout(def) { return { ...def, mods: Object.assign({}, def.mods, defOwn(def)) }; }
@@ -2078,15 +2200,16 @@ function defStats(def, method = "closedloop") {
     modules += n; hull += d.hull * n; add(d.cost, n);
     if (d.armour) { armour += d.hull * n; continue; }
     sL += d.sL * n; sM += d.sM * n; drones += d.drones * n;
-    let effL = 0, effFar = 0, effM = 0, effDry = 0;
+    let effL = 0, effFar = 0, effM = 0, effDry = 0, nL = 0, nM = 0; // nL / nM = turrets actually fitted (a Bastion Bridge fills only its outward groups)
     for (const size of ["L", "M"]) for (const [k, g] of def.fit[m][size]) {
       const E = DEF_EQ[k], per = g * (size === "L" ? d.gL : d.gM), e = defEff(k) * per;
       tur[k] = (tur[k] || 0) + per * n;
+      if (size === "L") nL += per; else nM += per;
       if (size === "L" || E.kind === "guided") { effL += e; if (E.range >= 11000) effFar += e; if (!E.ammo) effDry += e; } // guided M missiles hit capitals too
       if (size === "M") effM += e;
     }
     const ehp = d.hull + d.sL * DEF_EQ.shL.cap + d.sM * DEF_EQ.shM.cap;
-    for (let i = 0; i < n; i++) cores.push({ m, ehp, effL, effFar, effM, effDry, L: d.L, M: d.M });
+    for (let i = 0; i < n; i++) cores.push({ m, ehp, effL, effFar, effM, effDry, L: nL, M: nM });
   }
   for (const [k, n] of Object.entries(tur)) {
     add(recipe(k), n);
@@ -2182,7 +2305,7 @@ function defCardHTML(def, s, mobile) {
   const map = `<details ${mobile ? 'class="m-sec"' : ""} data-k="def-map-${def.id}" ${det("def-map-" + def.id, true)} ontoggle="uiToggle(this)">
       <summary>Proposed layout, seen from above</summary>
       ${defFrameSVG(def, mobile)}
-      <div class="${sub}">Letters = the codes in the module table: ${Object.keys(def.mods).map(k => `<span class="def-code">${DEF_MOD[k].code}</span>${escapeHTML(DEF_MOD[k].name.replace("Argon ", "").replace(" Defence Platform", "").replace(" Connection Structure", " Connection").replace("Energy Cell Production (Argon solar)", "Solar").replace("Administrative Centre (sector claim)", "Administrative Centre (claim)"))}`).join(" ")}.${def.frame !== "mini" ? ` <span style="color:var(--bad)">Red ring</span>: spine cross with a mast (V↑2 = two Vertical Connection 02 stacked up) and a leg (V↓1 down to the lower deck). Dashed: lower deck, 1.2 km below.` : ""}</div>
+      <div class="${sub}">Letters = the codes in the module table: ${Object.keys(def.mods).map(k => `<span class="def-code">${DEF_MOD[k].code}</span>${escapeHTML(DEF_MOD[k].name.replace("Argon ", "").replace(" Defence Platform", "").replace(" Connection Structure", " Connection").replace("Energy Cell Production (Argon solar)", "Solar").replace("Administrative Centre (sector claim)", "Administrative Centre (claim)"))}`).join(" ")}.${def.frame === "square" ? ` <span style="color:var(--bad)">Red ring</span>: spine cross with a mast (V↑2 = two Vertical Connection 02 stacked up) and a leg (V↓1 down to the lower deck). Dashed: lower deck, 1.2 km below.` : ` <span style="color:var(--bad)">Red ring</span>: upright pieces at that point (corner posts, spikes, the container hanging under the centre). Dashed: lower floor. Lavender: the cap above.`}</div>
       <div class="${sub}">${def.layout} The drawing shows the proposed counts.</div>
     </details>`;
   const head = `<div class="${mobile ? "hd" : ""}" style="display:flex;justify-content:space-between;align-items:center;gap:8px">

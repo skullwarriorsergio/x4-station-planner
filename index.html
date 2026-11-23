@@ -90,7 +90,25 @@
   code { font-size: 0.95em; color: var(--text); }
   .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
-  .station { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+  .stations-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .area-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .area-grid > .station { flex: 1 1 380px; min-width: 0; }
+  .station { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  @container (min-width: 820px) {
+    .station-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; align-items: start; }
+    .station-body .summary-block { margin-top: 0; }
+  }
+  @container (min-width: 1250px) {
+    .station-body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.7fr); }
+    .station-body .summary-block { columns: 2; column-gap: 18px; }
+  }
+  .sb-sec { break-inside: avoid; }
+  .sb-sec > h3:first-child { margin-top: 0; }
+  .sb-sec + .sb-sec { margin-top: 8px; }
+  details.st-note { display: inline; }
+  details.st-note > summary { display: inline; cursor: pointer; list-style: none; }
+  details.st-note > summary::-webkit-details-marker { display: none; }
+  details.st-note:not([open]) > summary::after { content: " … more"; color: var(--accent); }
   .station-header {
     padding: 10px 12px;
     background: linear-gradient(180deg, #1e2a37, #161e27);
@@ -315,7 +333,7 @@
 </details>
 <div id="overview" class="global-grid"></div>
 </section>
-<section class="d-pane" id="pane-stations"><div id="stations" class="grid"></div></section>
+<section class="d-pane" id="pane-stations"><div id="stations" class="stations-wrap"></div></section>
 <section class="d-pane" id="pane-defense"><div id="defense" class="global-grid"></div></section>
 <section class="d-pane" id="pane-data">
 <div id="globals" class="global-grid"></div>
@@ -1488,11 +1506,17 @@ function renderStations(calc) {
   const root = document.getElementById("stations");
   root.innerHTML = "";
   const done = new Set();
-  const one = st => {
-    const idx = state.stations.indexOf(st);
-    done.add(st);
-    try { renderStationCard(root, st, idx, calc); }
-    catch (e) { root.appendChild(brokenCard(st, idx, e)); }
+  // each area gets its own grid row, so an area with one or two stations spreads them over the full width
+  const group = sts => {
+    const grid = document.createElement("div");
+    grid.className = "area-grid";
+    for (const st of sts) {
+      const idx = state.stations.indexOf(st);
+      done.add(st);
+      try { renderStationCard(grid, st, idx, calc); }
+      catch (e) { grid.appendChild(brokenCard(st, idx, e)); }
+    }
+    root.appendChild(grid);
   };
   const areas = areasOf(state.profile);
   for (const a of areas) {
@@ -1506,9 +1530,18 @@ function renderStations(calc) {
         <span class="st">${sts.map(s => s.id).join(" · ")} · food by ${escapeHTML(a.food)} <span class="${netClass(Math.min(food.food, food.med))}">${food.food >= -0.5 && food.med >= -0.5 ? "covered" : "short"}</span>${a.shipyard ? " · shipyard" : ""}</span>`;
       root.appendChild(head);
     }
-    sts.forEach(one);
+    group(sts);
   }
-  state.stations.filter(s => !done.has(s)).forEach(one);
+  const rest = state.stations.filter(s => !done.has(s));
+  if (rest.length) group(rest);
+}
+// Long station notes show their first sentence; the rest opens on click (open state remembered)
+function noteHTML(station) {
+  const n = station.note || "";
+  const cut = n.indexOf(". ", 60);
+  if (n.length < 180 || cut < 0) return escapeHTML(n);
+  const k = "d-note-" + station.id;
+  return `<details class="st-note" data-k="${k}" ${det(k, false)} ontoggle="uiToggle(this)"><summary>${escapeHTML(n.slice(0, cut + 1))}</summary> ${escapeHTML(n.slice(cut + 2))}</details>`;
 }
 function areaFood(a, calc) {
   const pf = personnelFood(a);
@@ -1552,7 +1585,7 @@ function renderStationCard(root, station, idx, calc) {
       <div class="station-header">
         <div>
           <div class="station-title">${escapeHTML(station.name)}</div>
-          <div class="station-sub">${types} types, ${totalModules} modules${types > 7 ? ' <span class="warn">(over 7 types)</span>' : ""} · ${escapeHTML(station.note || "")}</div>
+          <div class="station-sub">${types} types, ${totalModules} modules${types > 7 ? ' <span class="warn">(over 7 types)</span>' : ""} · ${noteHTML(station)}</div>
         </div>
         <div class="hdr-ctrl">
           <div class="sunlight">
@@ -1568,6 +1601,7 @@ function renderStationCard(root, station, idx, calc) {
       </div>
       ${banner}
       <div class="station-body">
+        <div class="sb-left">
         ${(() => { const pk = locationPicker(station, idx, false); return `<div class="add-module" style="margin:0 0 4px">${pk.sel}</div>${pk.details}`; })()}
         <table class="modules-table">
           <thead>
@@ -1581,6 +1615,7 @@ function renderStationCard(root, station, idx, calc) {
           <tbody>${station.modules.map((m, mi) => renderModuleRow(idx, m, mi, r.rows[mi], isAutoModule(station, m))).join("")}</tbody>
         </table>
         ${station.auto ? "" : renderAddModule(idx, station)}
+        </div>
         ${renderStationSummary(station, r, calc)}
       </div>
     `;

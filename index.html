@@ -319,7 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
-    <li><b>2026-11-22: S10 Savage Spur Yard.</b> One self-contained station in Savage Spur II with its own shipyard and wharf for ZYA, HOP and TER: closed-loop build method, Hull Parts + Claytronics from two Scrap Recyclers, Allographyne from two Kha'ak Scrap Recyclers standing in for turrets, shields and guns, Engine Parts and Terran wares made on site, own Argon food from Getsu Fune's Ice. Set its build mix on the card; it is left out of the fleet supply. S2 now runs 20 Smart Chips modules on its five Silicon Wafer modules.</li>
+    <li><b>2026-11-22: S10 Savage Spur Yard.</b> One self-contained station in Savage Spur II with its own shipyard and wharf for ZYA, HOP and TER: closed-loop build method, Hull Parts + Claytronics from two Scrap Recyclers, Allographyne from two Kha'ak Scrap Recyclers standing in for turrets, shields and guns, Engine Parts (Teladi module on its own Teladianium, the surplus sells to the Teladi) and Terran wares made on site, own Argon food from Getsu Fune's Ice. Set its build mix on the card; it is left out of the fleet supply. S2 now runs 20 Smart Chips modules on its five Silicon Wafer modules.</li>
     <li><b>2026-11-22: Allographyne + Jump Fuel.</b> S7 runs two Kha'ak Scrap Recyclers fed by one Kha'ak Scrap Processor, with Nividium bought through a buy offer (no own Nividium miners). The GateHub fuel station runs one Jump Fuel module, so S2 needs fewer Antimatter Cell modules. Raw Kha'ak scrap table: Matrix #101 corrected (1 small field, no Nividium in the sector).</li>
     <li><b>2026-11-15: tabs.</b> Overview (at a glance, fleet, areas), Stations, Defense, Support Data (flows, end wares, energy, workforce, mining, Allographyne, field tables, notes). Same tabs on the phone.</li>
     <li><b>2026-11-15: defence stations.</b> Two proposed designs for the 9.00 out-of-sector fight, GateKeeper (boxes in a Xenon gate) and Faction Bastion (holds a front): module list, turret groups, hull and shields, build bill against your spare output, missile refills in closed loop, and an estimate of how each holds against a K raid and a Xenon offensive. Defense tab, with a to-scale layout of each: armour ring outside, Discs and full-Plasma Bridges inside, masts above, claim + storage + solar on a lower deck below.</li>
@@ -387,6 +387,7 @@ const WARES = {
 
   // Tier 1 refining
   refinedMetals:     { name: "Refined Metals",     output: 88,  cycle: 150, inputs: { ec: 90,  ore: 240 },      price: 148 },
+  teladianium:       { name: "Teladianium (Teladi foundry)", output: 70, cycle: 120, inputs: { ec: 45, ore: 280 }, price: 202 },
   siliconWafers:     { name: "Silicon Wafers",     output: 107, cycle: 180, inputs: { ec: 90,  silicon: 240 },  price: 299 },
   graphene:          { name: "Graphene",           output: 96,  cycle: 240, inputs: { ec: 80,  methane: 320 },  price: 166 },
   superfluidCoolant: { name: "Superfluid Coolant", output: 95,  cycle: 240, inputs: { ec: 60,  helium: 320 },   price: 150 },
@@ -403,6 +404,7 @@ const WARES = {
   // Tier 3 end wares
   hullParts:            { name: "Hull Parts",            output: 294, cycle: 900,  inputs: { ec: 80, graphene: 40,  refinedMetals: 280 }, price: 209 },
   engineParts:          { name: "Engine Parts",          output: 208, cycle: 900,  inputs: { ec: 60, antimatterCells: 80, refinedMetals: 96 }, price: 182 },
+  enginePartsTel:       { name: "Engine Parts (Teladi module, Teladianium)", outputs: { engineParts: 208 }, cycle: 900, inputs: { ec: 60, antimatterCells: 80, teladianium: 70 }, price: 182 },
   advElectronics:       { name: "Advanced Electronics",  output: 54,  cycle: 720,  inputs: { ec: 60, microchips: 44, quantumTubes: 20 }, price: 1014 },
   shieldComponents:     { name: "Shield Components",     output: 193, cycle: 1200, inputs: { ec: 70, plasmaConductors: 20, quantumTubes: 20 }, price: 188 },
   fieldCoils:           { name: "Field Coils",           output: 175, cycle: 600,  inputs: { ec: 60, plasmaConductors: 40, quantumTubes: 43 }, price: 412 },
@@ -448,6 +450,7 @@ const WORKFORCE = {
   refinedMetals: [225, 0.43], siliconWafers: [225, 0.37], graphene: [180, 0.46], superfluidCoolant: [180, 0.49], antimatterCells: [180, 0.35],
   microchips: [450, 0.36], quantumTubes: [225, 0.53], plasmaConductors: [225, 0.43], advComposites: [315, 0.34], scanningArrays: [315, 0.38], smartChips: [60, 0.37],
   hullParts: [270, 0.37], engineParts: [225, 0.47], advElectronics: [540, 0.36], shieldComponents: [225, 0.43], fieldCoils: [810, 0.43],
+  teladianium: [225, 0.43], enginePartsTel: [225, 0.47],
   weaponComponents: [225, 0.53], turretComponents: [225, 0.53], missileComponents: [22, 0.53], droneComponents: [675, 0.43], antimatterConverters: [1080, 0.39],
   hullPartsRecyc: [1250, 0.37], claytronics: [1250, 0.34], terranScrapRecycler: [1250, { computronicSubstrate: 0.1, siliconCarbide: 0.2 }],
   allographyne: [1250, 0.37],
@@ -623,7 +626,7 @@ const STATION_DEFAULTS = [
     modules: [{ wareId: "ec", count: 0 }, ...FOOD_MODULES()]
   },
   { id: "S10", name: "S10 Savage Spur Yard", sunlight: 1.25, workforce: true, yard: { hours: 6, L: 1, M: 6, S: 4 },
-    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Hull Parts and Claytronics come from its two Scrap Recyclers (in game one Scrap Recycler type makes both in turn; the planner shows one line each), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks and one Kha'ak Scrap Processor each feed two recyclers with room to spare. One Engine Parts module (with one Refined Metals and one Antimatter Cells module) covers the Split and Paranid engines; the Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Hull Parts and Claytronics come from its two Scrap Recyclers (in game one Scrap Recycler type makes both in turn; the planner shows one line each), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks and one Kha'ak Scrap Processor each feed two recyclers with room to spare. One Teladi Engine Parts module, fed by a Teladianium foundry and an Antimatter Cells module, covers the Split and Paranid engines; the foundry makes far more Teladianium than the engines use, so the rest sells to the Teladi (both Teladi module blueprints come from a Teladi representative). The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 6 },
       { wareId: "scrapMetal", count: 1 },
@@ -631,8 +634,8 @@ const STATION_DEFAULTS = [
       { wareId: "claytronics", count: 1 },
       { wareId: "khaakScrapMetal", count: 1 },
       { wareId: "allographyne", count: 2 },
-      { wareId: "engineParts", count: 1 },
-      { wareId: "refinedMetals", count: 1 },
+      { wareId: "enginePartsTel", count: 1 },
+      { wareId: "teladianium", count: 1 },
       { wareId: "antimatterCells", count: 1 },
       { wareId: "metallicMicrolattice", count: 1 },
       { wareId: "siliconCarbide", count: 1 },

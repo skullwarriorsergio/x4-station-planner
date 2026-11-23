@@ -1,6 +1,6 @@
 // Offline support: the app opens instantly from the cache, then refreshes itself in the background.
 // CACHE changes with every published index.html (tools/deploy_planner.py stamps it).
-const CACHE = 'x4planner-ad8d0a8b20';
+const CACHE = 'x4planner-79d416ac91';
 const ASSETS = [
  "./",
  "./index.html",

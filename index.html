@@ -301,6 +301,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-22: Allographyne + Jump Fuel.</b> S7 runs two Kha'ak Scrap Recyclers fed by one Kha'ak Scrap Processor, with Nividium bought through a buy offer (no own Nividium miners). The GateHub fuel station runs one Jump Fuel module, so S2 needs fewer Antimatter Cell modules. Raw Kha'ak scrap table: Matrix #101 corrected (1 small field, no Nividium in the sector).</li>
     <li><b>2026-11-15: tabs.</b> Overview (at a glance, fleet, areas), Stations, Defense, Support Data (flows, end wares, energy, workforce, mining, Allographyne, field tables, notes). Same tabs on the phone.</li>
     <li><b>2026-11-15: defence stations.</b> Two proposed designs for the 9.00 out-of-sector fight, GateKeeper (boxes in a Xenon gate) and Faction Bastion (holds a front): module list, turret groups, hull and shields, build bill against your spare output, missile refills in closed loop, and an estimate of how each holds against a K raid and a Xenon offensive. Defense tab, with a to-scale layout of each: armour ring outside, Discs and full-Plasma Bridges inside, masts above, claim + storage + solar on a lower deck below.</li>
     <li><b>2026-11-15: areas + fleet sizing.</b> Stations are grouped in areas, each with its own food station (Kingpin: Nopileos S1–S4 + S8, Ore Belt S6 + S9 in Third Redemption, Silent Witness S5 + S7 with S5 feeding both). Production counts are now balanced against the 9.00 ware bill of the Ships and Loadouts fleet (Fleet panel), S6 runs on Argon solar, and every mining station shows how many Crane E it needs.</li>
@@ -308,7 +309,7 @@
     <li><b>Equipment recipes changed a lot.</b> All 76 base turrets and 43 of 44 base shields were re-costed (engines and missiles were not). Turrets now need about 1.5× Turret Components, about 2× Advanced Electronics and 7–13× Energy Cells. Example: ARG M Flak used 21 TC, 5 AE and 18 EC in 8.00; in 9.00 it uses 31 TC, 10 AE and 135 EC. Energy Cells delivered to the shipyard now matter.</li>
     <li><b>New: Allographyne</b> (ware <code>khaakalloy</code>). Raw Kha'ak scrap goes to the Kha'ak Scrap Processor, which makes Allographyne Fragments. The Kha'ak Scrap Recycler then turns the fragments plus Nividium into Allographyne. A ship-building station uses its <i>own</i> Allographyne stock to stand in for missing wares, by value. Both module blueprints are sold by Hatikvah and Teladi (no research needed). See S7 and the Allographyne panel.</li>
     <li><b>New option: Terran Scrap Recycler</b> (blueprint from the Segaris Pioneers). It alternates Computronic Substrate and Silicon Carbide made from Scrap Metal. You can add it to S5 to take mining load off S6.</li>
-    <li><b>"Closed loop" recipes</b> (Hull Parts + Claytronics + EC): Scavengers, Loan Sharks and one Alliance wharf build with them, and you can pick them per station as the preferred build method (station settings). Argon equipment and missiles have them (Heavy Guided Missile: 59 EC + 1 Hull Part; M Dumbfire missile: 22 EC); Paranid and Terran equipment does not. The production chain here uses the normal recipes.</li>
+    <li><b>"Closed loop" recipes</b> (Hull Parts + Claytronics + EC): Scavengers, Loan Sharks and one Alliance wharf build with them, and you can pick them per station as the preferred build method (station settings). Argon equipment and missiles have them (Heavy Guided Missile: 59 EC + 1 Hull Part; M Dumbfire missile: 22 EC); Paranid and Terran equipment does not. They come with Tides of Avarice and also cover the generic thrusters (an L Mk3 thruster then costs Hull Parts + Claytronics instead of 4,588 Antimatter Converters), S/M guns, drones and satellites. No L/XL hull has one: Commonwealth hulls are only Hull Parts + EC anyway (the Boron Ray adds Water), Terran hulls Computronic Substrate + Metallic Microlattice + EC. The production chain here uses the normal recipes.</li>
   </ul>
 </details>
 <div id="overview" class="global-grid"></div>
@@ -489,8 +490,9 @@ const KHAAK_FIELDS = [
     also: "2 huge very-high Raw Scrap fields, ice, ore, silicon", note: "" },
   { sector: "Family Nhuut", sun: 0.85, src: "Split Vendetta", fields: "3 tiny fields · very low yield (5,000 each) · average gathering · regrows 20 min",
     also: "Nividium (1 small, low, very fast), Raw Scrap, all gases and minerals", note: "The only sector with both Kha'ak scrap and Nividium." },
-  { sector: "Matrix #1", sun: 4.08, src: "Timelines", fields: "2 small fields · low yield (50,000) · very slow gathering (×0.2) · regrows 40 min",
-    also: "Raw Scrap (2 huge + 3 medium), ore, silicon", note: "Xenon space." },
+  { sector: "Matrix #101", sun: 4.08, src: "Timelines", fields: "1 small field · low yield (50,000) · very slow gathering (×0.2) · regrows 40 min",
+    also: "Raw Scrap (1 huge medium + 1 medium high, fast gathering), Ore + Silicon low; no Nividium (medium field next door in Tharka's Cascade XV)",
+    note: "Xenon space, dead end behind Tharka's Cascade XV; no NPC job ships spawn here. The xenon_buff mod rebuilds a Xenon wharf + defence station here." },
 ];
 // Nividium belts worth knowing for S7 (9.00 mapdefaults). Nop II is listed with the Kingpin mod's 250 % sun.
 const NIVIDIUM_BELTS = [
@@ -586,11 +588,11 @@ const STATION_DEFAULTS = [
     ]
   },
   { id: "S7", name: "S7 Allographyne Works",  sunlight: 1.47, workforce: true,
-    note: "Ship its Allographyne to your shipyard: a shipyard only uses Allographyne held in its own storage (give the shipyard a buy offer, no sell offer). Module blueprints: buy both Kha'ak modules from a Hatikvah Free League or Teladi Company representative (no research needed).",
+    note: "One Kha'ak Scrap Processor (9,000 Fragments/hr) feeds both Kha'ak Scrap Recyclers (7,200/hr). Nividium is bought: put up a buy offer (4,800/hr for two recyclers). Ship its Allographyne to your shipyard: a shipyard only uses Allographyne held in its own storage (give the shipyard a buy offer, no sell offer). Module blueprints: buy both Kha'ak modules from a Hatikvah Free League or Teladi Company representative (no research needed).",
     modules: [
       { wareId: "ec", count: 8 },
       { wareId: "khaakScrapMetal", count: 1 },
-      { wareId: "allographyne", count: 1 },
+      { wareId: "allographyne", count: 2 },
     ]
   },
   { id: "S8", name: "S8 Foodstuff Works",    sunlight: 1.0, auto: true, workforce: true,
@@ -817,11 +819,11 @@ const MINE_SOURCES = {
   kingpin: {
     S1: { "*": [0, "Nopileos' Fortune II"] }, S2: { "*": [0, "Nopileos' Fortune II"] }, S8: { "*": [0, "Nopileos' Fortune II"] },
     S6: { "*": [1, "Adventure's Promise"] }, S9: { "*": [0, "Third Redemption"] },
-    S5: { ice: [3, "Windfall I Union Summit"], "*": [0, "Silent Witness XII"] }, S7: { "*": [0, "Silent Witness XI"] },
+    S5: { ice: [3, "Windfall I Union Summit"], "*": [0, "Silent Witness XII"] }, S7: { nividium: [0, "Silent Witness XI", "buy"], "*": [0, "Silent Witness XI"] },
   },
   vanilla: {
     S1: { "*": [0, "Ore Belt"] }, S2: { silicon: [1, "Adventure's Promise"], "*": [0, "Ore Belt"] }, S5: { "*": [0, "Ore Belt"] },
-    S6: { "*": [0, "Gaian Prophecy"] }, S7: { "*": [0, "Silent Witness XI"] }, S8: { "*": [0, "Third Redemption"] },
+    S6: { "*": [0, "Gaian Prophecy"] }, S7: { nividium: [0, "Silent Witness XI", "buy"], "*": [0, "Silent Witness XI"] }, S8: { "*": [0, "Third Redemption"] },
   },
 };
 const MINE_FACTOR = [1, 0.75, 0.6, 0.5]; // trips per hour fall with every jump to the field
@@ -830,19 +832,20 @@ function minersFor(station, r) {
   const out = [];
   for (const [w, amt] of Object.entries(r.consumed)) {
     if (!RAW_VOL[w] || amt < 1) continue;
-    const [jumps, where] = src[w] || src["*"] || [0, station.sector];
+    const [jumps, where, how] = src[w] || src["*"] || [0, station.sector];
     const m3 = amt * RAW_VOL[w];
     const type = minerType(w);
     const base = type === "gas" ? state.mineRate.gas : type === "chth" ? state.mineRate.mineral * CHTH_CARGO : state.mineRate.mineral;
     const per = base * MINE_FACTOR[Math.min(jumps, 3)];
-    out.push({ w, amt, m3, gas: type === "gas", type, jumps, where, per, n: m3 / per });
+    out.push({ w, amt, m3, gas: type === "gas", type, jumps, where, per, n: m3 / per, buy: how === "buy" });
   }
   return out.sort((a, b) => b.m3 - a.m3);
 }
-// Miners per station: Crane E Mineral, Crane E Gas and Chthonios E counted apart, rounded up per type (a miner switches wares of its type)
+// Miners per station: Crane E Mineral, Crane E Gas and Chthonios E counted apart, rounded up per type (a miner switches wares of its type).
+// Bought raw wares (buy offer) need no miners of your own.
 function minerSummary(station, r) {
   const rows = minersFor(station, r);
-  const sum = t => Math.ceil(rows.filter(x => x.type === t).reduce((a, x) => a + x.n, 0) - 1e-9);
+  const sum = t => Math.ceil(rows.filter(x => x.type === t && !x.buy).reduce((a, x) => a + x.n, 0) - 1e-9);
   return { rows, min: sum("min"), gas: sum("gas"), chth: sum("chth") };
 }
 function minerText(c) { return ["min", "gas", "chth"].filter(t => c[t]).map(t => `${c[t]} ${MINER_NAME[t]}`).join(" + "); }
@@ -852,11 +855,11 @@ function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(
 
 // =============================================================================
 // JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 1 Jump Fuel per 30 s from 137 EC + 37 Antimatter Cells,
-// no workforce effect). Kingpin: the Xenon GateHub runs 2 of them as your fuel station; S2 makes their Antimatter Cells.
+// no workforce effect). Kingpin: the Xenon GateHub runs 1 of them as your fuel station; S2 makes its Antimatter Cells.
 // The Hub sector has no sunlight, so its EC has to be shipped in as well.
 // =============================================================================
 const JUMP_FUEL = { fuel: 120, ec: 137 * 120, amc: 37 * 120 }; // per module per hour
-function jumpFuelDefault(profile) { return profile === "kingpin" ? 2 : 0; }
+function jumpFuelDefault(profile) { return profile === "kingpin" ? 1 : 0; }
 function jumpFuelModules() { return (typeof state !== "undefined" && state && state.jumpFuel !== undefined) ? state.jumpFuel : 0; }
 // What the stations must deliver per hour for a balance: the fleet's rate plus the fuel station's Antimatter Cells
 function balanceRate(f, jf) {
@@ -908,7 +911,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, defence: keep?.defence || defaultDefence() };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, defence: keep?.defence || defaultDefence(), mig1122: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -939,7 +942,7 @@ function locationPicker(station, idx, mobile) {
 // STATE
 // =============================================================================
 const STORAGE_KEY = "x4_ubsp_v1";
-const LAYOUT_VERSION = 4; // 2 = areas + fleet-balanced defaults, 3 = S1–S4 without workforce + shipyard personnel, 4 = GateHub Jump Fuel (2026-11-15)
+const LAYOUT_VERSION = 5; // 2 = areas + fleet-balanced defaults, 3 = S1–S4 without workforce + shipyard personnel, 4 = GateHub Jump Fuel (2026-11-15), 5 = 1 Jump Fuel module + S7 with 2 recyclers (2026-11-22)
 const UI_KEY = "x4_ubsp_ui";
 let state;
 let alloCalc = { wareId: "fieldCoils", qty: 1000 };
@@ -969,6 +972,13 @@ function loadStateFix() {
   if ((state.mineRate.mineral === 250000 || state.mineRate.mineral === 350000) && (state.mineRate.gas === 150000 || state.mineRate.gas === 175000)) state.mineRate = { ...MINE_RATE }; // earlier estimates, replaced by your miner counts
   if (state.shipyardWorkers === undefined) state.shipyardWorkers = SHIPYARD_WORKERS;
   if (state.jumpFuel === undefined) state.jumpFuel = jumpFuelDefault(state.profile);
+  if (!state.mig1122) { // 2026-11-22: one Jump Fuel module instead of two, S7 runs two Kha'ak Scrap Recyclers
+    if (state.profile === "kingpin" && state.jumpFuel === 2) state.jumpFuel = 1;
+    const s7 = Array.isArray(state.stations) && state.stations.find(s => s.id === "S7");
+    const rec = s7 && (s7.modules || []).find(m => m.wareId === "allographyne");
+    if (rec && rec.count === 1) { rec.count = 2; resizeEC(s7); }
+    state.mig1122 = true;
+  }
   const dd = defaultDefence();
   if (!state.defence || typeof state.defence !== "object") state.defence = dd;
   state.defence.counts = Object.assign({}, dd.counts, state.defence.counts || {});
@@ -1352,7 +1362,7 @@ function render() {
   }
 }
 function layoutNoteHTML() {
-  return state.v === LAYOUT_VERSION ? "" : `New plan defaults (2026-11-15): areas, per-area food, Argon solar on S6, production balanced for the Ships and Loadouts fleet.
+  return state.v === LAYOUT_VERSION ? "" : `New plan defaults (2026-11-22): one Jump Fuel module at the GateHub, so S2 needs fewer Antimatter Cell modules; S7 runs two Kha'ak Scrap Recyclers on bought Nividium. Earlier: areas, per-area food, Argon solar on S6, production balanced for the Ships and Loadouts fleet.
     Your saved layout still has the old counts. <button onclick="resetDefaults()">Load the new defaults</button> (Export first to keep yours.)`;
 }
 function renderLayoutNote() {
@@ -1534,9 +1544,11 @@ function workforceExtra(station, r) {
 function minerLines(station, r) {
   const ms = minerSummary(station, r);
   if (!ms.rows.length) return null;
-  return { ms, rows: ms.rows.map(x => [`${shortName(x.w)} ← ${x.where}${x.jumps ? ` (${x.jumps} jump${x.jumps > 1 ? "s" : ""})` : ""}`,
-    `${fmt(x.m3)} m³/h · ${x.n.toFixed(1)} ${x.type === "gas" ? "Crane Gas" : x.type === "chth" ? "Chthonios" : "Crane Mineral"}`]),
-    total: minerText(ms) };
+  const kind = x => x.type === "gas" ? "Crane Gas" : x.type === "chth" ? "Chthonios" : "Crane Mineral";
+  return { ms, rows: ms.rows.map(x => x.buy
+    ? [`${shortName(x.w)} ← bought (buy offer)`, `${fmt(x.amt)}/h · mining it yourself: ${x.n.toFixed(1)} ${kind(x)} in ${x.where}`]
+    : [`${shortName(x.w)} ← ${x.where}${x.jumps ? ` (${x.jumps} jump${x.jumps > 1 ? "s" : ""})` : ""}`, `${fmt(x.m3)} m³/h · ${x.n.toFixed(1)} ${kind(x)}`]),
+    total: minerText(ms) || "none (raw wares bought)" };
 }
 
 function addOptions(station) {
@@ -2608,7 +2620,7 @@ function renderFieldTables() {
     </table></div>`, "wide");
   panel(`
     <h2>Nividium for S7</h2>
-    <div class="station-sub" style="margin-bottom:6px">One Kha'ak Scrap Recycler uses 2,400 Nividium/hr at full speed. Field size and regrow time from the 9.00 data.</div>
+    <div class="station-sub" style="margin-bottom:6px">One Kha'ak Scrap Recycler uses 2,400 Nividium/hr at full speed; S7 buys 4,800/hr for its two through a buy offer. These belts are where NPC miners (or your own, if you switch) get it. Field size and regrow time from the 9.00 data.</div>
     <div class="scroll-x"><table class="ware-table">
       <thead><tr><th>Sector</th><th class="right">☀</th><th>Nividium fields</th><th>Note</th></tr></thead>
       <tbody>${nividiumRows().map(f => `
@@ -2897,7 +2909,7 @@ function mAlloView(calc) {
       <summary>Nividium for S7 <span class="cnt">${nividiumRows().length}</span></summary>
       ${nividiumRows().map(f => `<div class="m-field"><div class="hd"><span>${escapeHTML(f.sector)}</span><span class="m-sub">☀ ${Math.round(f.sun * 100)}%</span></div>
         <div class="bd">${escapeHTML(f.fields)}</div>${f.note ? `<div class="bd">${escapeHTML(f.note)}</div>` : ""}</div>`).join("")}
-      <div class="m-sub" style="padding-top:6px">One Kha'ak Scrap Recycler uses 2,400 Nividium/hr at full speed.</div>
+      <div class="m-sub" style="padding-top:6px">One Kha'ak Scrap Recycler uses 2,400 Nividium/hr at full speed; S7 buys 4,800/hr for its two.</div>
     </details>
   </div>`;
 }

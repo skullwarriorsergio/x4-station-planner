@@ -319,6 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-25: Jump Fuel workforce.</b> The Jump Drive mod's fuel module gets a workforce bonus since mod version 2.19: a full crew of 100 makes 50 % more Jump Fuel from the same cells, 180 per hour instead of 120. The GateHub fuel station has a 👥 Workforce switch (on by default); its crew eats from S8, counted in the Nopileos food.</li>
     <li><b>2026-11-22: S10 Savage Spur Yard.</b> One self-contained station in Savage Spur II with its own shipyard and wharf for ZYA, HOP and TER: closed-loop build method, Hull Parts + Claytronics from two Scrap Recyclers, Allographyne from two Kha'ak Scrap Recyclers standing in for turrets, shields and guns, Engine Parts (Teladi module on its own Teladianium, the surplus sells to the Teladi) and Terran wares made on site, own Argon food from Getsu Fune's Ice. Set its build mix on the card; it is left out of the fleet supply. S2 now runs 20 Smart Chips modules on its five Silicon Wafer modules.</li>
     <li><b>2026-11-22: Allographyne + Jump Fuel.</b> S7 runs two Kha'ak Scrap Recyclers fed by one Kha'ak Scrap Processor, with Nividium bought through a buy offer (no own Nividium miners). The GateHub fuel station runs one Jump Fuel module, so S2 needs fewer Antimatter Cell modules. Raw Kha'ak scrap table: Matrix #101 corrected (1 small field, no Nividium in the sector).</li>
     <li><b>2026-11-15: tabs.</b> Overview (at a glance, fleet, areas), Stations, Defense, Support Data (flows, end wares, energy, workforce, mining, Allographyne, field tables, notes). Same tabs on the phone.</li>
@@ -688,7 +689,7 @@ const PROFILES = {
   kingpin: { label: "Nopileos Kingpin mod",
     stations: { S1: "Nopileos' Fortune II", S2: "Nopileos' Fortune II", S3: "Nopileos' Fortune II", S4: "Nopileos' Fortune II", S5: "Silent Witness XII", S6: "Ore Belt", S7: "Silent Witness XI", S8: "Nopileos' Fortune II", S9: "Third Redemption", S10: "Savage Spur II" },
     areas: [
-      { id: "nop", name: "Nopileos", where: "Nopileos' Fortune II", stations: ["S1", "S2", "S3", "S4", "S8"], food: "S8", shipyard: true,
+      { id: "nop", name: "Nopileos", where: "Nopileos' Fortune II", stations: ["S1", "S2", "S3", "S4", "S8"], food: "S8", shipyard: true, fuel: true,
         note: "Your shipyard, wharf and equipment dock plus the Commonwealth chain, all on the Nop II highway. Every end ware ends up here." },
       { id: "ore", name: "Ore Belt", where: "Ore Belt · Third Redemption · Adventure's Promise", stations: ["S6", "S9"], food: "S9",
         note: "Standalone Terran wares at The Rift Forge, fed by The Haze Garden in Third Redemption. Ore from Ore Belt, Silicon and gas from Adventure's Promise. Spare Terran wares sell at the Pioneers' shipyard + wharf in Brennan's Triumph." },
@@ -903,11 +904,24 @@ function setMineRate(k, v) { state.mineRate[k] = Math.max(10000, Number(v) || MI
 function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 
 // =============================================================================
-// JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 1 Jump Fuel per 30 s from 137 EC + 37 Antimatter Cells,
-// no workforce effect). Kingpin: the Xenon GateHub runs 1 of them as your fuel station; S2 makes its Antimatter Cells.
+// JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 1 Jump Fuel per 30 s from 137 EC + 37 Antimatter Cells;
+// since mod 2.19 a work effect of 0.5: a full crew of 100 makes 50 % more fuel from the same cells).
+// Kingpin: the Xenon GateHub runs 1 of them as your fuel station; S2 makes its Antimatter Cells, S8 feeds its crew.
 // The Hub sector has no sunlight, so its EC has to be shipped in as well.
 // =============================================================================
-const JUMP_FUEL = { fuel: 120, ec: 137 * 120, amc: 37 * 120 }; // per module per hour
+const JUMP_FUEL = { fuel: 120, ec: 137 * 120, amc: 37 * 120, crew: 100, bonus: 0.5 }; // per module per hour (fuel without workforce)
+function jumpFuelWorkforceOn() { return !(typeof state !== "undefined" && state && state.jumpFuelWorkforce === false); }
+function jumpFuelPerModule() { return JUMP_FUEL.fuel * (jumpFuelWorkforceOn() ? 1 + JUMP_FUEL.bonus : 1); }
+// The fuel station's crew: habitats sized like a station's, eats from the area flagged fuel (Kingpin: Nopileos, S8)
+function jumpFuelCrew() {
+  const need = jumpFuelModules() * JUMP_FUEL.crew;
+  if (!jumpFuelWorkforceOn() || need <= 0) return { on: false, need: 0, food: 0, med: 0 };
+  const hab = habitatsFor(need), idle = hab.cap - need;
+  return { on: true, need, hab,
+    food: need * WORKER_USE.busy.foodRations + idle * WORKER_USE.idle.foodRations,
+    med: need * WORKER_USE.busy.medicalSupplies + idle * WORKER_USE.idle.medicalSupplies };
+}
+function setJumpFuelWorkforce(on) { state.jumpFuelWorkforce = !!on; render(); }
 function jumpFuelDefault(profile) { return profile === "kingpin" ? 1 : 0; }
 function jumpFuelModules() { return (typeof state !== "undefined" && state && state.jumpFuel !== undefined) ? state.jumpFuel : 0; }
 // What the stations must deliver per hour for a balance: the fleet's rate plus the fuel station's Antimatter Cells
@@ -1027,7 +1041,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -1088,6 +1102,7 @@ function loadStateFix() {
   if ((state.mineRate.mineral === 250000 || state.mineRate.mineral === 350000) && (state.mineRate.gas === 150000 || state.mineRate.gas === 175000)) state.mineRate = { ...MINE_RATE }; // earlier estimates, replaced by your miner counts
   if (state.shipyardWorkers === undefined) state.shipyardWorkers = SHIPYARD_WORKERS;
   if (state.jumpFuel === undefined) state.jumpFuel = jumpFuelDefault(state.profile);
+  if (state.jumpFuelWorkforce === undefined) state.jumpFuelWorkforce = true; // 2026-11-25: Jump Drive 2.19 gives the fuel module a workforce bonus
   if (!state.mig1122) { // 2026-11-22: one Jump Fuel module instead of two, S7 runs two Kha'ak Scrap Recyclers
     if (state.profile === "kingpin" && state.jumpFuel === 2) state.jumpFuel = 1;
     const s7 = Array.isArray(state.stations) && state.stations.find(s => s.id === "S7");
@@ -1224,15 +1239,18 @@ function isAutoModule(st, m) { return !!st.auto || (FOOD_CHAIN.includes(m.wareId
 function isStandalone(st, profile = state.profile) { return !!areaOf(st, profile)?.standalone; }
 const SHIPYARD_WORKERS = 3000; // shipyard + wharf + equipment dock personnel fed by the shipyard area's food station
 function shipyardWorkers() { return (typeof state !== "undefined" && state && state.shipyardWorkers !== undefined) ? state.shipyardWorkers : SHIPYARD_WORKERS; }
-// Food the shipyard personnel eat (they live on the shipyard, outside the planned stations)
-function personnelFood(a) { const n = a?.shipyard ? shipyardWorkers() : 0; return { food: n * WORKER_USE.busy.foodRations, med: n * WORKER_USE.busy.medicalSupplies }; }
+// Food the shipyard personnel eat (they live on the shipyard, outside the planned stations), plus the GateHub Jump Fuel crew
+function personnelFood(a) {
+  const n = a?.shipyard ? shipyardWorkers() : 0;
+  const yard = { food: n * WORKER_USE.busy.foodRations, med: n * WORKER_USE.busy.medicalSupplies };
+  const fc = a?.fuel ? jumpFuelCrew() : { food: 0, med: 0 };
+  return { food: yard.food + fc.food, med: yard.med + fc.med, parts: { shipyard: yard, GateHub: { food: fc.food, med: fc.med } } };
+}
 function foodDemandOutside(st, stations, profile) {
   const area = areaOf(st, profile);
   const ext = {};
-  if (area?.shipyard) {
-    ext.foodRations = shipyardWorkers() * WORKER_USE.busy.foodRations;
-    ext.medicalSupplies = shipyardWorkers() * WORKER_USE.busy.medicalSupplies;
-  }
+  const pf = personnelFood(area);
+  if (pf.food || pf.med) { ext.foodRations = pf.food; ext.medicalSupplies = pf.med; }
   for (const o of stations) {
     if (o === st || (area && !area.stations.includes(o.id))) continue;
     const r = calcStation(o);
@@ -1426,9 +1444,10 @@ function wareTotals(calc, wareId, stationId) {
   // the shipyard personnel eat from the shipyard area's food station too
   const st = state.stations.find(x => x.id === stationId);
   const pf = personnelFood(st && areaOf(st));
-  const extra = wareId === "foodRations" ? pf.food : wareId === "medicalSupplies" ? pf.med : 0;
+  const key = wareId === "foodRations" ? "food" : wareId === "medicalSupplies" ? "med" : null;
+  const extra = key ? pf[key] : 0;
   if (!t && !Object.keys(perStation).length && !extra) return undefined;
-  if (extra) { consumed += extra; perStation.shipyard = -extra; }
+  if (extra) { consumed += extra; for (const [k, v] of Object.entries(pf.parts)) if (v[key]) perStation[k] = -v[key]; }
   return { produced, consumed, perStation };
 }
 function whoConsumes(wareId, excludeStationId, calc) {
@@ -1885,7 +1904,7 @@ function areasPanelHTML(calc, mobile) {
   const sub = mobile ? "bd" : "station-sub";
   const list = areaSummary(calc).map(x => `<div class="${mobile ? "m-field" : "area-box"}">
       <div class="${mobile ? "hd" : ""}"><span class="nm">${escapeHTML(x.a.name)}</span> <span class="${mobile ? "m-sub" : "neutral"}">📍 ${escapeHTML(x.a.where)}</span></div>
-      <div class="${sub}">${x.sts.map(s => s.id).join(", ")} · ${x.modules} modules · ${fmt(x.workers)} workers${x.a.shipyard ? ` + ${fmt(shipyardWorkers())} shipyard personnel` : ""} · food by ${escapeHTML(x.a.food)}, spare
+      <div class="${sub}">${x.sts.map(s => s.id).join(", ")} · ${x.modules} modules · ${fmt(x.workers)} workers${x.a.shipyard ? ` + ${fmt(shipyardWorkers())} shipyard personnel` : ""}${x.a.fuel && jumpFuelCrew().on ? ` + ${fmt(jumpFuelCrew().need)} Jump Fuel crew at the GateHub` : ""} · food by ${escapeHTML(x.a.food)}, spare
         <span class="${netClass(x.food)}">${signed(x.food)}</span> Food · <span class="${netClass(x.med)}">${signed(x.med)}</span> Med /hr
         ${minerText(x.mc) ? ` · miners ${minerText(x.mc)}` : ""}</div>
       <div class="${sub}">${escapeHTML(x.a.note)}</div>
@@ -1907,10 +1926,15 @@ function gatehubHTML(mobile) {
         <div class="r">${x.vanilla} → <b class="${x.hub < x.vanilla ? "pos" : x.hub > x.vanilla ? "warn" : ""}">${x.hub}</b><div class="s">hops</div></div></div>`
     : `<tr><td>${escapeHTML(x.what)}</td><td>${escapeHTML(x.from)} → ${escapeHTML(x.to)}</td><td class="right num">${x.vanilla}</td>
         <td class="right num ${x.hub < x.vanilla ? "pos" : x.hub > x.vanilla ? "warn" : ""}"><b>${x.hub}</b></td><td class="wrap">${escapeHTML(x.via)}</td></tr>`).join("");
-  const jf = jumpFuelModules();
+  const jf = jumpFuelModules(), crew = jumpFuelCrew();
+  const crewText = crew.on
+    ? `Crew: ${fmt(crew.need)} workers (habitats ${habText(crew.hab)}) make 50 % more fuel from the same cells (Jump Drive mod 2.19 or later); they eat ${fmt(crew.food)} Food Rations + ${fmt(crew.med)} Medical Supplies per hour, shipped from S8 (counted in the Nopileos food).`
+    : `No workforce: each module makes ${fmt(JUMP_FUEL.fuel)}/hr. With a habitat on the Hub, ${fmt(JUMP_FUEL.crew)} workers per module make 50 % more from the same cells.`;
   const fuel = `<h3>Jump Fuel station at the GateHub</h3>
     <div class="${sub}">Jump Fuel modules <input type="number" min="0" step="1" value="${jf}" onchange="setJumpFuel(this.value)" style="width:56px" aria-label="Jump Fuel modules">
-      → <b>${fmt(jf * JUMP_FUEL.fuel)} Jump Fuel/hr</b> from <b>${fmt(jf * JUMP_FUEL.amc)} Antimatter Cells</b> (S2) + <b>${fmt(jf * JUMP_FUEL.ec)} EC</b> per hour.
+      <label><input type="checkbox" ${jumpFuelWorkforceOn() ? "checked" : ""} onchange="setJumpFuelWorkforce(this.checked)"> 👥 Workforce</label>
+      → <b>${fmt(jf * jumpFuelPerModule())} Jump Fuel/hr</b> from <b>${fmt(jf * JUMP_FUEL.amc)} Antimatter Cells</b> (S2) + <b>${fmt(jf * JUMP_FUEL.ec)} EC</b> per hour.
+      ${crewText}
       The Hub has no sunlight: ship the EC in too (the Nopileos stations have spare EC), or the fuel modules stop. One Antimatter Cell module makes 2,970/hr without population, so each fuel module needs 1.5 of them; Balance adds them to S2.</div>`;
   return `${fuel}<h3>Xenon GateHub intercepts</h3>
     <div class="${sub}">The Hub has three intercept slots; each cuts one gate link and joins both ends to the Hub, whose entry gate leads to Nopileos' Fortune VI. Hub gates sit 65 km from the centre, the entry gate 85 km north. A slot already in use has to be released before it can take another link.</div>

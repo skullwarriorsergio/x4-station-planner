@@ -904,7 +904,7 @@ function setMineRate(k, v) { state.mineRate[k] = Math.max(10000, Number(v) || MI
 function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 
 // =============================================================================
-// JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 1 Jump Fuel per 30 s from 137 EC + 37 Antimatter Cells;
+// JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 10 Jump Fuel per 300 s from 1,370 EC + 370 Antimatter Cells;
 // since mod 2.19 a work effect of 0.5: a full crew of 100 makes 50 % more fuel from the same cells).
 // Kingpin: the Xenon GateHub runs 1 of them as your fuel station; S2 makes its Antimatter Cells, S8 feeds its crew.
 // The Hub sector has no sunlight, so its EC has to be shipped in as well.

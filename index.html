@@ -319,6 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-27: recheck against the 9.00 files.</b> All 39 production recipes, work bonuses and module crews match the game (Teladi and Kha'ak crews now checked too). Fix: the Kha'ak Scrap Processor makes 50 Fragments a minute, not 150, so S7 and S10 need three of them for their two Kha'ak Scrap Recyclers (saved layouts get them once; the processor has no crew and its energy follows the Fragments made, so nothing else changes). Habitats are always L, one per started 1,000 workers; a station houses only the workers its modules need, so spare beds no longer count as eating. Fix: on S5 and S10 the solar count you set no longer jumps back on the next change; workforce, yard and location changes still refit it. Energy is regular solar everywhere: the Terran solar module is no longer offered, and a saved layout that had one gets regular solar instead. Fix: an S10 saved before the 2026-11-22 Teladi switch still had a Refined Metals module and the generic Engine Parts module next to the Teladi ones; both are removed once and its solar is sized again.</li>
     <li><b>2026-11-27: two Jump Fuel modules again.</b> The GateHub fuel station is back to two Jump Fuel modules (360 fuel an hour with a crew, from 8,880 Antimatter Cells + 32,880 EC); S2 gets the Antimatter Cell modules for them. Saved Kingpin layouts with one module switch to two once.</li>
     <li><b>2026-11-27: S10 Teladi Hull Parts.</b> The Savage Spur Yard gets six Teladi Hull Parts modules (Teladianium + Graphene), three Teladi Engine Parts modules, a second Teladianium foundry and a Graphene refinery. The two foundries' Teladianium is used up almost exactly; the yard can now build about four times as many ZYA ships, and the Hull Parts and Engine Parts it does not use sell. About 2,700 more workers: three more L habitats and two more food modules. Saved layouts get the new modules once.</li>
     <li><b>2026-11-25: Jump Fuel workforce.</b> The Jump Drive mod's fuel module gets a workforce bonus since mod version 2.19: a full crew of 100 makes 50 % more Jump Fuel from the same cells, 180 per hour instead of 120. The GateHub fuel station has a 👥 Workforce switch (on by default); its crew eats from S8, counted in the Nopileos food.</li>
@@ -348,10 +349,9 @@
   The <b>Nopileos Kingpin mod</b> switch picks the sectors: off = the Ore Belt hub and other vanilla sectors with their real sunlight; on = three areas: Nopileos (S1–S4 + S8 in Nopileos' Fortune II at the mod's 250 % sun, with the shipyard), Ore Belt (S6 at The Rift Forge, S9 at The Haze Garden in Third Redemption) and Silent Witness (S5 in XII, S7 in XI). The Areas panel lists the Xenon GateHub intercepts that shorten the trips between them.
   <b>Fleet sizing:</b> the Fleet panel holds the 9.00 ware bill of every group on the Ships and Loadouts page (hull, engines, thrusters, shields, turrets, guns; missiles, drones and mods are not in it). The stations must deliver bill ÷ hours + losses per hour; "Balance" sets every production module of S1–S4 and S6 to that (upstream wares follow, solar resized, food stations resize themselves). The plan defaults are this balance for the reference fleet in 24 h, with <b>sale stock</b> on: the main chain (S1–S4) never goes below its original plan counts (e.g. 5 Advanced Electronics, 5 Turret Components), so there is extra to sell.
   <b>Miners:</b> Crane E counts per station from the raw demand (Ice and Nividium: Chthonios E, rate scaled to its smaller hold): in-sector 300,000 m³/h per Mineral Crane and 150,000 per Gas Crane (from your Nopileos miners: proven at least 237k / 115k, probably more), 75 % with one jump to the field, 60 % with two. To calibrate, take one Crane off a station; if its storage stays topped up, raise the rate. Raw Scrap and raw Kha'ak scrap are not mined: scrap collectors or wrecks. Each station's location menu offers 2–3 options, ranked by the mining fields in and next to the sector, sunlight, jumps to its supplier stations and jumps to the nearest Xenon / Kha'ak sector (9.00 gate network). Picking one sets the sunlight and the solar module count.
-  Processor modules (Scrapworks, Kha'ak Scrap Processor) handle 150 units per 60 s at full rate. Like in the game, they only run as fast as the modules on the same station use their output (the % shown).
-  The Kha'ak processor rate is assumed to equal the Scrapworks rate; check the module's "products per hour" in game.
-  <b>👥 Workforce</b> (per station): the station gets Argon habitats (L 1,000 / M 500 / S 250 beds) for its module crews, and each module makes up to its 9.00 workforce bonus more (+28 % to +53 %; solar +43 %, multiplied with sunlight) from the same inputs. Turning it on resizes the solar modules; "Use fewer" drops the production modules the bonus makes unnecessary. Each worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour (idle beds 1.5 + 0.9).
-  <b>Food per area:</b> each area's food station (S8, S9, or S5's food modules) sizes itself to feed the area's stations with Workforce on, its own workers included; its own crew bonus keeps the food chain small. Only Ice comes in. The main chain (S1–S4) is planned <b>without</b> workforce; S8 starts out feeding only the shipyard, wharf and equipment dock personnel (3,000 by default, set on S8) and grows when you tick Workforce on any S1–S4 station. Crew sizes come from the module files (unchanged since 6.0, Terran ones checked against 9.00); the Kha'ak Scrap Recycler crew is assumed equal to the Scrap Recycler's (1,250).
+  Processor modules: the Scrapworks handles 150 units per 60 s at full rate, the Kha'ak Scrap Processor only 50 (9.00 module files), so it takes 1.2 Kha'ak Scrap Processors per Kha'ak Scrap Recycler. Like in the game, they only run as fast as the modules on the same station use their output (the % shown).
+  <b>👥 Workforce</b> (per station): the station gets Argon L habitats (1,000 beds each, one per started 1,000 workers) for its module crews, and each module makes up to its 9.00 workforce bonus more (+28 % to +53 %; solar +43 %, multiplied with sunlight) from the same inputs. Turning it on resizes the solar modules. A station houses only the workers its modules need, so spare beds stay empty; each worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour.
+  <b>Food per area:</b> each area's food station (S8, S9, or S5's food modules) sizes itself to feed the area's stations with Workforce on, its own workers included; its own crew bonus keeps the food chain small. Only Ice comes in. The main chain (S1–S4) is planned <b>without</b> workforce; S8 starts out feeding only the shipyard, wharf and equipment dock personnel (3,000 by default, set on S8) and grows when you tick Workforce on any S1–S4 station. Crew sizes come from the 9.00 module files (all checked 2026-11-27, Teladi and Kha'ak modules included).
   Allographyne substitution: <code>ceil(missing quantity × ware average price / 1,400)</code> (community-reported rule, matches the 9.00 prices). It is only used when wares are missing, and only from the building station's own storage.
   The layout is saved in this browser (localStorage); stations added in a newer version are appended to an older saved layout automatically. Use Export / Import to move a layout between devices.
 </div>
@@ -425,7 +425,7 @@ const WARES = {
   terranScrapRecycler: { name: "Terran Scrap Recycler (CS + SiC, alternating)", outputs: { computronicSubstrate: 50, siliconCarbide: 60 }, cycle: 600, inputs: { ec: 16500, scrapMetal: 1250 } },
 
   // Allographyne (S7) — new in 9.00
-  khaakScrapMetal: { name: "Allographyne Fragments (Kha'ak Scrap Processor)", output: 150, cycle: 60, inputs: { ec: 1500, rawKhaakScrap: 150 }, processor: true, price: 220 },
+  khaakScrapMetal: { name: "Allographyne Fragments (Kha'ak Scrap Processor)", output: 50, cycle: 60, inputs: { ec: 500, rawKhaakScrap: 50 }, processor: true, price: 220 },
   allographyne:    { name: "Allographyne (Kha'ak Scrap Recycler)", output: 100, cycle: 300, inputs: { ec: 6000, khaakScrapMetal: 300, nividium: 200 }, price: ALLO_PRICE },
 
   // Terran (S6)
@@ -461,10 +461,9 @@ const WORKFORCE = {
   metallicMicrolattice: [120, 0.2], siliconCarbide: [750, 0.2], computronicSubstrate: [1500, 0.1],
   water: [180, 0.43], wheat: [75, 0.28], meat: [75, 0.33], spices: [60, 0.4], foodRations: [90, 0.35], medicalSupplies: [90, 0.28],
 };
-// Argon workers per hour (workunit_busy / workunit_idle: 200 workers per 600 s). Idle = beds above the crew need.
+// Argon workers per hour (workunit_busy: 200 workers per 600 s). A station houses only the workers its modules need: spare beds stay empty and eat nothing.
 const WORKER_USE = {
   busy: { foodRations: 75 * 6 / 200, medicalSupplies: 45 * 6 / 200 },
-  idle: { foodRations: 50 * 6 / 200, medicalSupplies: 30 * 6 / 200 },
 };
 const HABITATS = [{ size: "L", cap: 1000 }, { size: "M", cap: 500 }, { size: "S", cap: 250 }]; // Argon habitation modules
 // Food stations size these, consumers first so each ware's demand is known before it is sized
@@ -476,15 +475,10 @@ function bonusOf(wareId, outId) {
   return typeof b === "object" ? (b[outId] || 0) : (b || 0);
 }
 function maxBonus(wareId) { return Math.max(0, ...Object.keys(outputsOf(wareId)).map(o => bonusOf(wareId, o))); }
-// Fewest habitats with the least idle beds: L for each full 1,000, then L / M+S / M / S for the rest
+// Habitats are always L (your rule): one per started 1,000 workers
 function habitatsFor(need) {
-  const h = { L: Math.floor(need / 1000), M: 0, S: 0 };
-  const rest = need - h.L * 1000;
-  if (rest > 750) h.L++;
-  else if (rest > 500) { h.M++; h.S++; }
-  else if (rest > 250) h.M++;
-  else if (rest > 0) h.S++;
-  h.cap = h.L * 1000 + h.M * 500 + h.S * 250;
+  const h = { L: Math.ceil(Math.max(0, need) / 1000), M: 0, S: 0 };
+  h.cap = h.L * 1000;
   return h;
 }
 function habText(h) { return HABITATS.filter(x => h[x.size]).map(x => `${h[x.size]} × ${x.size}`).join(" + ") || "none"; }
@@ -492,10 +486,9 @@ function workforceOf(station) {
   const need = station.modules.reduce((a, m) => a + (m.count > 0 && WARES[m.wareId] ? m.count * crewOf(m.wareId) : 0), 0);
   if (!station.workforce) return { on: false, need, sat: 0, food: 0, med: 0 };
   const hab = habitatsFor(need);
-  const busy = Math.min(need, hab.cap), idle = hab.cap - busy;
+  const busy = Math.min(need, hab.cap);
   return { on: true, need, hab, sat: need > 0 ? Math.min(1, hab.cap / need) : 1,
-    food: busy * WORKER_USE.busy.foodRations + idle * WORKER_USE.idle.foodRations,
-    med: busy * WORKER_USE.busy.medicalSupplies + idle * WORKER_USE.idle.medicalSupplies };
+    food: busy * WORKER_USE.busy.foodRations, med: busy * WORKER_USE.busy.medicalSupplies };
 }
 
 // Wares delivered to the shipyard / wharf / equipment dock
@@ -614,10 +607,10 @@ const STATION_DEFAULTS = [
     ]
   },
   { id: "S7", name: "S7 Allographyne Works",  sunlight: 1.47, workforce: true,
-    note: "One Kha'ak Scrap Processor (9,000 Fragments/hr) feeds both Kha'ak Scrap Recyclers (7,200/hr). Nividium is bought: put up a buy offer (4,800/hr for two recyclers). Ship its Allographyne to your shipyard: a shipyard only uses Allographyne held in its own storage (give the shipyard a buy offer, no sell offer). Module blueprints: buy both Kha'ak modules from a Hatikvah Free League or Teladi Company representative (no research needed).",
+    note: "Three Kha'ak Scrap Processors (50 Fragments a minute each, 9,000/hr together) feed both Kha'ak Scrap Recyclers (7,200/hr). Nividium is bought: put up a buy offer (4,800/hr for two recyclers). Ship its Allographyne to your shipyard: a shipyard only uses Allographyne held in its own storage (give the shipyard a buy offer, no sell offer). Module blueprints: buy both Kha'ak modules from a Hatikvah Free League or Teladi Company representative (no research needed).",
     modules: [
       { wareId: "ec", count: 8 },
-      { wareId: "khaakScrapMetal", count: 1 },
+      { wareId: "khaakScrapMetal", count: 3 },
       { wareId: "allographyne", count: 2 },
     ]
   },
@@ -630,13 +623,13 @@ const STATION_DEFAULTS = [
     modules: [{ wareId: "ec", count: 0 }, ...FOOD_MODULES()]
   },
   { id: "S10", name: "S10 Savage Spur Yard", sunlight: 1.25, workforce: true, yard: { hours: 6, L: 1, M: 6, S: 4 },
-    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (in game one Scrap Recycler type makes both in turn; the planner shows one line each), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks and one Kha'ak Scrap Processor each feed two recyclers with room to spare. Two Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and six Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up almost exactly, and the Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). Five Hull Parts modules instead of six leave about 1,100 Teladianium an hour to sell. The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (in game one Scrap Recycler type makes both in turn; the planner shows one line each), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks feeds both Scrap Recyclers with room to spare; the Kha'ak Scrap Processor makes only 50 Fragments a minute, so three of them feed the two Kha'ak Scrap Recyclers. Two Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and six Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up almost exactly, and the Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). Five Hull Parts modules instead of six leave about 1,100 Teladianium an hour to sell. The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 6 },
       { wareId: "scrapMetal", count: 1 },
       { wareId: "hullPartsRecyc", count: 1 },
       { wareId: "claytronics", count: 1 },
-      { wareId: "khaakScrapMetal", count: 1 },
+      { wareId: "khaakScrapMetal", count: 3 },
       { wareId: "allographyne", count: 2 },
       { wareId: "enginePartsTel", count: 3 },
       { wareId: "hullPartsTel", count: 6 },
@@ -805,8 +798,7 @@ function balanceStations(stations, rate, profile, floors = FLEET_FLOORS) {
     if (!changed) break;
   }
   autoSize(stations, profile);
-  for (const st of stations) if (!st.auto) resizeEC(st);
-  autoSize(stations, profile);
+  for (const st of stations) if (!st.auto) fitEC(st, stations, profile);
 }
 // What reaches the shipyard: the chain surplus of each end ware
 function fleetSupply(calc) {
@@ -921,10 +913,9 @@ function jumpFuelPerModule() { return JUMP_FUEL.fuel * (jumpFuelWorkforceOn() ? 
 function jumpFuelCrew() {
   const need = jumpFuelModules() * JUMP_FUEL.crew;
   if (!jumpFuelWorkforceOn() || need <= 0) return { on: false, need: 0, food: 0, med: 0 };
-  const hab = habitatsFor(need), idle = hab.cap - need;
+  const hab = habitatsFor(need);
   return { on: true, need, hab,
-    food: need * WORKER_USE.busy.foodRations + idle * WORKER_USE.idle.foodRations,
-    med: need * WORKER_USE.busy.medicalSupplies + idle * WORKER_USE.idle.medicalSupplies };
+    food: need * WORKER_USE.busy.foodRations, med: need * WORKER_USE.busy.medicalSupplies };
 }
 function setJumpFuelWorkforce(on) { state.jumpFuelWorkforce = !!on; render(); }
 function jumpFuelDefault(profile) { return profile === "kingpin" ? 2 : 0; }
@@ -985,7 +976,7 @@ function setYard(sIdx, key, value) {
   const st = state.stations[sIdx];
   if (!st?.yard) return;
   st.yard[key] = Math.max(key === "hours" ? 1 : 0, Math.floor(Number(value) || 0));
-  resizeEC(st);
+  fitEC(st);
   render();
 }
 function yardHTML(st, idx, r, mobile) {
@@ -1021,6 +1012,15 @@ function resizeEC(station) {
   const ecMod = station.modules.find(m => WARES[m.wareId]?.isEC);
   if (ecMod) ecMod.count = ecModulesFor(station, station.sunlight ?? 1);
 }
+// Solar for the station's use, then the food stations follow the new solar crews (repeats until both settle)
+function fitEC(st, stations = state.stations, profile = state.profile) {
+  for (let i = 0; i < 6; i++) {
+    const key = JSON.stringify(stations.map(s => s.modules.map(m => m.count)));
+    resizeEC(st);
+    autoSize(stations, profile);
+    if (JSON.stringify(stations.map(s => s.modules.map(m => m.count))) === key) break;
+  }
+}
 function placeAt(station, sector) {
   const loc = LOCATIONS[sector];
   if (!loc) return;
@@ -1046,10 +1046,11 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
+  if (!state.stations[sIdx].auto) fitEC(state.stations[sIdx]);
   render();
 }
 // Location picker + comparison (shared by both views)
@@ -1121,6 +1122,15 @@ function loadStateFix() {
     if (sc && sc.count < 20) { sc.count = 20; resizeEC(s2); }
     state.mig1122b = true;
   }
+  if (!state.mig1127c) { // 2026-11-27: a Kha'ak Scrap Processor makes 50 Fragments a minute (was taken as 150): 1.2 per Kha'ak Scrap Recycler
+    for (const st of (Array.isArray(state.stations) ? state.stations : [])) {
+      if (!Array.isArray(st.modules)) continue;
+      const rec = st.modules.find(m => m.wareId === "allographyne"), proc = st.modules.find(m => m.wareId === "khaakScrapMetal");
+      const need = rec ? Math.ceil(rec.count * hrIn("allographyne", "khaakScrapMetal") / hrOut("khaakScrapMetal") - 1e-9) : 0;
+      if (proc && proc.count < need) proc.count = need;
+    }
+    state.mig1127c = true;
+  }
   if (!state.mig1127) { // 2026-11-27: S10 adds Teladi Hull Parts (second Teladianium foundry + Graphene) and runs three Teladi Engine Parts modules
     const s10 = Array.isArray(state.stations) && state.stations.find(s => s.id === "S10");
     if (s10 && Array.isArray(s10.modules)) {
@@ -1156,6 +1166,16 @@ function loadStateFix() {
     else { delete s.auto; s.workforce = !!s.workforce; }
   }
   state.stations.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  if (!state.mig1127d) { // 2026-11-27: regular energy modules only (your rule): a Terran solar line becomes regular solar, sized for the station
+    for (const st of state.stations) {
+      const t = st.modules.findIndex(m => m.wareId === "terranEC");
+      if (t < 0) continue;
+      if (st.modules.some(m => m.wareId === "ec")) st.modules.splice(t, 1);
+      else st.modules[t].wareId = "ec";
+      resizeEC(st);
+    }
+    state.mig1127d = true;
+  }
   if (!state.mig1127b) { // 2026-11-27: back to two Jump Fuel modules; S2 gets the Antimatter Cell modules for the second one
     if (state.profile === "kingpin" && state.jumpFuel === 1) {
       state.jumpFuel = 2;
@@ -1171,6 +1191,15 @@ function loadStateFix() {
       }
     }
     state.mig1127b = true;
+  }
+  if (!state.mig1127f) { // 2026-11-27: S10 makes Engine and Hull Parts only on Teladianium: drop Refined Metals and the generic Engine / Hull Parts left from before the Teladi switch, then size its solar once
+    const s10 = state.stations.find(s => s.id === "S10");
+    if (s10) {
+      const n = s10.modules.length;
+      s10.modules = s10.modules.filter(m => !(m.wareId === "refinedMetals" || m.wareId === "engineParts" || m.wareId === "hullParts"));
+      if (s10.modules.length !== n) fitEC(s10);
+    }
+    state.mig1127f = true;
   }
 }
 // Food modules size themselves, so they are left out of the comparison
@@ -1310,13 +1339,9 @@ function sizeFoodStation(st, stations, profile) {
       const need = Math.max(0, (ext[w] || 0) + (own[w] || 0) + used);
       n[w] = Math.ceil(need / (hrOut(w) * (1 + bonusOf(w, w) * fmul)) - 1e-9);
     }
-    const before = FOOD_CHAIN.map(w => st.modules.find(m => m.wareId === w)?.count || 0).join(",");
     for (const w of FOOD_CHAIN) setModuleCount(st, w, n[w]);
     const ecMod = st.modules.find(m => WARES[m.wareId]?.isEC);
-    if (ecMod) {
-      if (st.auto) ecMod.count = FOOD_CHAIN.some(w => n[w] > 0) ? ecModulesFor(st, st.sunlight ?? 1) : 0;
-      else if (before !== FOOD_CHAIN.map(w => n[w]).join(",")) ecMod.count = Math.max(ecMod.count || 0, ecModulesFor(st, st.sunlight ?? 1));
-    }
+    if (ecMod && st.auto) ecMod.count = FOOD_CHAIN.some(w => n[w] > 0) ? ecModulesFor(st, st.sunlight ?? 1) : 0;
     const key = st.modules.map(m => m.count).join(",");
     if (key === prev) break;
     prev = key;
@@ -1758,7 +1783,7 @@ function minerLines(station, r) {
 function addOptions(station) {
   const usedIds = new Set(station.modules.map(m => m.wareId));
   return Object.entries(WARES)
-    .filter(([id, w]) => !w.raw && !usedIds.has(id))
+    .filter(([id, w]) => !w.raw && !usedIds.has(id) && id !== "terranEC")
     .map(([id, w]) => `<option value="${id}">${escapeHTML(w.name)}</option>`)
     .join("");
 }
@@ -2738,7 +2763,7 @@ function renderGlobals(calc) {
     </table>
     <div class="ware-line"><span class="label">Food Rations made − used</span><span class="num ${netClass(wt.foodNet)}">${signed(wt.foodNet)}/hr</span></div>
     <div class="ware-line"><span class="label">Medical Supplies made − used</span><span class="num ${netClass(wt.medNet)}">${signed(wt.medNet)}/hr</span></div>
-    <div class="station-sub">Each Argon worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour (idle beds: 1.5 + 0.9). Each area's food station sizes itself to cover its area.</div>`
+    <div class="station-sub">Each Argon worker eats 2.25 Food Rations + 1.35 Medical Supplies per hour; spare beds stay empty. Each area's food station sizes itself to cover its area.</div>`
     : `<div class="station-sub">No station has 👥 Workforce on. Turn it on per station: Argon habitats sized to the module crews, up to +53 % output for the same inputs, and S8 Foodstuff Works sizes itself to feed them.</div>`}`);
 
   if (g.rawList.length) panel(`
@@ -3218,7 +3243,7 @@ function setWorkforce(sIdx, on) {
   const st = state.stations[sIdx];
   if (st.auto) return;
   st.workforce = !!on;
-  resizeEC(st);
+  fitEC(st);
   render();
 }
 function setAlloCalc(wareId, qty) {

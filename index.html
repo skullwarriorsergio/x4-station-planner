@@ -319,7 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
-    <li><b>2026-11-27: recheck against the 9.00 files.</b> All 39 production recipes, work bonuses and module crews match the game (Teladi and Kha'ak crews now checked too). Fix: the Kha'ak Scrap Processor makes 50 Fragments a minute, not 150, so S7 and S10 need three of them for their two Kha'ak Scrap Recyclers (saved layouts get them once; the processor has no crew and its energy follows the Fragments made, so nothing else changes). Habitats are always L, one per started 1,000 workers; a station houses only the workers its modules need, so spare beds no longer count as eating. Fix: on S5 and S10 the solar count you set no longer jumps back on the next change; workforce, yard and location changes still refit it. Energy is regular solar everywhere: the Terran solar module is no longer offered, and a saved layout that had one gets regular solar instead. Fix: an S10 saved before the 2026-11-22 Teladi switch still had a Refined Metals module and the generic Engine Parts module next to the Teladi ones; both are removed once and its solar is sized again.</li>
+    <li><b>2026-11-27: recheck against the 9.00 files.</b> All 39 production recipes, work bonuses and module crews match the game (Teladi and Kha'ak crews now checked too). Fix: the Kha'ak Scrap Processor makes 50 Fragments a minute, not 150, so S7 and S10 need three of them for their two Kha'ak Scrap Recyclers (saved layouts get them once; the processor has no crew and its energy follows the Fragments made, so nothing else changes). Habitats are always L, one per started 1,000 workers; a station houses only the workers its modules need, so spare beds no longer count as eating. Fix: on S5 and S10 the solar count you set no longer jumps back on the next change; workforce, yard and location changes still refit it. Energy is regular solar everywhere: the Terran solar module is no longer offered, and a saved layout that had one gets regular solar instead. Fix: an S10 saved before the 2026-11-22 Teladi switch still had a Refined Metals module and the generic Engine Parts module next to the Teladi ones; both are removed once and its solar is sized again. The Scrap Recycler is now one line, like the module in game: S5 and S10 each show <b>Scrap Recycler × 2</b>, every module making Hull Parts and Claytronics in turn (same totals as the two lines before; saved layouts merge them once).</li>
     <li><b>2026-11-27: two Jump Fuel modules again.</b> The GateHub fuel station is back to two Jump Fuel modules (360 fuel an hour with a crew, from 8,880 Antimatter Cells + 32,880 EC); S2 gets the Antimatter Cell modules for them. Saved Kingpin layouts with one module switch to two once.</li>
     <li><b>2026-11-27: S10 Teladi Hull Parts.</b> The Savage Spur Yard gets six Teladi Hull Parts modules (Teladianium + Graphene), three Teladi Engine Parts modules, a second Teladianium foundry and a Graphene refinery. The two foundries' Teladianium is used up almost exactly; the yard can now build about four times as many ZYA ships, and the Hull Parts and Engine Parts it does not use sell. About 2,700 more workers: three more L habitats and two more food modules. Saved layouts get the new modules once.</li>
     <li><b>2026-11-25: Jump Fuel workforce.</b> The Jump Drive mod's fuel module gets a workforce bonus since mod version 2.19: a full crew of 100 makes 50 % more Jump Fuel from the same cells, 180 per hour instead of 120. The GateHub fuel station has a 👥 Workforce switch (on by default); its crew eats from S8, counted in the Nopileos food.</li>
@@ -422,6 +422,7 @@ const WARES = {
   scrapMetal:     { name: "Scrap Metal (Scrapworks)", output: 150, cycle: 60, inputs: { ec: 1500, rawScrap: 150 }, processor: true, price: 375 },
   hullPartsRecyc: { name: "Hull Parts (Scrap Recycler)", outputs: { hullParts: 200 }, cycle: 300, inputs: { ec: 3500, scrapMetal: 75 }, price: 209 },
   claytronics:    { name: "Claytronics (Scrap Recycler)", output: 60, cycle: 300, inputs: { ec: 12000, scrapMetal: 300 }, price: 2040 },
+  scrapRecycler:  { name: "Scrap Recycler (Hull Parts + Claytronics, alternating)", outputs: { hullParts: 200, claytronics: 60 }, cycle: 600, inputs: { ec: 15500, scrapMetal: 375 } },
   terranScrapRecycler: { name: "Terran Scrap Recycler (CS + SiC, alternating)", outputs: { computronicSubstrate: 50, siliconCarbide: 60 }, cycle: 600, inputs: { ec: 16500, scrapMetal: 1250 } },
 
   // Allographyne (S7) — new in 9.00
@@ -456,7 +457,7 @@ const WORKFORCE = {
   hullParts: [270, 0.37], engineParts: [225, 0.47], advElectronics: [540, 0.36], shieldComponents: [225, 0.43], fieldCoils: [810, 0.43],
   teladianium: [225, 0.43], enginePartsTel: [225, 0.47], hullPartsTel: [270, 0.37],
   weaponComponents: [225, 0.53], turretComponents: [225, 0.53], missileComponents: [22, 0.53], droneComponents: [675, 0.43], antimatterConverters: [1080, 0.39],
-  hullPartsRecyc: [1250, 0.37], claytronics: [1250, 0.34], terranScrapRecycler: [1250, { computronicSubstrate: 0.1, siliconCarbide: 0.2 }],
+  hullPartsRecyc: [1250, 0.37], claytronics: [1250, 0.34], scrapRecycler: [1250, { hullParts: 0.37, claytronics: 0.34 }], terranScrapRecycler: [1250, { computronicSubstrate: 0.1, siliconCarbide: 0.2 }],
   allographyne: [1250, 0.37],
   metallicMicrolattice: [120, 0.2], siliconCarbide: [750, 0.2], computronicSubstrate: [1500, 0.1],
   water: [180, 0.43], wheat: [75, 0.28], meat: [75, 0.33], spices: [60, 0.4], foodRations: [90, 0.35], medicalSupplies: [90, 0.28],
@@ -592,8 +593,7 @@ const STATION_DEFAULTS = [
     modules: [
       { wareId: "ec", count: 16 },
       { wareId: "scrapMetal", count: 1 },
-      { wareId: "hullPartsRecyc", count: 1 },
-      { wareId: "claytronics", count: 1 },
+      { wareId: "scrapRecycler", count: 2 },
       ...FOOD_MODULES(),
     ]
   },
@@ -623,12 +623,11 @@ const STATION_DEFAULTS = [
     modules: [{ wareId: "ec", count: 0 }, ...FOOD_MODULES()]
   },
   { id: "S10", name: "S10 Savage Spur Yard", sunlight: 1.25, workforce: true, yard: { hours: 6, L: 1, M: 6, S: 4 },
-    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (in game one Scrap Recycler type makes both in turn; the planner shows one line each), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks feeds both Scrap Recyclers with room to spare; the Kha'ak Scrap Processor makes only 50 Fragments a minute, so three of them feed the two Kha'ak Scrap Recyclers. Two Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and six Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up almost exactly, and the Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). Five Hull Parts modules instead of six leave about 1,100 Teladianium an hour to sell. The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (each makes both in turn, like in game), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks feeds both Scrap Recyclers with room to spare; the Kha'ak Scrap Processor makes only 50 Fragments a minute, so three of them feed the two Kha'ak Scrap Recyclers. Two Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and six Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up almost exactly, and the Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). Five Hull Parts modules instead of six leave about 1,100 Teladianium an hour to sell. The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 6 },
       { wareId: "scrapMetal", count: 1 },
-      { wareId: "hullPartsRecyc", count: 1 },
-      { wareId: "claytronics", count: 1 },
+      { wareId: "scrapRecycler", count: 2 },
       { wareId: "khaakScrapMetal", count: 3 },
       { wareId: "allographyne", count: 2 },
       { wareId: "enginePartsTel", count: 3 },
@@ -730,7 +729,7 @@ const MSHIELD_LABEL = { none: "None", mk2: "TER M Mk2 (185k each)", mk3: "TER M 
 // Wares the fleet bill barely uses but drones, missiles and traders need: never balanced below this many modules
 const FLEET_FLOORS = { droneComponents: 2, missileComponents: 2, smartChips: 2, weaponComponents: 1, scanningArrays: 1 };
 // Modules the balancer never changes: recyclers and the Allographyne chain (sized by their scrap, not by the fleet)
-const FLEET_FIXED = new Set(["hullPartsRecyc", "claytronics", "terranScrapRecycler", "allographyne", "khaakScrapMetal", "scrapMetal"]);
+const FLEET_FIXED = new Set(["scrapRecycler", "hullPartsRecyc", "claytronics", "terranScrapRecycler", "allographyne", "khaakScrapMetal", "scrapMetal"]);
 // Sale stock: the original plan counts (2026-11-08) of the Commonwealth end wares. With it on, the balance never goes below
 // them, so the main chain (S1–S4) makes extra to sell on top of the fleet's needs.
 const SALE_FLOORS = { hullParts: 13, engineParts: 5, weaponComponents: 5, missileComponents: 2, advElectronics: 5, turretComponents: 5,
@@ -1046,7 +1045,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true, mig1127g: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -1121,6 +1120,18 @@ function loadStateFix() {
     const sc = s2 && (s2.modules || []).find(m => m.wareId === "smartChips");
     if (sc && sc.count < 20) { sc.count = 20; resizeEC(s2); }
     state.mig1122b = true;
+  }
+  if (!state.mig1127g) { // 2026-11-27: Hull Parts + Claytronics recycler lines -> one Scrap Recycler line (count = both lines together, same totals)
+    for (const st of (Array.isArray(state.stations) ? state.stations : [])) {
+      if (!Array.isArray(st.modules)) continue;
+      const i = st.modules.findIndex(m => m.wareId === "hullPartsRecyc" || m.wareId === "claytronics");
+      if (i < 0) continue;
+      const n = st.modules.filter(m => m.wareId === "hullPartsRecyc" || m.wareId === "claytronics").reduce((a, m) => a + (m.count || 0), 0);
+      const have = st.modules.find(m => m.wareId === "scrapRecycler");
+      st.modules = st.modules.map((m, k) => k === i && !have ? { wareId: "scrapRecycler", count: n } : m).filter(m => m.wareId !== "hullPartsRecyc" && m.wareId !== "claytronics");
+      if (have) have.count += n;
+    }
+    state.mig1127g = true;
   }
   if (!state.mig1127c) { // 2026-11-27: a Kha'ak Scrap Processor makes 50 Fragments a minute (was taken as 150): 1.2 per Kha'ak Scrap Recycler
     for (const st of (Array.isArray(state.stations) ? state.stations : [])) {
@@ -1780,10 +1791,11 @@ function minerLines(station, r) {
     total: minerText(ms) || "none (raw wares bought)" };
 }
 
+const NOT_ADDABLE = new Set(["terranEC", "hullPartsRecyc", "claytronics"]); // regular solar only; the Scrap Recycler is one module making both wares
 function addOptions(station) {
   const usedIds = new Set(station.modules.map(m => m.wareId));
   return Object.entries(WARES)
-    .filter(([id, w]) => !w.raw && !usedIds.has(id) && id !== "terranEC")
+    .filter(([id, w]) => !w.raw && !usedIds.has(id) && !NOT_ADDABLE.has(id))
     .map(([id, w]) => `<option value="${id}">${escapeHTML(w.name)}</option>`)
     .join("");
 }

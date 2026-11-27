@@ -319,6 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-27: two Jump Fuel modules again.</b> The GateHub fuel station is back to two Jump Fuel modules (360 fuel an hour with a crew, from 8,880 Antimatter Cells + 32,880 EC); S2 gets the Antimatter Cell modules for them. Saved Kingpin layouts with one module switch to two once.</li>
     <li><b>2026-11-27: S10 Teladi Hull Parts.</b> The Savage Spur Yard gets six Teladi Hull Parts modules (Teladianium + Graphene), three Teladi Engine Parts modules, a second Teladianium foundry and a Graphene refinery. The two foundries' Teladianium is used up almost exactly; the yard can now build about four times as many ZYA ships, and the Hull Parts and Engine Parts it does not use sell. About 2,700 more workers: three more L habitats and two more food modules. Saved layouts get the new modules once.</li>
     <li><b>2026-11-25: Jump Fuel workforce.</b> The Jump Drive mod's fuel module gets a workforce bonus since mod version 2.19: a full crew of 100 makes 50 % more Jump Fuel from the same cells, 180 per hour instead of 120. The GateHub fuel station has a 👥 Workforce switch (on by default); its crew eats from S8, counted in the Nopileos food.</li>
     <li><b>2026-11-22: S10 Savage Spur Yard.</b> One self-contained station in Savage Spur II with its own shipyard and wharf for ZYA, HOP and TER: closed-loop build method, Hull Parts + Claytronics from two Scrap Recyclers, Allographyne from two Kha'ak Scrap Recyclers standing in for turrets, shields and guns, Engine Parts (Teladi module on its own Teladianium, the surplus sells to the Teladi) and Terran wares made on site, own Argon food from Getsu Fune's Ice. Set its build mix on the card; it is left out of the fleet supply. S2 now runs 20 Smart Chips modules on its five Silicon Wafer modules.</li>
@@ -910,7 +911,7 @@ function setShipyardWorkers(v) { state.shipyardWorkers = Math.max(0, Math.floor(
 // =============================================================================
 // JUMP FUEL - the Jump Drive mod's fuel module (libraries/wares.xml: 10 Jump Fuel per 300 s from 1,370 EC + 370 Antimatter Cells;
 // since mod 2.19 a work effect of 0.5: a full crew of 100 makes 50 % more fuel from the same cells).
-// Kingpin: the Xenon GateHub runs 1 of them as your fuel station; S2 makes its Antimatter Cells, S8 feeds its crew.
+// Kingpin: the Xenon GateHub runs 2 of them as your fuel station; S2 makes its Antimatter Cells, S8 feeds its crew.
 // The Hub sector has no sunlight, so its EC has to be shipped in as well.
 // =============================================================================
 const JUMP_FUEL = { fuel: 120, ec: 137 * 120, amc: 37 * 120, crew: 100, bonus: 0.5 }; // per module per hour (fuel without workforce)
@@ -926,7 +927,7 @@ function jumpFuelCrew() {
     med: need * WORKER_USE.busy.medicalSupplies + idle * WORKER_USE.idle.medicalSupplies };
 }
 function setJumpFuelWorkforce(on) { state.jumpFuelWorkforce = !!on; render(); }
-function jumpFuelDefault(profile) { return profile === "kingpin" ? 1 : 0; }
+function jumpFuelDefault(profile) { return profile === "kingpin" ? 2 : 0; }
 function jumpFuelModules() { return (typeof state !== "undefined" && state && state.jumpFuel !== undefined) ? state.jumpFuel : 0; }
 // What the stations must deliver per hour for a balance: the fleet's rate plus the fuel station's Antimatter Cells
 function balanceRate(f, jf) {
@@ -1045,7 +1046,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -1155,6 +1156,22 @@ function loadStateFix() {
     else { delete s.auto; s.workforce = !!s.workforce; }
   }
   state.stations.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  if (!state.mig1127b) { // 2026-11-27: back to two Jump Fuel modules; S2 gets the Antimatter Cell modules for the second one
+    if (state.profile === "kingpin" && state.jumpFuel === 1) {
+      state.jumpFuel = 2;
+      const s2 = state.stations.find(s => s.id === "S2");
+      const amc = s2 && s2.modules.find(m => m.wareId === "antimatterCells");
+      if (amc) {
+        for (let i = 0; i < 10; i++) {
+          const t = calcGlobal().totals.antimatterCells;
+          if (!t || t.produced >= t.consumed) break;
+          amc.count++;
+        }
+        resizeEC(s2);
+      }
+    }
+    state.mig1127b = true;
+  }
 }
 // Food modules size themselves, so they are left out of the comparison
 function layoutIsDefault() {
@@ -1532,7 +1549,7 @@ function render() {
   }
 }
 function layoutNoteHTML() {
-  return state.v === LAYOUT_VERSION ? "" : `New plan defaults (2026-11-22): one Jump Fuel module at the GateHub, so S2 needs fewer Antimatter Cell modules; S2 runs 20 Smart Chips modules; S7 runs two Kha'ak Scrap Recyclers on bought Nividium; new S10 Savage Spur Yard. Earlier: areas, per-area food, Argon solar on S6, production balanced for the Ships and Loadouts fleet.
+  return state.v === LAYOUT_VERSION ? "" : `New plan defaults (2026-11-22): S2 runs 20 Smart Chips modules; S7 runs two Kha'ak Scrap Recyclers on bought Nividium; new S10 Savage Spur Yard. Earlier: areas, per-area food, Argon solar on S6, production balanced for the Ships and Loadouts fleet.
     Your saved layout still has the old counts. <button onclick="resetDefaults()">Load the new defaults</button> (Export first to keep yours.)`;
 }
 function renderLayoutNote() {

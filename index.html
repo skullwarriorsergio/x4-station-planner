@@ -319,6 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-28: S11 Avarice Yard.</b> A second self-contained shipyard + wharf, for Argon, Antigone, Paranid and Boron, built with the Universal method (the normal recipes): the whole Commonwealth chain on site, sized to its build mix (1 L, 3 M, 2 S an hour by default; press "Size modules for this mix" after changing it). Avarice IV by default: 1,390 % sunlight (one solar module), every raw resource including Ice in the sector, Protectyon sold next door at Tidebreak. Its Protectyon Shield Generator uses one Protectyon per Tide (about every 70 min); without it the Tide strips the station. Terran wares come by your trader (shown as bought, not as a shortage). Other locations to compare: Avarice I and V, Watchful Gaze (closer to Boron, Argon and Paranid, but no Ice and next to Heretic's End), Mists of Artemis (only near the Holy Order). Both yards now show their fabs (1 S/M + 2 L, like yours) with each ship's build time: two L fabs building nonstop would use 130,000–210,000 Hull Parts an hour, far more than either yard makes, so an empty Hull Parts stock while L orders wait is normal. A yard placed in Getsu Fune now mines there and takes only the gases and Nividium from Savage Spur II.</li>
     <li><b>2026-11-27: recheck against the 9.00 files.</b> All 39 production recipes, work bonuses and module crews match the game (Teladi and Kha'ak crews now checked too). Fix: the Kha'ak Scrap Processor makes 50 Fragments a minute, not 150, so S7 and S10 need three of them for their two Kha'ak Scrap Recyclers (saved layouts get them once; the processor has no crew and its energy follows the Fragments made, so nothing else changes). Habitats are always L, one per started 1,000 workers; a station houses only the workers its modules need, so spare beds no longer count as eating. Fix: on S5 and S10 the solar count you set no longer jumps back on the next change; workforce, yard and location changes still refit it. Energy is regular solar everywhere: the Terran solar module is no longer offered, and a saved layout that had one gets regular solar instead. Fix: an S10 saved before the 2026-11-22 Teladi switch still had a Refined Metals module and the generic Engine Parts module next to the Teladi ones; both are removed once and its solar is sized again. The Scrap Recycler is now one line, like the module in game: S5 and S10 each show <b>Scrap Recycler × 2</b>, every module making Hull Parts and Claytronics in turn (same totals as the two lines before; saved layouts merge them once).</li>
     <li><b>2026-11-27: two Jump Fuel modules again.</b> The GateHub fuel station is back to two Jump Fuel modules (360 fuel an hour with a crew, from 8,880 Antimatter Cells + 32,880 EC); S2 gets the Antimatter Cell modules for them. Saved Kingpin layouts with one module switch to two once.</li>
     <li><b>2026-11-27: S10 Teladi Hull Parts.</b> The Savage Spur Yard gets six Teladi Hull Parts modules (Teladianium + Graphene), three Teladi Engine Parts modules, a second Teladianium foundry and a Graphene refinery. The two foundries' Teladianium is used up almost exactly; the yard can now build about four times as many ZYA ships, and the Hull Parts and Engine Parts it does not use sell. About 2,700 more workers: three more L habitats and two more food modules. Saved layouts get the new modules once.</li>
@@ -428,6 +429,12 @@ const WARES = {
   // Allographyne (S7) — new in 9.00
   khaakScrapMetal: { name: "Allographyne Fragments (Kha'ak Scrap Processor)", output: 50, cycle: 60, inputs: { ec: 500, rawKhaakScrap: 50 }, processor: true, price: 220 },
   allographyne:    { name: "Allographyne (Kha'ak Scrap Recycler)", output: 100, cycle: 300, inputs: { ec: 6000, khaakScrapMetal: 300, nividium: 200 }, price: ALLO_PRICE },
+
+  // Avarice (Tides of Avarice): the Tide (9.00 md setup_dlc_pirate, TheWave). Warning 60 min after calm, the wave 10 min later: one Tide about every 70 min.
+  // A station holding Protectyon in a Protectyon Shield Generator loses 1 Protectyon per Tide; without it every module loses 25-75 % hull,
+  // all surface elements (turrets, shields) are destroyed and docked ships lose 5-15 % hull and their shields. Blueprint: Riptide Rakers.
+  protectyonShield: { name: "Protectyon Shield Generator (Tide shield, holds the Protectyon)", outputs: {}, cycle: 4200, inputs: { protectyon: 1 }, tideShield: true },
+  protectyon:       { name: "Protectyon", price: 25000, bought: true },
 
   // Terran (S6)
   metallicMicrolattice: { name: "Metallic Microlattice", output: 190, cycle: 180, inputs: { ec: 50, ore: 50, helium: 130 }, price: 50 },
@@ -622,7 +629,7 @@ const STATION_DEFAULTS = [
     note: "The Haze Garden repurposed: its Water, Spices and Wheat modules stay, the drug modules go. Feeds the Ore Belt area (S6) and itself; Ice is mined in Third Redemption. Its module counts size themselves.",
     modules: [{ wareId: "ec", count: 0 }, ...FOOD_MODULES()]
   },
-  { id: "S10", name: "S10 Savage Spur Yard", sunlight: 1.25, workforce: true, yard: { hours: 6, L: 1, M: 6, S: 4 },
+  { id: "S10", name: "S10 Savage Spur Yard", sunlight: 1.25, workforce: true, yard: { hours: 6, L: 1, M: 6, S: 4, fabsSM: 1, fabsL: 2 },
     note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (each makes both in turn, like in game), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks feeds both Scrap Recyclers with room to spare; the Kha'ak Scrap Processor makes only 50 Fragments a minute, so three of them feed the two Kha'ak Scrap Recyclers. Two Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and six Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up almost exactly, and the Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). Five Hull Parts modules instead of six leave about 1,100 Teladianium an hour to sell. The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 6 },
@@ -638,6 +645,32 @@ const STATION_DEFAULTS = [
       { wareId: "metallicMicrolattice", count: 1 },
       { wareId: "siliconCarbide", count: 1 },
       { wareId: "computronicSubstrate", count: 1 },
+      ...FOOD_MODULES(),
+    ]
+  },
+  { id: "S11", name: "S11 Avarice Yard", sunlight: 13.9, workforce: true, yard: { set: "universal", hours: 6, L: 6, M: 18, S: 12, fabsSM: 1, fabsL: 2 },
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ARG, ANT, PAR and BOR. Set its build method to Universal (station settings): every Commonwealth ware its ships use is made here from Avarice's own Ore, Silicon, Ice and gases. The Terran wares (Computronic Substrate, Metallic Microlattice, Silicon Carbide) for the TER shields, engines and guns of your fits come by your trader: give the station buy offers for them. The Tide hits Avarice about every 70 minutes: keep Protectyon in the Protectyon Shield Generator (one per Tide, about 21 a day at ~25,000 Cr, sold at Tidebreak in Avarice IV), or every module loses 25–75 % hull, all turrets and shields are destroyed and ships docked here lose 5–15 % hull. Docked ships are safe while it holds Protectyon. Its miners carry the hazard protection mod. 1,390 % sunlight: a few solar modules run the whole station. Default mix: 1 L, 3 M and 2 S ships an hour, about the Hull Parts S10 makes; 1 S/M fab and 2 L fabs like your Savage Spur yard. The module counts follow the build mix: change the mix, then press 'Size modules for this mix'. The Terran wares for this mix are about 53,000 m³ an hour (mostly Computronic Substrate and Silicon Carbide): one L freighter on a short loop, more if it comes from far away. It keeps everything it makes and is not part of the fleet supply.",
+    modules: [
+      { wareId: "ec", count: 3 },
+      { wareId: "protectyonShield", count: 1 },
+      { wareId: "refinedMetals", count: 1 },
+      { wareId: "graphene", count: 1 },
+      { wareId: "superfluidCoolant", count: 1 },
+      { wareId: "antimatterCells", count: 1 },
+      { wareId: "siliconWafers", count: 1 },
+      { wareId: "microchips", count: 1 },
+      { wareId: "quantumTubes", count: 1 },
+      { wareId: "plasmaConductors", count: 1 },
+      { wareId: "advComposites", count: 1 },
+      { wareId: "scanningArrays", count: 1 },
+      { wareId: "hullParts", count: 1 },
+      { wareId: "engineParts", count: 1 },
+      { wareId: "advElectronics", count: 1 },
+      { wareId: "turretComponents", count: 1 },
+      { wareId: "weaponComponents", count: 1 },
+      { wareId: "antimatterConverters", count: 1 },
+      { wareId: "fieldCoils", count: 1 },
+      { wareId: "shieldComponents", count: 1 },
       ...FOOD_MODULES(),
     ]
   },
@@ -659,7 +692,12 @@ const LOCATIONS = {
   "Circle of Deceit":    { sun: 1.42, res: "Raw Kha'ak scrap (low); Helium + Methane high; Raw Scrap medium", near: "2 jumps from Ore Belt", risk: "Borders Sanctum Verge (2 Kha'ak hives)" },
   "Hewa's Twin V":       { sun: 0.82, res: "Raw Scrap very high; Ore + Silicon high", near: "Teladi space", risk: "Safest scrap site: 5 jumps from Xenon / Kha'ak; low sun" },
   "Savage Spur II":      { sun: 1.25, res: "Ore, Silicon, Hydrogen, Helium, Methane very high; Nividium medium", near: "Getsu Fune next door: Raw Scrap very high, raw Kha'ak scrap, Ice. The one-way superhighway from Savage Spur I ends here", risk: "Xenon defence station at game start; Savage Spur I (Xenon shipyard + wharf, Yaki base) sends everything through the highway exit" },
-  "Getsu Fune":          { sun: 0.93, res: "Raw Scrap very high (2 huge fields), raw Kha'ak scrap (tiny field), Ice, Ore, Silicon high", near: "Savage Spur II next door (all gases, Nividium); Asteroid Belt (Terran) next door", risk: "Unowned battleground between Terran, Antigone, Boron and Savage Spur's Xenon; one jump from Xenon" },
+  "Getsu Fune":          { sun: 0.93, mine: { hydrogen: [1, "Savage Spur II"], helium: [1, "Savage Spur II"], methane: [1, "Savage Spur II"], nividium: [1, "Savage Spur II"], "*": [0, "Getsu Fune"] }, res: "Raw Scrap very high (2 huge fields), raw Kha'ak scrap (tiny field), Ice, Ore, Silicon high", near: "Savage Spur II next door (all gases, Nividium); Asteroid Belt (Terran) next door", risk: "Unowned battleground between Terran, Antigone, Boron and Savage Spur's Xenon; one jump from Xenon" },
+  "Avarice IV":          { sun: 13.9, tide: true, mine: { "*": [0, "Avarice IV"] }, res: "Ore, Silicon, Ice, Hydrogen, Helium, Methane all very high; no Nividium", near: "The Avarice gate sector (Windfall III next door) with Tidebreak, where the Northriver Company sells Protectyon. Jumps for buyers: Argon 3 (Black Hole Sun IV), Antigone 4, Paranid 6, Boron 7, through Windfall", risk: "The Tide about every 70 min: without Protectyon in the shield generator every module loses 25–75 % hull and all turrets and shields; Loan Shark and Scavenger space around it" },
+  "Avarice I":           { sun: 13.9, tide: true, mine: { "*": [0, "Avarice I"] }, res: "Ore, Silicon, Hydrogen, Helium, Methane very high; Ice high; Nividium low", near: "One jump in from the gate sector: every buyer flies one jump more (Argon 4, Antigone 5, Paranid 7, Boron 8)", risk: "The Tide, as in all of Avarice" },
+  "Avarice V Dead End":  { sun: 13.9, tide: true, mine: { "*": [0, "Avarice V Dead End"] }, res: "Ore, Silicon, Ice, Hydrogen, Helium, Methane very high; Nividium very low", near: "Dead end behind Avarice IV (Argon 4 jumps, Paranid 7, Boron 8); the Tide's warning reaches it first", risk: "The Tide; many space-time anomalies" },
+  "Watchful Gaze":       { sun: 1.0, mine: { ice: [3, "Morning Star IV"], "*": [0, "Watchful Gaze"] }, res: "Ore, Silicon, Hydrogen, Helium, Methane very high; no Ice", near: "Close to three buyers: Boron 1 jump (Barren Shores), Argon 2 (Morning Star III), Paranid 3 (Wretched Skies X); Antigone 5. Ice 3 jumps away (Morning Star IV or Wretched Skies X)", risk: "Next to the Heretic's End battleground; Zyarth 2 jumps away (Wretched Skies V); 100 % sun against Avarice's 1,390 %: several solar modules instead of one (count above), Ice by Chthonios from 3 jumps" },
+  "Mists of Artemis":    { sun: 1.41, mine: { ice: [4, "Holy Vision"], "*": [0, "Mists of Artemis"] }, res: "Ore, Silicon, Hydrogen, Helium, Methane high; Nividium medium; no Ice", near: "Close to the Holy Order only (Holy Vision, 4 jumps): Argon, Antigone, Paranid and Boron cross Xenon or enemy space to reach it. Ice 4 jumps away", risk: "Kha'ak space at game start, behind Xenon Atiya's Misfortune III" },
   "Nopileos' Fortune II": { sun: 2.5, kingpin: true, res: "Ore + Hydrogen very high, Ice high, Nividium low; the mod adds Silicon, Helium, Methane", near: "Big sector with a long local highway: the whole Commonwealth chain in one sector, no trader crosses a gate", risk: "3 jumps from Xenon / Kha'ak; keeps traders away from the two Nopileos' Fortune VI gates" },
 };
 // 2-3 options per station, best first. Kingpin-only sectors are offered only with the Kingpin switch on.
@@ -674,17 +712,24 @@ const STATION_OPTIONS = {
   S8: ["Nopileos' Fortune II", "Third Redemption", "Segaris", "Ore Belt"],
   S9: ["Third Redemption", "Ore Belt", "Adventure's Promise"],
   S10: ["Savage Spur II", "Getsu Fune"],
+  S11: ["Avarice IV", "Avarice I", "Avarice V Dead End", "Watchful Gaze", "Mists of Artemis"],
 };
 const YARD_AREA = { id: "ss", name: "Savage Spur yard", where: "Savage Spur II · Getsu Fune", stations: ["S10"], food: "S10", shipyard: true, standalone: true,
   note: "A self-contained closed-loop shipyard for ZYA, HOP and TER in the Getsu Fune war. It keeps what it makes: nothing travels to or from your other areas, and it is left out of the fleet supply." };
+const AVARICE_AREA = { id: "av", name: "Avarice yard", where: "Avarice IV", stations: ["S11"], food: "S11", shipyard: true, standalone: true,
+  note: "A self-contained Universal-method shipyard for ARG, ANT, PAR and BOR. Only Protectyon (Tidebreak) and the Terran wares (your trader) come in; it keeps what it makes and is left out of the fleet supply." };
+// Wares a station buys instead of making: shown with their source in its imports, never as a missing producer
+const BOUGHT = {
+  S11: { protectyon: "Tidebreak (Northriver Company)", computronicSubstrate: "your trader", metallicMicrolattice: "your trader", siliconCarbide: "your trader" },
+};
 // Areas: groups of stations with their own food station (food = the station whose food modules feed the area)
 const PROFILES = {
   vanilla: { label: "Vanilla",
-    stations: { S1: "Ore Belt", S2: "Ore Belt", S3: "Ore Belt", S4: "Ore Belt", S5: "Ore Belt", S6: "Gaian Prophecy", S7: "Silent Witness XI", S8: "Third Redemption", S10: "Savage Spur II" },
+    stations: { S1: "Ore Belt", S2: "Ore Belt", S3: "Ore Belt", S4: "Ore Belt", S5: "Ore Belt", S6: "Gaian Prophecy", S7: "Silent Witness XI", S8: "Third Redemption", S10: "Savage Spur II", S11: "Avarice IV" },
     areas: [{ id: "all", name: "Ore Belt hub", where: "Ore Belt · Third Redemption · Gaian Prophecy · Silent Witness XI", stations: ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"], food: "S8", shipyard: true,
-      note: "S1–S5 in the Ore Belt hub (no Xenon gate; Frontier Edge and Adventure's Promise next door), S6 in Gaian Prophecy, S7 in Silent Witness XI. S8 in Third Redemption feeds every station." }, YARD_AREA] },
+      note: "S1–S5 in the Ore Belt hub (no Xenon gate; Frontier Edge and Adventure's Promise next door), S6 in Gaian Prophecy, S7 in Silent Witness XI. S8 in Third Redemption feeds every station." }, YARD_AREA, AVARICE_AREA] },
   kingpin: { label: "Nopileos Kingpin mod",
-    stations: { S1: "Nopileos' Fortune II", S2: "Nopileos' Fortune II", S3: "Nopileos' Fortune II", S4: "Nopileos' Fortune II", S5: "Silent Witness XII", S6: "Ore Belt", S7: "Silent Witness XI", S8: "Nopileos' Fortune II", S9: "Third Redemption", S10: "Savage Spur II" },
+    stations: { S1: "Nopileos' Fortune II", S2: "Nopileos' Fortune II", S3: "Nopileos' Fortune II", S4: "Nopileos' Fortune II", S5: "Silent Witness XII", S6: "Ore Belt", S7: "Silent Witness XI", S8: "Nopileos' Fortune II", S9: "Third Redemption", S10: "Savage Spur II", S11: "Avarice IV" },
     areas: [
       { id: "nop", name: "Nopileos", where: "Nopileos' Fortune II", stations: ["S1", "S2", "S3", "S4", "S8"], food: "S8", shipyard: true, fuel: true,
         note: "Your shipyard, wharf and equipment dock plus the Commonwealth chain, all on the Nop II highway. Every end ware ends up here." },
@@ -693,6 +738,7 @@ const PROFILES = {
       { id: "sw", name: "Silent Witness", where: "Silent Witness XII · XI", stations: ["S5", "S7"], food: "S5",
         note: "Standalone recyclers: Raw Scrap and raw Kha'ak scrap in XII, Nividium in XI. S5's food modules feed both stations." },
       YARD_AREA,
+      AVARICE_AREA,
     ] },
 };
 // Xenon GateHub mod (Kingpin layout): which gates to intercept, and what it does to the routes (9.00 gate network; hops count gates + highways)
@@ -841,7 +887,7 @@ function setFleetOpt(k, v) {
   render();
 }
 function balanceNow() {
-  if (!confirm("Set every production module (S1–S4 and S6) to supply this fleet in " + state.fleet.hours + " h while replacing losses" + (state.fleet.sell ? ", never below the original plan counts (sale stock)" : "") + "? Recyclers, S7, the S10 yard and the food stations keep their own sizing. Export first to keep your current counts.")) return;
+  if (!confirm("Set every production module (S1–S4 and S6) to supply this fleet in " + state.fleet.hours + " h while replacing losses" + (state.fleet.sell ? ", never below the original plan counts (sale stock)" : "") + "? Recyclers, S7, the S10 and S11 yards and the food stations keep their own sizing. Export first to keep your current counts.")) return;
   balanceStations(state.stations, balanceRate(state.fleet, state.jumpFuel), state.profile, floorsFor(state.fleet));
   render();
 }
@@ -874,7 +920,7 @@ const MINE_SOURCES = {
 };
 const MINE_FACTOR = [1, 0.75, 0.6, 0.5]; // trips per hour fall with every jump to the field
 function minersFor(station, r) {
-  const src = (MINE_SOURCES[state.profile] || {})[station.id] || {};
+  const src = (station.yard && LOCATIONS[station.sector]?.mine) || (MINE_SOURCES[state.profile] || {})[station.id] || {};
   const out = [];
   for (const [w, amt] of Object.entries(r.consumed)) {
     if (!RAW_VOL[w] || amt < 1) continue;
@@ -928,70 +974,133 @@ function balanceRate(f, jf) {
 function setJumpFuel(v) { state.jumpFuel = Math.max(0, Math.floor(Number(v) || 0)); render(); }
 
 // =============================================================================
-// YARD - a station with its own shipyard (S10). Per-ship bills from the Ships and Loadouts fits (tools/map90/fleetbill.py) built in
-// closed loop: hulls + closed-loop equipment as Hull Parts / Claytronics, Terran wares and Engine Parts as listed, everything else
+// YARD - stations with their own shipyard. Per-ship bills from the Ships and Loadouts fits (tools/map90/fleetbill.py).
+// S10 builds in closed loop: hulls + closed-loop equipment as Hull Parts / Claytronics, Terran wares and Engine Parts as listed, everything else
 // (Split / Paranid / Terran turrets, shields, guns have no closed-loop recipe) priced into Allographyne at 1,400 Cr each.
+// S11 builds with the Universal method (= the default recipes): Commonwealth end wares, plus Terran wares for the TER equipment of the fits.
+// time = build time in s: hull + equipment production times (9.00 wares; capital turret-group shields as TER M Mk2). A fab builds one ship at a time.
+// The Hydra's Blast Mortars are priced as PAR M Plasma turrets and the Eclipse's Frontier shields as TER S Mk1 (no 9.00 recipe on file).
 // =============================================================================
-const YARD_SHIPS = [
-  { size: "S", label: "Split-kit heavy fighter (Shih class)", need: { hullParts: 258, engineParts: 214 }, ec: 701, allo: 54 },
-  { size: "M", label: "ZYA Dragon", need: { hullParts: 1183, engineParts: 169 }, ec: 1052, allo: 86 },
-  { size: "M", label: "ZYA Cobra", need: { hullParts: 2064, engineParts: 507 }, ec: 1685, allo: 160 },
-  { size: "M", label: "HOP Nemesis", need: { hullParts: 708, computronicSubstrate: 58, metallicMicrolattice: 808, siliconCarbide: 114, engineParts: 169 }, ec: 8450, allo: 69 },
-  { size: "M", label: "TER Katana", need: { hullParts: 4, computronicSubstrate: 120, metallicMicrolattice: 1074, siliconCarbide: 138, engineParts: 338 }, ec: 9007, allo: 73 },
-  { size: "L", label: "ZYA Rattlesnake", need: { hullParts: 21566, claytronics: 736, computronicSubstrate: 40, metallicMicrolattice: 563, siliconCarbide: 79, engineParts: 303 }, ec: 26912, allo: 247 },
-  { size: "L", label: "HOP Odysseus", need: { hullParts: 11315, claytronics: 32, computronicSubstrate: 233, metallicMicrolattice: 2215, siliconCarbide: 305 }, ec: 24728, allo: 126 },
-  { size: "L", label: "TER Osaka", need: { hullParts: 4055, claytronics: 712, computronicSubstrate: 485, metallicMicrolattice: 4770, siliconCarbide: 297 }, ec: 35351, allo: 129 },
-];
+const YARD_SETS = {
+  closedloop: { title: "Shipyard (closed loop)", ships: [
+  { size: "S", label: "Split-kit heavy fighter (Shih class)", need: { hullParts: 258, engineParts: 214 }, ec: 701, allo: 54, time: 113 },
+  { size: "M", label: "ZYA Dragon", need: { hullParts: 1183, engineParts: 169 }, ec: 1052, allo: 86, time: 141 },
+  { size: "M", label: "ZYA Cobra", need: { hullParts: 2064, engineParts: 507 }, ec: 1685, allo: 160, time: 190 },
+  { size: "M", label: "HOP Nemesis", need: { hullParts: 708, computronicSubstrate: 58, metallicMicrolattice: 808, siliconCarbide: 114, engineParts: 169 }, ec: 8450, allo: 69, time: 139 },
+  { size: "M", label: "TER Katana", need: { hullParts: 4, computronicSubstrate: 120, metallicMicrolattice: 1074, siliconCarbide: 138, engineParts: 338 }, ec: 9007, allo: 73, time: 143 },
+  { size: "L", label: "ZYA Rattlesnake", need: { hullParts: 21566, claytronics: 736, computronicSubstrate: 40, metallicMicrolattice: 563, siliconCarbide: 79, engineParts: 303 }, ec: 26912, allo: 247, time: 729 },
+  { size: "L", label: "HOP Odysseus", need: { hullParts: 11315, claytronics: 32, computronicSubstrate: 233, metallicMicrolattice: 2215, siliconCarbide: 305 }, ec: 24728, allo: 126, time: 726 },
+  { size: "L", label: "TER Osaka", need: { hullParts: 4055, claytronics: 712, computronicSubstrate: 485, metallicMicrolattice: 4770, siliconCarbide: 297 }, ec: 35351, allo: 129, time: 597 },
+  ] },
+  universal: { title: "Shipyard (Universal build method)", ships: [
+    { size: "S", label: "ARG Eclipse (4 TER Pulse, TER shields)", need: { antimatterConverters: 76, computronicSubstrate: 8, engineParts: 215, hullParts: 173, metallicMicrolattice: 108, siliconCarbide: 8 }, ec: 536, time: 99 },
+    { size: "M", label: "ARG Cerberus", need: { advElectronics: 92, antimatterConverters: 179, computronicSubstrate: 87, engineParts: 342, hullParts: 1080, metallicMicrolattice: 1212, siliconCarbide: 171, turretComponents: 132, weaponComponents: 82 }, ec: 12703, time: 177 },
+    { size: "M", label: "PAR Nemesis", need: { advElectronics: 42, antimatterConverters: 92, computronicSubstrate: 58, engineParts: 173, hullParts: 704, metallicMicrolattice: 808, siliconCarbide: 114, turretComponents: 66, weaponComponents: 20 }, ec: 8346, time: 139 },
+    { size: "M", label: "BOR Hydra", need: { advElectronics: 26, antimatterConverters: 266, computronicSubstrate: 187, engineParts: 511, hullParts: 1493, metallicMicrolattice: 2336, siliconCarbide: 291, turretComponents: 80, water: 692 }, ec: 16754, time: 190 },
+    { size: "L", label: "ARG Behemoth E", need: { advElectronics: 86, antimatterConverters: 100, computronicSubstrate: 270, engineParts: 69, hullParts: 10512, metallicMicrolattice: 2765, siliconCarbide: 445, turretComponents: 263 }, ec: 32637, time: 548 },
+    { size: "L", label: "PAR Odysseus E", need: { advElectronics: 127, antimatterConverters: 100, computronicSubstrate: 301, engineParts: 69, hullParts: 11126, metallicMicrolattice: 3031, siliconCarbide: 509, turretComponents: 381 }, ec: 34079, time: 726 },
+    { size: "L", label: "BOR Ray", need: { advElectronics: 118, antimatterConverters: 520, computronicSubstrate: 40, engineParts: 809, fieldCoils: 2996, hullParts: 8387, metallicMicrolattice: 480, shieldComponents: 2524, siliconCarbide: 120, turretComponents: 366, water: 3891 }, ec: 25914, time: 595 },
+  ] },
+};
+function yardSet(st) { return YARD_SETS[st?.yard?.set] || YARD_SETS.closedloop; }
+// Build modules: S/M fabs build S and M ships, L fabs L ships (your Savage Spur yard: 1 S/M + 2 L)
+const YARD_FABS = { fabsSM: 1, fabsL: 2 };
+function yardFabs(st) { return { SM: st?.yard?.fabsSM ?? YARD_FABS.fabsSM, L: st?.yard?.fabsL ?? YARD_FABS.fabsL }; }
+function fabsFor(st, size) { const f = yardFabs(st); return size === "L" ? f.L : f.SM; }
 // What the yard uses per hour: y.L / y.M / y.S ships every y.hours, each size split evenly over its ship types
 function yardDemand(st) {
   const y = st.yard, use = {}, per = { S: 0, M: 0, L: 0 };
   if (!y) return { use, per };
+  const ships = yardSet(st).ships;
   const h = Math.max(1, Number(y.hours) || 1);
   for (const size of ["S", "M", "L"]) {
-    const list = YARD_SHIPS.filter(s => s.size === size);
+    const list = ships.filter(s => s.size === size);
     per[size] = Math.max(0, Number(y[size]) || 0) / h;
     for (const s of list) {
       const k = per[size] / list.length;
       for (const [w, a] of Object.entries(s.need)) use[w] = (use[w] || 0) + a * k;
       use.ec = (use.ec || 0) + s.ec * k;
-      use.allographyne = (use.allographyne || 0) + s.allo * k;
+      if (s.allo) use.allographyne = (use.allographyne || 0) + s.allo * k;
     }
   }
   return { use, per };
 }
-// Ships per hour the station's whole output allows for one ship type alone, and the ware that limits it
-function yardCapacity(r) {
-  return YARD_SHIPS.map(s => {
+// Ships per hour the station's whole output allows for one ship type alone, and what limits it: a ware (bought wares never limit)
+// or the fabs ("fabs": every fab of that size building it nonstop). draw = the wares the fabs would use flat out on it.
+function yardCapacity(st, r) {
+  const bought = BOUGHT[st.id] || {};
+  return yardSet(st).ships.map(s => {
     let perHr = Infinity, by = "";
-    for (const [w, a] of Object.entries({ ...s.need, allographyne: s.allo })) {
-      if (!a) continue;
+    for (const [w, a] of Object.entries({ ...s.need, allographyne: s.allo || 0 })) {
+      if (!a || bought[w]) continue;
       const c = (r.produced[w] || 0) / a;
       if (c < perHr) { perHr = c; by = w; }
     }
-    return { s, perHr, by };
+    const fab = s.time ? fabsFor(st, s.size) * 3600 / s.time : Infinity;
+    const wares = perHr, wareBy = by;
+    if (fab < perHr) { perHr = fab; by = "fabs"; }
+    return { s, perHr, by, fab, wares, wareBy };
   });
+}
+// Fab hours the build mix needs per hour, per fab size (> fabs = the mix cannot be built in time)
+function yardFabLoad(st) {
+  const yd = yardDemand(st), ships = yardSet(st).ships, load = { SM: 0, L: 0 };
+  for (const size of ["S", "M", "L"]) {
+    const list = ships.filter(s => s.size === size);
+    for (const s of list) load[size === "L" ? "L" : "SM"] += yd.per[size] / list.length * (s.time || 0) / 3600;
+  }
+  return load;
 }
 function setYard(sIdx, key, value) {
   const st = state.stations[sIdx];
   if (!st?.yard) return;
   st.yard[key] = Math.max(key === "hours" ? 1 : 0, Math.floor(Number(value) || 0));
+  if (key === "fabsSM" || key === "fabsL") { render(); return; }
   fitEC(st);
   render();
 }
+// Every production module of a yard station sized to what the station uses (its yard's build mix + its own chain), then solar and food
+function balanceYard(st, stations = state.stations, profile = state.profile) {
+  for (let it = 0; it < 100; it++) {
+    const r = calcStation(st);
+    let changed = false;
+    for (const m of st.modules) {
+      if (!adjustable(st, m)) continue;
+      const n = Math.max(1, Math.ceil((r.consumed[m.wareId] || 0) / perModuleHr(st, m.wareId) - 1e-9));
+      if (n !== m.count) { m.count = n; changed = true; }
+    }
+    if (!changed) break;
+  }
+  fitEC(st, stations, profile);
+}
+function balanceYardNow(idx) {
+  const st = state.stations[idx];
+  if (!st?.yard || !confirm(`Size every production module of ${st.name} for this build mix? Solar and food follow. Export first to keep your current counts.`)) return;
+  balanceYard(st);
+  render();
+}
 function yardHTML(st, idx, r, mobile) {
-  const y = st.yard, yd = yardDemand(st);
-  const inp = (key, w, lab) => `<input type="number" inputmode="numeric" min="${key === "hours" ? 1 : 0}" step="1" value="${y[key]}" onchange="setYard(${idx}, '${key}', this.value)" style="width:${w}px" aria-label="${lab}">`;
+  const y = st.yard, yd = yardDemand(st), set = yardSet(st), cl = set === YARD_SETS.closedloop;
+  const inp = (key, w, lab) => `<input type="number" inputmode="numeric" min="${key === "hours" ? 1 : 0}" step="1" value="${y[key] ?? YARD_FABS[key] ?? 0}" onchange="setYard(${idx}, '${key}', this.value)" style="width:${w}px" aria-label="${lab}">`;
   const line = (k, v, cls = "") => mobile ? `<div class="m-kv"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`
     : `<div class="ware-line"><span class="label">${k}</span><span class="num ${cls}">${v}</span></div>`;
   const sub = mobile ? "m-sub" : "station-sub";
   const spare = (r.produced.allographyne || 0) - (r.consumed.allographyne || 0);
   const per = x => x >= 1 ? `${x.toFixed(1)}/hr` : x > 0 ? `one every ${hoursText(1 / x)}` : "none";
-  return `${mobile ? "" : "<h3>Shipyard (closed loop)</h3>"}
+  const fabs = yardFabs(st), load = yardFabLoad(st), cap = yardCapacity(st, r);
+  const lim = c => c.by === "fabs" ? `${c.s.size === "L" ? "L" : "S/M"} fabs` : shortName(c.by);
+  // the L type that eats the most Hull Parts per hour when the L fabs build it nonstop
+  const hpL = cap.filter(c => c.s.size === "L" && c.s.need.hullParts).map(c => ({ c, use: c.fab * c.s.need.hullParts })).sort((a, b) => b.use - a.use)[0];
+  return `${mobile ? "" : `<h3>${set.title}</h3>`}
     <div class="${sub}">Builds every ${inp("hours", 52, "Hours")} h: ${inp("L", 46, "L ships")} L · ${inp("M", 46, "M ships")} M · ${inp("S", 46, "S ships")} S, the ship types of each size in turn. The yard's use is in "used here" and its hulls' EC in the solar count.</div>
+    <div class="${sub}">Build modules: ${inp("fabsSM", 46, "S/M fabs")} S/M fab · ${inp("fabsL", 46, "L fabs")} L fab (one ship at a time each; build time = hull + equipment).</div>
     ${line("Ships per hour", `${yd.per.L.toFixed(2)} L · ${yd.per.M.toFixed(1)} M · ${yd.per.S.toFixed(1)} S`)}
-    ${line("Spare Allographyne", `${signed(spare)}/hr${spare > 0.5 ? ` ≈ ${fmt(spare * ALLO_PRICE / WARES.hullParts.price)} Hull Parts by value` : ""}`, netClass(spare))}
-    <div class="${sub}" style="margin-top:4px">One type alone with the whole output (limiting ware in brackets; spare Allographyne can stand in for it):</div>
-    ${yardCapacity(r).map(c => line(`${c.s.size} · ${escapeHTML(c.s.label)}`, `${per(c.perHr)} <span class="neutral">(${escapeHTML(shortName(c.by))})</span>`)).join("")}`;
+    ${line("Fab time this mix needs", `S/M ${load.SM.toFixed(2)} of ${fabs.SM} · L ${load.L.toFixed(2)} of ${fabs.L}`, load.SM > fabs.SM + 1e-9 || load.L > fabs.L + 1e-9 ? "neg" : "pos")}
+    ${hpL ? line(`L fabs flat out on ${escapeHTML(hpL.c.s.label)}`, `${fmt(hpL.use)} Hull Parts/hr against ${fmt(r.produced.hullParts || 0)} made${hpL.use > (r.produced.hullParts || 0) ? ": the stock runs dry whenever L orders queue" : ""}`, hpL.use > (r.produced.hullParts || 0) ? "warn" : "pos") : ""}
+    ${cl ? line("Spare Allographyne", `${signed(spare)}/hr${spare > 0.5 ? ` ≈ ${fmt(spare * ALLO_PRICE / WARES.hullParts.price)} Hull Parts by value` : ""}`, netClass(spare)) : ""}
+    <div class="${sub}" style="margin-top:4px">One type alone with the whole output (limiting ware in brackets${cl ? "; spare Allographyne can stand in for it" : ""}):</div>
+    ${cap.map(c => line(`${c.s.size} · ${escapeHTML(c.s.label)}`, `${per(c.perHr)} <span class="neutral">(${escapeHTML(lim(c))})</span>`)).join("")}
+    ${cl ? "" : `<div style="margin-top:6px"><button onclick="balanceYardNow(${idx})">Size modules for this mix</button></div>`}`;
 }
 function optionsFor(station) {
   const list = (STATION_OPTIONS[station.id] || []).filter(n => LOCATIONS[n] && (!LOCATIONS[n].kingpin || state.profile === "kingpin"));
@@ -1025,6 +1134,8 @@ function placeAt(station, sector) {
   if (!loc) return;
   station.sector = sector;
   station.sunlight = loc.sun;
+  const ps = station.modules.find(m => m.wareId === "protectyonShield");
+  if (ps) ps.count = loc.tide ? 1 : 0;
   const ecMod = station.modules.find(m => WARES[m.wareId]?.isEC);
   if (ecMod) ecMod.count = ecModulesFor(station, loc.sun);
 }
@@ -1040,6 +1151,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
   });
   const f = fleet || defaultFleet();
   balanceStations(list, balanceRate(f, jf), profile, floorsFor(f));
+  for (const st of list) if (st.yard?.set === "universal") balanceYard(st, list, profile);
   return list;
 }
 function newState(profile, keep) {
@@ -1177,6 +1289,7 @@ function loadStateFix() {
     else { delete s.auto; s.workforce = !!s.workforce; }
   }
   state.stations.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  for (const st of state.stations) if (st.yard) for (const [k, v] of Object.entries(YARD_FABS)) if (st.yard[k] === undefined) st.yard[k] = v;
   if (!state.mig1127d) { // 2026-11-27: regular energy modules only (your rule): a Terran solar line becomes regular solar, sized for the station
     for (const st of state.stations) {
       const t = st.modules.findIndex(m => m.wareId === "terranEC");
@@ -1311,7 +1424,7 @@ function areasOf(profile) { return (PROFILES[profile] || PROFILES.vanilla).areas
 function areaOf(st, profile = state.profile) { return areasOf(profile).find(a => a.stations.includes(st.id)) || null; }
 function isFoodProvider(st, profile = state.profile) { return areaOf(st, profile)?.food === st.id; }
 function isAutoModule(st, m) { return !!st.auto || (FOOD_CHAIN.includes(m.wareId) && isFoodProvider(st)); }
-// Stations of a standalone area (S10) keep everything they make: left out of the chain totals, the fleet supply and the balance
+// Stations of a standalone area (S10, S11) keep everything they make: left out of the chain totals, the fleet supply and the balance
 function isStandalone(st, profile = state.profile) { return !!areaOf(st, profile)?.standalone; }
 const SHIPYARD_WORKERS = 3000; // shipyard + wharf + equipment dock personnel fed by the shipyard area's food station
 function shipyardWorkers() { return (typeof state !== "undefined" && state && state.shipyardWorkers !== undefined) ? state.shipyardWorkers : SHIPYARD_WORKERS; }
@@ -1341,13 +1454,14 @@ function setModuleCount(st, wareId, n) {
 }
 function sizeFoodStation(st, stations, profile) {
   const ext = foodDemandOutside(st, stations, profile);
+  const yu = st.yard ? yardDemand(st).use : {};
   const fmul = st.workforce ? 1 : 0;
   let own = {}, prev = "";
   for (let it = 0; it < 50; it++) {
     const n = {};
     for (const w of FOOD_CHAIN) {
       const used = FOOD_CHAIN.reduce((a, c) => a + (n[c] || 0) * hrIn(c, w), 0);
-      const need = Math.max(0, (ext[w] || 0) + (own[w] || 0) + used);
+      const need = Math.max(0, (ext[w] || 0) + (own[w] || 0) + (yu[w] || 0) + used);
       n[w] = Math.ceil(need / (hrOut(w) * (1 + bonusOf(w, w) * fmul)) - 1e-9);
     }
     for (const w of FOOD_CHAIN) setModuleCount(st, w, n[w]);
@@ -1547,7 +1661,7 @@ function alloNeeded(wareId, qty) {
 }
 function alloList() {
   return Object.entries(WARES)
-    .filter(([id, w]) => !w.raw && w.price && id !== "allographyne" && id !== "terranEC" && !w.processor && !w.outputs && !FOOD_CHAIN.includes(id))
+    .filter(([id, w]) => !w.raw && !w.bought && w.price && id !== "allographyne" && id !== "terranEC" && !w.processor && !w.outputs && !FOOD_CHAIN.includes(id))
     .sort((a, b) => a[1].price - b[1].price);
 }
 // <details> whose open state survives re-renders
@@ -1718,6 +1832,7 @@ function renderStationCard(root, station, idx, calc) {
 }
 
 function moduleProdText(ware, row) {
+  if (ware.tideShield) return "Tide shield";
   const outs = Object.entries(row?.produced || {});
   return outs.length > 1
     ? outs.map(([o, v]) => `${fmt(v)} ${escapeHTML(shortName(o))}`).join(" + ")
@@ -1795,7 +1910,7 @@ const NOT_ADDABLE = new Set(["terranEC", "hullPartsRecyc", "claytronics"]); // r
 function addOptions(station) {
   const usedIds = new Set(station.modules.map(m => m.wareId));
   return Object.entries(WARES)
-    .filter(([id, w]) => !w.raw && !usedIds.has(id) && !NOT_ADDABLE.has(id))
+    .filter(([id, w]) => !w.raw && !w.bought && !usedIds.has(id) && !NOT_ADDABLE.has(id))
     .map(([id, w]) => `<option value="${id}">${escapeHTML(w.name)}</option>`)
     .join("");
 }
@@ -1871,8 +1986,8 @@ function renderStationSummary(station, r, calc) {
           return `<div class="ware-line">
             <span class="label">
               ${escapeHTML(shortName(i.w))}
-              ${sources.length ? `<span class="pill">from ${sources.join(", ")}</span>` : `<span class="pill" style="color:var(--bad)">no producer</span>`}
-              ${chainShort ? `<span class="pill" style="color:var(--bad)">chain short ${fmt(t.consumed - t.produced)}/hr</span>` : ""}
+              ${BOUGHT[station.id]?.[i.w] ? `<span class="pill">← ${escapeHTML(BOUGHT[station.id][i.w])}</span>` : sources.length ? `<span class="pill">from ${sources.join(", ")}</span>` : `<span class="pill" style="color:var(--bad)">no producer</span>`}
+              ${chainShort && !BOUGHT[station.id]?.[i.w] ? `<span class="pill" style="color:var(--bad)">chain short ${fmt(t.consumed - t.produced)}/hr</span>` : ""}
             </span>
             <span class="num neg">−${fmt(i.amt)}</span>
           </div>`;
@@ -3017,7 +3132,7 @@ function mStationView(calc) {
       }).join("")}
     </details>` : ""}
     ${station.yard ? `<details class="m-sec" data-k="m-yard-${k}" ${det("m-yard-" + k, true)} ontoggle="uiToggle(this)">
-      <summary>Shipyard (closed loop)</summary>${yardHTML(station, idx, r, true)}</details>` : ""}
+      <summary>${yardSet(station).title}</summary>${yardHTML(station, idx, r, true)}</details>` : ""}
 
     ${imports.length ? `<details class="m-sec" data-k="m-imp-${k}" ${det("m-imp-" + k, false)} ontoggle="uiToggle(this)">
       <summary>Imports needed <span class="cnt">${imports.length}</span></summary>
@@ -3027,7 +3142,7 @@ function mStationView(calc) {
         const chainShort = t && (t.produced - t.consumed) < -0.5;
         return `<div class="m-row">
           <div class="grow"><div class="t">${escapeHTML(shortName(i.w))}</div>
-            <div class="s">${sources.length ? "from " + sources.join(", ") : '<span class="neg">no producer</span>'}${chainShort ? ` · <span class="neg">chain short ${fmt(t.consumed - t.produced)}</span>` : ""}</div></div>
+            <div class="s">${BOUGHT[station.id]?.[i.w] ? "← " + escapeHTML(BOUGHT[station.id][i.w]) : sources.length ? "from " + sources.join(", ") : '<span class="neg">no producer</span>'}${chainShort && !BOUGHT[station.id]?.[i.w] ? ` · <span class="neg">chain short ${fmt(t.consumed - t.produced)}</span>` : ""}</div></div>
           <div class="r neg">−${fmt(i.amt)}</div>
         </div>`;
       }).join("")}

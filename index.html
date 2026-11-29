@@ -319,7 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
-    <li><b>2026-11-28: S11 Avarice Yard.</b> A second self-contained shipyard + wharf, for Argon, Antigone, Paranid and Boron, built with the Universal method (the normal recipes): the whole Commonwealth chain on site, sized to its build mix (1 L, 3 M, 2 S an hour by default; press "Size modules for this mix" after changing it). Avarice IV by default: 1,390 % sunlight (one solar module), every raw resource including Ice in the sector, Protectyon sold next door at Tidebreak. Its Protectyon Shield Generator uses one Protectyon per Tide (about every 70 min); without it the Tide strips the station. Terran wares come by your trader (shown as bought, not as a shortage). Other locations to compare: Avarice I and V, Watchful Gaze (closer to Boron, Argon and Paranid, but no Ice and next to Heretic's End), Mists of Artemis (only near the Holy Order). Both yards now show their fabs (1 S/M + 2 L, like yours) with each ship's build time: two L fabs building nonstop would use 130,000–210,000 Hull Parts an hour, far more than either yard makes, so an empty Hull Parts stock while L orders wait is normal. A yard placed in Getsu Fune now mines there and takes only the gases and Nividium from Savage Spur II.</li>
+    <li><b>2026-11-28: S11 Avarice Yard.</b> A second self-contained shipyard + wharf, for Argon, Antigone, Paranid and Boron, built with the Universal method (the normal recipes): the whole Commonwealth chain on site, sized to its build mix (by default 12 L, 36 M and 24 S every 6 hours, about the same 19,400 Hull Parts an hour as S10: 65 modules + 15 L habitats; press "Size modules for this mix" after changing it). Avarice IV by default: 1,390 % sunlight (one solar module), every raw resource including Ice in the sector, Protectyon sold next door at Tidebreak. Its Protectyon Shield Generator uses one Protectyon per Tide (about every 70 min); without it the Tide strips the station. It builds only Argon, Antigone, Paranid and Boron ships with their own equipment, so it needs no Terran wares; set its Sale of Ships trade rule to those four factions. Other locations to compare: Avarice I and V, Watchful Gaze (closer to Boron, Argon and Paranid, but no Ice and next to Heretic's End), Mists of Artemis (only near the Holy Order). Both yards now show their fabs (1 S/M + 2 L, like yours) with each ship's build time: two L fabs building nonstop would use 130,000–210,000 Hull Parts an hour, far more than either yard makes, so an empty Hull Parts stock while L orders wait is normal. A yard placed in Getsu Fune now mines there and takes only the gases and Nividium from Savage Spur II. <b>S10 makes 50 % more Hull Parts:</b> a third Teladianium foundry and ten Teladi Hull Parts modules (was two and six), about 19,400 Hull Parts an hour instead of 12,950; two more L habitats, one more Medical Supplies module and a third Mineral Crane. Saved layouts get the new modules once.</li>
     <li><b>2026-11-27: recheck against the 9.00 files.</b> All 39 production recipes, work bonuses and module crews match the game (Teladi and Kha'ak crews now checked too). Fix: the Kha'ak Scrap Processor makes 50 Fragments a minute, not 150, so S7 and S10 need three of them for their two Kha'ak Scrap Recyclers (saved layouts get them once; the processor has no crew and its energy follows the Fragments made, so nothing else changes). Habitats are always L, one per started 1,000 workers; a station houses only the workers its modules need, so spare beds no longer count as eating. Fix: on S5 and S10 the solar count you set no longer jumps back on the next change; workforce, yard and location changes still refit it. Energy is regular solar everywhere: the Terran solar module is no longer offered, and a saved layout that had one gets regular solar instead. Fix: an S10 saved before the 2026-11-22 Teladi switch still had a Refined Metals module and the generic Engine Parts module next to the Teladi ones; both are removed once and its solar is sized again. The Scrap Recycler is now one line, like the module in game: S5 and S10 each show <b>Scrap Recycler × 2</b>, every module making Hull Parts and Claytronics in turn (same totals as the two lines before; saved layouts merge them once).</li>
     <li><b>2026-11-27: two Jump Fuel modules again.</b> The GateHub fuel station is back to two Jump Fuel modules (360 fuel an hour with a crew, from 8,880 Antimatter Cells + 32,880 EC); S2 gets the Antimatter Cell modules for them. Saved Kingpin layouts with one module switch to two once.</li>
     <li><b>2026-11-27: S10 Teladi Hull Parts.</b> The Savage Spur Yard gets six Teladi Hull Parts modules (Teladianium + Graphene), three Teladi Engine Parts modules, a second Teladianium foundry and a Graphene refinery. The two foundries' Teladianium is used up almost exactly; the yard can now build about four times as many ZYA ships, and the Hull Parts and Engine Parts it does not use sell. About 2,700 more workers: three more L habitats and two more food modules. Saved layouts get the new modules once.</li>
@@ -630,7 +630,7 @@ const STATION_DEFAULTS = [
     modules: [{ wareId: "ec", count: 0 }, ...FOOD_MODULES()]
   },
   { id: "S10", name: "S10 Savage Spur Yard", sunlight: 1.25, workforce: true, yard: { hours: 6, L: 1, M: 6, S: 4, fabsSM: 1, fabsL: 2 },
-    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (each makes both in turn, like in game), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks feeds both Scrap Recyclers with room to spare; the Kha'ak Scrap Processor makes only 50 Fragments a minute, so three of them feed the two Kha'ak Scrap Recyclers. Two Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and six Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up almost exactly, and the Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). Five Hull Parts modules instead of six leave about 1,100 Teladianium an hour to sell. The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ZYA, HOP and TER for the Getsu Fune war. Set its build method to closed loop (station settings): Claytronics and part of the Hull Parts come from its two Scrap Recyclers (each makes both in turn, like in game), and Allographyne from its two Kha'ak Scrap Recyclers stands in, by value, for everything else: turrets, shields and guns of Split, Paranid and Terran make have no closed-loop recipe, so their Antimatter Converters, Turret Components, Advanced Electronics, Field Coils and Shield Components come out of the Allographyne stock. One Scrapworks feeds both Scrap Recyclers with room to spare; the Kha'ak Scrap Processor makes only 50 Fragments a minute, so three of them feed the two Kha'ak Scrap Recyclers. Three Teladianium foundries feed three Teladi Engine Parts modules (with one Antimatter Cells module) and ten Teladi Hull Parts modules (with one Graphene refinery): the Teladianium is used up exactly, about 19,400 Hull Parts an hour. Its two L fabs could still use far more (a Rattlesnake is 21,566 Hull Parts and about 12 minutes of building), so the Hull Parts stock runs low while L orders wait; spare Allographyne can stand in if the Allographyne Usage trade rule lets the buyer use it. The Hull Parts and Engine Parts the yard does not use sell (all Teladi module blueprints come from a Teladi representative). The Terran wares are made on site and run ahead of the yard, the surplus sells. Ore, silicon, hydrogen, helium, methane and Nividium are mined in Savage Spur II; Raw Scrap, raw Kha'ak scrap and Ice come from Getsu Fune next door, the Ice feeds its own Argon food. Guard the exit of the one-way superhighway from Savage Spur I (Xenon shipyard + wharf, Yaki base): everything hostile from there arrives at that exit. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 6 },
       { wareId: "scrapMetal", count: 1 },
@@ -638,8 +638,8 @@ const STATION_DEFAULTS = [
       { wareId: "khaakScrapMetal", count: 3 },
       { wareId: "allographyne", count: 2 },
       { wareId: "enginePartsTel", count: 3 },
-      { wareId: "hullPartsTel", count: 6 },
-      { wareId: "teladianium", count: 2 },
+      { wareId: "hullPartsTel", count: 10 },
+      { wareId: "teladianium", count: 3 },
       { wareId: "graphene", count: 1 },
       { wareId: "antimatterCells", count: 1 },
       { wareId: "metallicMicrolattice", count: 1 },
@@ -648,8 +648,8 @@ const STATION_DEFAULTS = [
       ...FOOD_MODULES(),
     ]
   },
-  { id: "S11", name: "S11 Avarice Yard", sunlight: 13.9, workforce: true, yard: { set: "universal", hours: 6, L: 6, M: 18, S: 12, fabsSM: 1, fabsL: 2 },
-    note: "One self-contained station with a shipyard and wharf (S/M/L) that sells to ARG, ANT, PAR and BOR. Set its build method to Universal (station settings): every Commonwealth ware its ships use is made here from Avarice's own Ore, Silicon, Ice and gases. The Terran wares (Computronic Substrate, Metallic Microlattice, Silicon Carbide) for the TER shields, engines and guns of your fits come by your trader: give the station buy offers for them. The Tide hits Avarice about every 70 minutes: keep Protectyon in the Protectyon Shield Generator (one per Tide, about 21 a day at ~25,000 Cr, sold at Tidebreak in Avarice IV), or every module loses 25–75 % hull, all turrets and shields are destroyed and ships docked here lose 5–15 % hull. Docked ships are safe while it holds Protectyon. Its miners carry the hazard protection mod. 1,390 % sunlight: a few solar modules run the whole station. Default mix: 1 L, 3 M and 2 S ships an hour, about the Hull Parts S10 makes; 1 S/M fab and 2 L fabs like your Savage Spur yard. The module counts follow the build mix: change the mix, then press 'Size modules for this mix'. The Terran wares for this mix are about 53,000 m³ an hour (mostly Computronic Substrate and Silicon Carbide): one L freighter on a short loop, more if it comes from far away. It keeps everything it makes and is not part of the fleet supply.",
+  { id: "S11", name: "S11 Avarice Yard", sunlight: 13.9, workforce: true, yard: { set: "universal", hours: 6, L: 12, M: 36, S: 24, fabsSM: 1, fabsL: 2 },
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that builds only for Argon, Antigone, Paranid and Boron, their own ships with their own faction equipment: your ships and Terran or Pioneer ships are built elsewhere, so it needs no Terran wares. Set its build method to Universal (station settings) and its Sale of Ships trade rule to those four factions (leaving your own faction out should also keep Lost Ship Replacement away from it). Every ware its ships use is made here from Avarice's own Ore, Silicon, Ice and gases; only Protectyon comes in. The Tide hits Avarice about every 70 minutes: keep Protectyon in the Protectyon Shield Generator (one per Tide, about 21 a day at ~25,000 Cr, sold at Tidebreak in Avarice IV), or every module loses 25–75 % hull, all turrets and shields are destroyed and ships docked here lose 5–15 % hull. Docked ships are safe while it holds Protectyon. Its miners carry the hazard protection mod. 1,390 % sunlight: a few solar modules run the whole station. Default mix: 12 L, 36 M and 24 S ships every 6 hours (2 L, 6 M, 4 S an hour), balanced to S10: about the same 19,400 Hull Parts an hour; 1 S/M fab and 2 L fabs like your Savage Spur yard. The module counts follow the build mix: change the mix, then press 'Size modules for this mix'. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 3 },
       { wareId: "protectyonShield", count: 1 },
@@ -717,10 +717,10 @@ const STATION_OPTIONS = {
 const YARD_AREA = { id: "ss", name: "Savage Spur yard", where: "Savage Spur II · Getsu Fune", stations: ["S10"], food: "S10", shipyard: true, standalone: true,
   note: "A self-contained closed-loop shipyard for ZYA, HOP and TER in the Getsu Fune war. It keeps what it makes: nothing travels to or from your other areas, and it is left out of the fleet supply." };
 const AVARICE_AREA = { id: "av", name: "Avarice yard", where: "Avarice IV", stations: ["S11"], food: "S11", shipyard: true, standalone: true,
-  note: "A self-contained Universal-method shipyard for ARG, ANT, PAR and BOR. Only Protectyon (Tidebreak) and the Terran wares (your trader) come in; it keeps what it makes and is left out of the fleet supply." };
+  note: "A self-contained Universal-method shipyard for ARG, ANT, PAR and BOR ships with their own faction gear. Only Protectyon (Tidebreak) comes in; it keeps what it makes and is left out of the fleet supply." };
 // Wares a station buys instead of making: shown with their source in its imports, never as a missing producer
 const BOUGHT = {
-  S11: { protectyon: "Tidebreak (Northriver Company)", computronicSubstrate: "your trader", metallicMicrolattice: "your trader", siliconCarbide: "your trader" },
+  S11: { protectyon: "Tidebreak (Northriver Company)" },
 };
 // Areas: groups of stations with their own food station (food = the station whose food modules feed the area)
 const PROFILES = {
@@ -977,9 +977,9 @@ function setJumpFuel(v) { state.jumpFuel = Math.max(0, Math.floor(Number(v) || 0
 // YARD - stations with their own shipyard. Per-ship bills from the Ships and Loadouts fits (tools/map90/fleetbill.py).
 // S10 builds in closed loop: hulls + closed-loop equipment as Hull Parts / Claytronics, Terran wares and Engine Parts as listed, everything else
 // (Split / Paranid / Terran turrets, shields, guns have no closed-loop recipe) priced into Allographyne at 1,400 Cr each.
-// S11 builds with the Universal method (= the default recipes): Commonwealth end wares, plus Terran wares for the TER equipment of the fits.
-// time = build time in s: hull + equipment production times (9.00 wares; capital turret-group shields as TER M Mk2). A fab builds one ship at a time.
-// The Hydra's Blast Mortars are priced as PAR M Plasma turrets and the Eclipse's Frontier shields as TER S Mk1 (no 9.00 recipe on file).
+// S11 sells only to ARG / ANT / PAR / BOR: their own hulls with their own faction gear (Mk1, every slot filled, slots from research90/ships),
+// built with the Universal method (= the default recipes): Commonwealth end wares only, no Terran wares.
+// time = build time in s: hull + equipment production times (9.00 wares; S10's capital turret-group shields as TER M Mk2). A fab builds one ship at a time.
 // =============================================================================
 const YARD_SETS = {
   closedloop: { title: "Shipyard (closed loop)", ships: [
@@ -993,13 +993,13 @@ const YARD_SETS = {
   { size: "L", label: "TER Osaka", need: { hullParts: 4055, claytronics: 712, computronicSubstrate: 485, metallicMicrolattice: 4770, siliconCarbide: 297 }, ec: 35351, allo: 129, time: 597 },
   ] },
   universal: { title: "Shipyard (Universal build method)", ships: [
-    { size: "S", label: "ARG Eclipse (4 TER Pulse, TER shields)", need: { antimatterConverters: 76, computronicSubstrate: 8, engineParts: 215, hullParts: 173, metallicMicrolattice: 108, siliconCarbide: 8 }, ec: 536, time: 99 },
-    { size: "M", label: "ARG Cerberus", need: { advElectronics: 92, antimatterConverters: 179, computronicSubstrate: 87, engineParts: 342, hullParts: 1080, metallicMicrolattice: 1212, siliconCarbide: 171, turretComponents: 132, weaponComponents: 82 }, ec: 12703, time: 177 },
-    { size: "M", label: "PAR Nemesis", need: { advElectronics: 42, antimatterConverters: 92, computronicSubstrate: 58, engineParts: 173, hullParts: 704, metallicMicrolattice: 808, siliconCarbide: 114, turretComponents: 66, weaponComponents: 20 }, ec: 8346, time: 139 },
-    { size: "M", label: "BOR Hydra", need: { advElectronics: 26, antimatterConverters: 266, computronicSubstrate: 187, engineParts: 511, hullParts: 1493, metallicMicrolattice: 2336, siliconCarbide: 291, turretComponents: 80, water: 692 }, ec: 16754, time: 190 },
-    { size: "L", label: "ARG Behemoth E", need: { advElectronics: 86, antimatterConverters: 100, computronicSubstrate: 270, engineParts: 69, hullParts: 10512, metallicMicrolattice: 2765, siliconCarbide: 445, turretComponents: 263 }, ec: 32637, time: 548 },
-    { size: "L", label: "PAR Odysseus E", need: { advElectronics: 127, antimatterConverters: 100, computronicSubstrate: 301, engineParts: 69, hullParts: 11126, metallicMicrolattice: 3031, siliconCarbide: 509, turretComponents: 381 }, ec: 34079, time: 726 },
-    { size: "L", label: "BOR Ray", need: { advElectronics: 118, antimatterConverters: 520, computronicSubstrate: 40, engineParts: 809, fieldCoils: 2996, hullParts: 8387, metallicMicrolattice: 480, shieldComponents: 2524, siliconCarbide: 120, turretComponents: 366, water: 3891 }, ec: 25914, time: 595 },
+    { size: "S", label: "ARG/ANT Eclipse", need: { advElectronics: 12, antimatterConverters: 2, engineParts: 13, hullParts: 173, shieldComponents: 2, weaponComponents: 12 }, ec: 220, time: 99 },
+    { size: "M", label: "ARG/ANT Cerberus", need: { advElectronics: 48, antimatterConverters: 11, engineParts: 18, fieldCoils: 15, hullParts: 909, shieldComponents: 12, turretComponents: 124, weaponComponents: 8 }, ec: 892, time: 161 },
+    { size: "M", label: "PAR Nemesis", need: { advElectronics: 32, antimatterConverters: 8, engineParts: 11, fieldCoils: 10, hullParts: 587, shieldComponents: 10, turretComponents: 38, weaponComponents: 20 }, ec: 552, time: 135 },
+    { size: "M", label: "BOR Hydra", need: { advElectronics: 148, antimatterConverters: 5, engineParts: 34, fieldCoils: 15, hullParts: 1493, shieldComponents: 15, turretComponents: 50, water: 692, weaponComponents: 136 }, ec: 2752, time: 190 },
+    { size: "L", label: "ARG/ANT Behemoth", need: { advElectronics: 116, antimatterConverters: 541, engineParts: 270, fieldCoils: 87, hullParts: 4433, shieldComponents: 72, turretComponents: 358 }, ec: 3148, time: 512 },
+    { size: "L", label: "PAR Odysseus", need: { advElectronics: 220, antimatterConverters: 541, engineParts: 270, fieldCoils: 107, hullParts: 4732, shieldComponents: 101, turretComponents: 664 }, ec: 4655, time: 625 },
+    { size: "L", label: "BOR Ray", need: { advElectronics: 118, antimatterConverters: 520, engineParts: 809, fieldCoils: 106, hullParts: 8387, shieldComponents: 98, turretComponents: 366, water: 3891 }, ec: 9028, time: 595 },
   ] },
 };
 function yardSet(st) { return YARD_SETS[st?.yard?.set] || YARD_SETS.closedloop; }
@@ -1157,7 +1157,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true, mig1127g: true };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true, mig1127g: true, mig1128: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -1285,6 +1285,7 @@ function loadStateFix() {
     if (!s) { state.stations.push(d); continue; }
     // no sector yet, or a sector that is no longer offered (e.g. Nopileos' Fortune VI): move to this profile's default
     if (!s.sector || !LOCATIONS[s.sector]) placeAt(s, d.sector);
+    if (d.note) s.note = d.note;
     if (d.auto) { s.auto = true; s.workforce = true; }
     else { delete s.auto; s.workforce = !!s.workforce; }
   }
@@ -1315,6 +1316,24 @@ function loadStateFix() {
       }
     }
     state.mig1127b = true;
+  }
+  if (!state.mig1128) { // 2026-11-28: S10 runs a third Teladianium foundry and ten Teladi Hull Parts modules (was 2 + 6), then its solar and food are sized again
+    const s10 = state.stations.find(s => s.id === "S10");
+    if (s10) {
+      let add = false;
+      for (const [w, n] of Object.entries({ teladianium: 3, hullPartsTel: 10 })) {
+        const m = s10.modules.find(x => x.wareId === w);
+        if (!m) { s10.modules.push({ wareId: w, count: n }); add = true; }
+        else if (m.count < n) { m.count = n; add = true; }
+      }
+      if (add) {
+        const ord = STATION_DEFAULTS.find(d => d.id === "S10").modules.map(m => m.wareId);
+        const at = w => { const i = ord.indexOf(w); return i < 0 ? ord.length : i; };
+        s10.modules.sort((a, b) => at(a.wareId) - at(b.wareId));
+        fitEC(s10);
+      }
+    }
+    state.mig1128 = true;
   }
   if (!state.mig1127f) { // 2026-11-27: S10 makes Engine and Hull Parts only on Teladianium: drop Refined Metals and the generic Engine / Hull Parts left from before the Teladi switch, then size its solar once
     const s10 = state.stations.find(s => s.id === "S10");

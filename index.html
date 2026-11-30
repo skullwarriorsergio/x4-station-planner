@@ -319,6 +319,7 @@
 <details class="info-panel">
   <summary>What changed in 9.00 (checked against the 9.00 game files, 2026-11-08)</summary>
   <ul id="whatsnew">
+    <li><b>2026-11-29: S11 uses its spare middle wares.</b> S11 now always runs at least 1 Drone Components, 1 Missile Components and 2 Smart Chips modules (its ships take drones and missiles, which the ship bill does not count), and the middle wares its refineries make beyond what it needs go into extra end-ware modules: Drone Components, Advanced Electronics, Turret Components, Antimatter Converters, Hull Parts, Engine Parts, Shield Components, Field Coils and Weapon Components in turn, with a Microchips, Scanning Arrays, Quantum Tubes, Plasma Conductors or Advanced Composites module added when spare refined wares cover it and it lets more in; spare Silicon Wafers become Smart Chips. No ware runs short and no refinery is added. Hull Parts stay within 10 % of S10, so both yards build about the same number of ships; each yard card shows its Hull Parts against the other's. "Use spare middle wares" does this on your own counts and removes nothing; saved layouts get it once.</li>
     <li><b>2026-11-28: S11 Avarice Yard.</b> A second self-contained shipyard + wharf, for Argon, Antigone, Paranid and Boron, built with the Universal method (the normal recipes): the whole Commonwealth chain on site, sized to its build mix (by default 12 L, 36 M and 24 S every 6 hours, about the same 19,400 Hull Parts an hour as S10: 65 modules + 15 L habitats; press "Size modules for this mix" after changing it). Avarice IV by default: 1,390 % sunlight (one solar module), every raw resource including Ice in the sector, Protectyon sold next door at Tidebreak. Its Protectyon Shield Generator uses one Protectyon per Tide (about every 70 min); without it the Tide strips the station. It builds only Argon, Antigone, Paranid and Boron ships with their own equipment, so it needs no Terran wares; set its Sale of Ships trade rule to those four factions. Other locations to compare: Avarice I and V, Watchful Gaze (closer to Boron, Argon and Paranid, but no Ice and next to Heretic's End), Mists of Artemis (only near the Holy Order). Both yards now show their fabs (1 S/M + 2 L, like yours) with each ship's build time: two L fabs building nonstop would use 130,000–210,000 Hull Parts an hour, far more than either yard makes, so an empty Hull Parts stock while L orders wait is normal. A yard placed in Getsu Fune now mines there and takes only the gases and Nividium from Savage Spur II. <b>S10 makes 50 % more Hull Parts:</b> a third Teladianium foundry and ten Teladi Hull Parts modules (was two and six), about 19,400 Hull Parts an hour instead of 12,950; two more L habitats, one more Medical Supplies module and a third Mineral Crane. Saved layouts get the new modules once.</li>
     <li><b>2026-11-27: recheck against the 9.00 files.</b> All 39 production recipes, work bonuses and module crews match the game (Teladi and Kha'ak crews now checked too). Fix: the Kha'ak Scrap Processor makes 50 Fragments a minute, not 150, so S7 and S10 need three of them for their two Kha'ak Scrap Recyclers (saved layouts get them once; the processor has no crew and its energy follows the Fragments made, so nothing else changes). Habitats are always L, one per started 1,000 workers; a station houses only the workers its modules need, so spare beds no longer count as eating. Fix: on S5 and S10 the solar count you set no longer jumps back on the next change; workforce, yard and location changes still refit it. Energy is regular solar everywhere: the Terran solar module is no longer offered, and a saved layout that had one gets regular solar instead. Fix: an S10 saved before the 2026-11-22 Teladi switch still had a Refined Metals module and the generic Engine Parts module next to the Teladi ones; both are removed once and its solar is sized again. The Scrap Recycler is now one line, like the module in game: S5 and S10 each show <b>Scrap Recycler × 2</b>, every module making Hull Parts and Claytronics in turn (same totals as the two lines before; saved layouts merge them once).</li>
     <li><b>2026-11-27: two Jump Fuel modules again.</b> The GateHub fuel station is back to two Jump Fuel modules (360 fuel an hour with a crew, from 8,880 Antimatter Cells + 32,880 EC); S2 gets the Antimatter Cell modules for them. Saved Kingpin layouts with one module switch to two once.</li>
@@ -649,7 +650,7 @@ const STATION_DEFAULTS = [
     ]
   },
   { id: "S11", name: "S11 Avarice Yard", sunlight: 13.9, workforce: true, yard: { set: "universal", hours: 6, L: 12, M: 36, S: 24, fabsSM: 1, fabsL: 2 },
-    note: "One self-contained station with a shipyard and wharf (S/M/L) that builds only for Argon, Antigone, Paranid and Boron, their own ships with their own faction equipment: your ships and Terran or Pioneer ships are built elsewhere, so it needs no Terran wares. Set its build method to Universal (station settings) and its Sale of Ships trade rule to those four factions (leaving your own faction out should also keep Lost Ship Replacement away from it). Every ware its ships use is made here from Avarice's own Ore, Silicon, Ice and gases; only Protectyon comes in. The Tide hits Avarice about every 70 minutes: keep Protectyon in the Protectyon Shield Generator (one per Tide, about 21 a day at ~25,000 Cr, sold at Tidebreak in Avarice IV), or every module loses 25–75 % hull, all turrets and shields are destroyed and ships docked here lose 5–15 % hull. Docked ships are safe while it holds Protectyon. Its miners carry the hazard protection mod. 1,390 % sunlight: a few solar modules run the whole station. Default mix: 12 L, 36 M and 24 S ships every 6 hours (2 L, 6 M, 4 S an hour), balanced to S10: about the same 19,400 Hull Parts an hour; 1 S/M fab and 2 L fabs like your Savage Spur yard. The module counts follow the build mix: change the mix, then press 'Size modules for this mix'. It keeps everything it makes and is not part of the fleet supply.",
+    note: "One self-contained station with a shipyard and wharf (S/M/L) that builds only for Argon, Antigone, Paranid and Boron, their own ships with their own faction equipment: your ships and Terran or Pioneer ships are built elsewhere, so it needs no Terran wares. Set its build method to Universal (station settings) and its Sale of Ships trade rule to those four factions (leaving your own faction out should also keep Lost Ship Replacement away from it). Every ware its ships use is made here from Avarice's own Ore, Silicon, Ice and gases; only Protectyon comes in. The Tide hits Avarice about every 70 minutes: keep Protectyon in the Protectyon Shield Generator (one per Tide, about 21 a day at ~25,000 Cr, sold at Tidebreak in Avarice IV), or every module loses 25–75 % hull, all turrets and shields are destroyed and ships docked here lose 5–15 % hull. Docked ships are safe while it holds Protectyon. Its miners carry the hazard protection mod. 1,390 % sunlight: a few solar modules run the whole station. Default mix: 12 L, 36 M and 24 S ships every 6 hours (2 L, 6 M, 4 S an hour), balanced to S10: about the same 19,400 Hull Parts an hour; 1 S/M fab and 2 L fabs like your Savage Spur yard. The module counts follow the build mix: change the mix, then press 'Size modules for this mix'. Its ships also take drones and missiles, which the ship bill does not count: it always runs at least 1 Drone Components, 1 Missile Components and 2 Smart Chips modules. Whatever middle wares are left over go into extra end-ware modules ('Use spare middle wares' adds them to your own counts and removes nothing), except Hull Parts, which stay within 10 % of S10 so both yards build about the same number of ships; the other end wares it does not use are for sale. It keeps everything it makes and is not part of the fleet supply.",
     modules: [
       { wareId: "ec", count: 3 },
       { wareId: "protectyonShield", count: 1 },
@@ -671,6 +672,9 @@ const STATION_DEFAULTS = [
       { wareId: "antimatterConverters", count: 1 },
       { wareId: "fieldCoils", count: 1 },
       { wareId: "shieldComponents", count: 1 },
+      { wareId: "droneComponents", count: 1 },
+      { wareId: "missileComponents", count: 1 },
+      { wareId: "smartChips", count: 2 },
       ...FOOD_MODULES(),
     ]
   },
@@ -1059,25 +1063,107 @@ function setYard(sIdx, key, value) {
   fitEC(st);
   render();
 }
-// Every production module of a yard station sized to what the station uses (its yard's build mix + its own chain), then solar and food
+// Universal yard: wares its ships take that the ship bill does not count (drones, missiles; your minimum, 2026-11-29)
+const YARD_FLOORS = { droneComponents: 1, missileComponents: 1, smartChips: 2 };
+// End wares the fill tops up, one module each per round in this order; Smart Chips take the spare Silicon Wafers at the end.
+// Missile Components stay at their minimum: one module makes ~1,700 an hour and more would only eat Advanced Composites.
+const YARD_FILL = ["droneComponents", "advElectronics", "turretComponents", "antimatterConverters", "hullParts", "engineParts", "shieldComponents", "fieldCoils", "weaponComponents"];
+// Middle-ware modules the fill may add when their inputs are spare and they let more end-ware modules in (never refineries: those need more mining)
+const YARD_UNLOCK = ["microchips", "scanningArrays", "quantumTubes", "plasmaConductors", "advComposites"];
+// Both yards should build about the same number of ships (your rule, 2026-11-29): the fill keeps a yard's Hull Parts within 10 % of the other yard's
+const YARD_HULL_MARGIN = 1.1;
+function otherYard(st, stations = state.stations) {
+  const o = stations.filter(x => x !== st && x.yard).map(x => ({ st: x, hp: calcStation(x).produced.hullParts || 0 })).sort((a, b) => b.hp - a.hp);
+  return o[0] || null;
+}
+function yardShort(st) {
+  const r = calcStation(st), bought = BOUGHT[st.id] || {};
+  return Object.entries(r.net).some(([w, v]) => v < -0.5 && WARES[w] && !WARES[w].raw && !WARES[w].isEC && !FOOD_CHAIN.includes(w) && !bought[w]);
+}
+function yardModule(st, w) {
+  let m = st.modules.find(x => x.wareId === w);
+  if (!m) {
+    m = { wareId: w, count: 0 };
+    const ord = (STATION_DEFAULTS.find(d => d.id === st.id) || st).modules.map(x => x.wareId);
+    const at = id => { const i = ord.indexOf(id); return i < 0 ? ord.length : i; };
+    st.modules.push(m);
+    st.modules.sort((a, b) => at(a.wareId) - at(b.wareId));
+  }
+  return m;
+}
+// Raises (never lowers) any module whose ware the station is short of, until everything it uses is covered
+function coverYard(st) {
+  for (let it = 0; it < 50; it++) {
+    const r = calcStation(st);
+    let changed = false;
+    for (const m of st.modules) {
+      if (!adjustable(st, m)) continue;
+      const n = Math.ceil((r.consumed[m.wareId] || 0) / perModuleHr(st, m.wareId) - 1e-9);
+      if (n > m.count) { m.count = n; changed = true; }
+    }
+    if (!changed) break;
+  }
+}
+// The minimum drone / missile / Smart Chip modules, then extra end-ware modules (and the middle-ware modules that unlock them)
+// for whatever middle wares are spare, while every ware stays covered; never removes a module. Returns the modules added.
+function fillYard(st, stations = state.stations) {
+  const had = new Set(st.modules.filter(m => m.count > 0).map(m => m.wareId));
+  const before = st.modules.reduce((a, m) => a + m.count, 0);
+  for (const [w, n] of Object.entries(YARD_FLOORS)) { const m = yardModule(st, w); if (m.count < n) m.count = n; }
+  coverYard(st);
+  const o = otherYard(st, stations), hullCap = o ? o.hp * YARD_HULL_MARGIN : Infinity;
+  const tryAdd = w => {
+    const m = yardModule(st, w);
+    m.count++;
+    if (!yardShort(st) && (w !== "hullParts" || (calcStation(st).produced.hullParts || 0) <= hullCap)) return true;
+    m.count--;
+    return false;
+  };
+  const round = () => YARD_FILL.reduce((n, w) => n + (tryAdd(w) ? 1 : 0), 0);
+  for (let guard = 0; guard < 100; guard++) {
+    if (round()) continue;
+    let opened = false;
+    for (const u of YARD_UNLOCK) {
+      if (!tryAdd(u)) continue;
+      if (round()) { opened = true; break; }
+      yardModule(st, u).count--;
+    }
+    if (!opened) break;
+  }
+  while (tryAdd("smartChips"));
+  st.modules = st.modules.filter(m => m.count > 0 || had.has(m.wareId));
+  return st.modules.reduce((a, m) => a + m.count, 0) - before;
+}
+// Every production module of a yard station sized to what the station uses (its yard's build mix + its own chain, the
+// drone / missile / Smart Chip minimum), then the spare middle wares filled with end-ware modules, then solar and food
 function balanceYard(st, stations = state.stations, profile = state.profile) {
+  for (const w of Object.keys(YARD_FLOORS)) yardModule(st, w);
   for (let it = 0; it < 100; it++) {
     const r = calcStation(st);
     let changed = false;
     for (const m of st.modules) {
       if (!adjustable(st, m)) continue;
-      const n = Math.max(1, Math.ceil((r.consumed[m.wareId] || 0) / perModuleHr(st, m.wareId) - 1e-9));
+      const n = Math.max(YARD_FLOORS[m.wareId] || 1, Math.ceil((r.consumed[m.wareId] || 0) / perModuleHr(st, m.wareId) - 1e-9));
       if (n !== m.count) { m.count = n; changed = true; }
     }
     if (!changed) break;
   }
+  fillYard(st, stations);
   fitEC(st, stations, profile);
 }
 function balanceYardNow(idx) {
   const st = state.stations[idx];
-  if (!st?.yard || !confirm(`Size every production module of ${st.name} for this build mix? Solar and food follow. Export first to keep your current counts.`)) return;
+  if (!st?.yard || !confirm(`Size every production module of ${st.name} for this build mix, then fill its spare middle wares with end-ware modules? Solar and food follow. Export first to keep your current counts.`)) return;
   balanceYard(st);
   render();
+}
+function fillYardNow(idx) {
+  const st = state.stations[idx];
+  if (!st?.yard || !confirm(`Add end-ware modules to ${st.name} for the middle wares it has spare? Nothing is removed; Hull Parts stay within 10 % of the other yard. Solar and food follow.`)) return;
+  const n = fillYard(st);
+  fitEC(st);
+  render();
+  if (!n) alert("Nothing more fits: no middle ware is spare enough for another end-ware module.");
 }
 function yardHTML(st, idx, r, mobile) {
   const y = st.yard, yd = yardDemand(st), set = yardSet(st), cl = set === YARD_SETS.closedloop;
@@ -1091,16 +1177,18 @@ function yardHTML(st, idx, r, mobile) {
   const lim = c => c.by === "fabs" ? `${c.s.size === "L" ? "L" : "S/M"} fabs` : shortName(c.by);
   // the L type that eats the most Hull Parts per hour when the L fabs build it nonstop
   const hpL = cap.filter(c => c.s.size === "L" && c.s.need.hullParts).map(c => ({ c, use: c.fab * c.s.need.hullParts })).sort((a, b) => b.use - a.use)[0];
+  const oy = otherYard(st), hpHere = r.produced.hullParts || 0, hpDiff = oy && oy.hp > 0 ? (hpHere / oy.hp - 1) * 100 : null;
   return `${mobile ? "" : `<h3>${set.title}</h3>`}
     <div class="${sub}">Builds every ${inp("hours", 52, "Hours")} h: ${inp("L", 46, "L ships")} L · ${inp("M", 46, "M ships")} M · ${inp("S", 46, "S ships")} S, the ship types of each size in turn. The yard's use is in "used here" and its hulls' EC in the solar count.</div>
     <div class="${sub}">Build modules: ${inp("fabsSM", 46, "S/M fabs")} S/M fab · ${inp("fabsL", 46, "L fabs")} L fab (one ship at a time each; build time = hull + equipment).</div>
     ${line("Ships per hour", `${yd.per.L.toFixed(2)} L · ${yd.per.M.toFixed(1)} M · ${yd.per.S.toFixed(1)} S`)}
+    ${hpDiff !== null ? line(`Hull Parts against ${escapeHTML(oy.st.name)}`, `${fmt(hpHere)} vs ${fmt(oy.hp)}/hr (${hpDiff >= 0 ? "+" : ""}${Math.round(hpDiff)} %)`, Math.abs(hpDiff) <= (YARD_HULL_MARGIN - 1) * 100 + 0.5 ? "pos" : "warn") : ""}
     ${line("Fab time this mix needs", `S/M ${load.SM.toFixed(2)} of ${fabs.SM} · L ${load.L.toFixed(2)} of ${fabs.L}`, load.SM > fabs.SM + 1e-9 || load.L > fabs.L + 1e-9 ? "neg" : "pos")}
     ${hpL ? line(`L fabs flat out on ${escapeHTML(hpL.c.s.label)}`, `${fmt(hpL.use)} Hull Parts/hr against ${fmt(r.produced.hullParts || 0)} made${hpL.use > (r.produced.hullParts || 0) ? ": the stock runs dry whenever L orders queue" : ""}`, hpL.use > (r.produced.hullParts || 0) ? "warn" : "pos") : ""}
     ${cl ? line("Spare Allographyne", `${signed(spare)}/hr${spare > 0.5 ? ` ≈ ${fmt(spare * ALLO_PRICE / WARES.hullParts.price)} Hull Parts by value` : ""}`, netClass(spare)) : ""}
     <div class="${sub}" style="margin-top:4px">One type alone with the whole output (limiting ware in brackets${cl ? "; spare Allographyne can stand in for it" : ""}):</div>
     ${cap.map(c => line(`${c.s.size} · ${escapeHTML(c.s.label)}`, `${per(c.perHr)} <span class="neutral">(${escapeHTML(lim(c))})</span>`)).join("")}
-    ${cl ? "" : `<div style="margin-top:6px"><button onclick="balanceYardNow(${idx})">Size modules for this mix</button></div>`}`;
+    ${cl ? "" : `<div style="margin-top:6px"><button onclick="balanceYardNow(${idx})">Size modules for this mix</button> <button onclick="fillYardNow(${idx})">Use spare middle wares</button></div>`}`;
 }
 function optionsFor(station) {
   const list = (STATION_OPTIONS[station.id] || []).filter(n => LOCATIONS[n] && (!LOCATIONS[n].kingpin || state.profile === "kingpin"));
@@ -1157,7 +1245,7 @@ function buildDefaults(profile, fleet, jf = jumpFuelDefault(profile)) {
 function newState(profile, keep) {
   const jf = keep?.profile === profile && keep.jumpFuel !== undefined ? keep.jumpFuel : jumpFuelDefault(profile);
   return { v: LAYOUT_VERSION, profile, stations: buildDefaults(profile, keep?.fleet, jf), fleet: keep?.fleet || defaultFleet(), mineRate: keep?.mineRate || { ...MINE_RATE },
-    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true, mig1127g: true, mig1128: true };
+    shipyardWorkers: keep?.shipyardWorkers ?? SHIPYARD_WORKERS, jumpFuel: jf, jumpFuelWorkforce: keep?.jumpFuelWorkforce ?? true, defence: keep?.defence || defaultDefence(), mig1122: true, mig1122b: true, mig1127: true, mig1127b: true, mig1127c: true, mig1127d: true, mig1127f: true, mig1127g: true, mig1128: true, mig1129: true };
 }
 function setLocation(sIdx, sector) {
   placeAt(state.stations[sIdx], sector);
@@ -1343,6 +1431,10 @@ function loadStateFix() {
       if (s10.modules.length !== n) fitEC(s10);
     }
     state.mig1127f = true;
+  }
+  if (!state.mig1129) { // 2026-11-29: a universal yard runs at least 1 Drone Components, 1 Missile Components and 2 Smart Chips module, and its spare middle wares go into extra end-ware modules (adds only)
+    for (const st of state.stations) if (st.yard?.set === "universal") { fillYard(st); fitEC(st); }
+    state.mig1129 = true;
   }
 }
 // Food modules size themselves, so they are left out of the comparison
